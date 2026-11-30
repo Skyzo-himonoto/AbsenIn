@@ -169,6 +169,17 @@ service cloud.firestore {
       allow read: if signedIn();
       allow write: if chief();
     }
+    // Checklist barang yang dibawa: siswa mengisi miliknya sendiri; pengurus/sekretaris bisa membaca semua.
+    match /checklist/{id} {
+      allow get: if signedIn() && (admin() || resource.data.user_id == profile().user_id);
+      allow list: if admin();
+      allow create, update: if signedIn()
+        && request.resource.data.user_id == profile().user_id
+        && request.resource.data.keys().hasOnly(["ann_id","user_id","nama","checked","updated_at"])
+        && request.resource.data.checked is list && request.resource.data.checked.size() <= 20
+        && request.resource.data.updated_at == request.time;
+      allow delete: if chief();
+    }
     match /{document=**} { allow read, write: if false; }
   }
 
