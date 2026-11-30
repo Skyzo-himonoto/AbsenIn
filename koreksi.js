@@ -1,7 +1,7 @@
 // Permintaan koreksi absen (memakai alur izin yang sudah ada).
 // Siswa: form pengajuan (tanggal max 7 hari ke belakang, status yang benar, alasan singkat). Disimpan di leave_requests.
 // Pengurus: saat izin "Koreksi absen" disetujui, catatan absen tanggal itu diperbaiki (status diubah, method Manual, catatan Koreksi).
-import { db, auth, syncIzin } from "./firebase.js";
+import { db, auth, syncIzin, API_BASE } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { collection, addDoc, getDoc, getDocs, setDoc, doc, query, where, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -63,6 +63,11 @@ function bukaForm() {
         status: "Menunggu", created_at: serverTimestamp()
       });
       syncIzin(ref.id);
+      // Beri tahu pengurus dan sekretaris (gagal diam-diam, pengajuan tetap tersimpan)
+      try {
+        const tok = await auth.currentUser.getIdToken();
+        fetch(API_BASE + "/api/izin-notify", { method: "POST", headers: { "Content-Type": "application/json", Authorization: "Bearer " + tok }, body: JSON.stringify({ izinId: ref.id }) }).catch(() => {});
+      } catch (e) { /* abaikan */ }
       tutup();
       window.toast?.("Permintaan koreksi terkirim.");
     } catch (e) {

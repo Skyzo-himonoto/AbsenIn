@@ -293,3 +293,8 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 .check-item:active{background:#fff1e6}
 .check-item input{width:22px;height:22px;accent-color:#f59b22;flex:none}
 .check-item input:checked + span{text-decoration:line-through;color:#a89a90}
+
+/* ===== Penanda izin menunggu (oranye, bukan merah) ===== */
+#bnav .bnav-btn[data-go="settings"]{position:relative}
+#bnav #bnav .izin-count{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#f59b22;color:#fff;font-size:12px!important;font-weight:800;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff;z-index:2}
+#bnav .izin-count::before{content:"";}
