@@ -10,6 +10,28 @@ module.exports = async function handler(req, res) {
   if ((req.headers.authorization || "") !== `Bearer ${secret}`) return res.status(401).json({ ok: false, error: "Tidak diizinkan." });
   try {
     const app = getAdminApp(), db = app.firestore();
+    // Pengumuman terjadwal: kirim saat tanggal terbit tiba (publish_on <= hari ini) dan belum pernah dikirim.
+    let terjadwal = 0;
+    try {
+      const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      const pending = await db.collection("announcements").where("pushed", "==", false).limit(20).get();
+      const siapKirim = pending.docs.filter(d => String(d.data().publish_on || "") && String(d.data().publish_on) <= today);
+      if (siapKirim.length) {
+        const tokenSemua = await collectTokens(db, null);
+        for (const d of siapKirim) {
+          const a = d.data();
+          if (tokenSemua.length) {
+            const r = await sendPush(app, tokenSemua, {
+              title: (String(a.type || "Pengumuman") + ": " + String(a.title || "")).slice(0, 80),
+              body: String(a.body || "Buka AbsenIn untuk melihat detailnya.").slice(0, 120),
+              url: "./dashboard-siswa.html", tag: "absenin-pengumuman-" + d.id
+            });
+            terjadwal += r.sent || 0;
+          }
+          await d.ref.update({ pushed: true, pushed_at: admin.firestore.FieldValue.serverTimestamp() });
+        }
+      }
+    } catch (e) { console.error("pengumuman terjadwal:", e.message); }
     const tomorrow = new Date(Date.now() + 7 * 3600000 + 86400000).toISOString().slice(0, 10);
     const snap = await db.collection("announcements").where("date", "==", tomorrow).limit(3).get();
     if (snap.empty) return res.status(200).json({ ok: true, sent: 0, reason: "Tidak ada kegiatan besok." });
@@ -26,7 +48,7 @@ module.exports = async function handler(req, res) {
       }) : { sent: 0 };
       sent += r.sent;
     }
-    return res.status(200).json({ ok: true, sent, announcements: snap.size, devices: tokens.length });
+    return res.status(200).json({ ok: true, sent, terjadwal, announcements: snap.size, devices: tokens.length });
   } catch (err) {
     console.error("reminder", err);
     return res.status(500).json({ ok: false, error: "Gagal mengirim pengingat." });

@@ -15,7 +15,8 @@
 
   const KATEGORI = [
     { ic:"🎨", t:"Tampilan", s:"Palet, mode gelap, animasi", key:"tampilan" },
-    { ic:"🔔", t:"Notifikasi", s:"Atur jenis notifikasi", key:"notifikasi" },
+    { ic:"📣", t:"Kirim notifikasi", s:"Pengumuman & jadwal ke anggota", key:"kirim", roles:["PENGURUS","SEKRETARIS"] },
+    { ic:"🔔", t:"Pengaturan notifikasi", s:"Notifikasi untuk akun saya", key:"notifikasi" },
     { ic:"🔒", t:"Keamanan", s:"Ganti password, riwayat tindakan", key:"keamanan" },
     { ic:"👤", t:"Profil", s:"Foto, nama, bio", key:"profil" },
     { ic:"👥", t:"Anggota", s:"Tambah dan kelola anggota", key:"anggota", roles:["PENGURUS","SEKRETARIS"] },
@@ -107,6 +108,23 @@
   }
   function runKat(it){
     closeHub();
+    if (it.key === "kirim"){
+      setTimeout(() => {
+        const beranda = NAV.find(n => /beranda/i.test(n.t));
+        if (beranda && beranda.el) beranda.el.click();
+        setTimeout(() => {
+          const f = document.getElementById("annForm");
+          if (f) { f.scrollIntoView({ behavior:"smooth", block:"center" }); const t = document.getElementById("annText") || f.querySelector("textarea,input"); if (t) t.focus({ preventScroll:true }); }
+        }, 700);
+      }, 260);
+      return;
+    }
+    // Buka panel Pengaturan langsung ke bagiannya (window.openSettings dari settings.js)
+    const PANE = { profil:"profil", tampilan:"tampilan", notifikasi:"notif", keamanan:"aman", akun:"staff", data:"data" };
+    if (PANE[it.key] && typeof window.openSettings === "function" && it.key !== "profil"){
+      setTimeout(() => { bypass = true; try { window.openSettings(PANE[it.key]); } finally { bypass = false; } }, 260);
+      return;
+    }
     setTimeout(() => {
       if (it.key === "profil"){
         const av = document.getElementById("heroAvatar"); if (av) av.click(); return;

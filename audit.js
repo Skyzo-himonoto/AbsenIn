@@ -1,4 +1,4 @@
-// Riwayat perubahan data (khusus PENGURUS, karena aturan Firestore membatasi baca audit_logs ke pengurus).
+// Riwayat tindakan (pengurus dan sekretaris, sesuai aturan Firestore audit_logs).
 // Membuka daftar 60 catatan terakhir: waktu, pelaku, tindakan, dan sasaran.
 import { db, auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -9,7 +9,7 @@ onAuthStateChanged(auth, async u => {
   if (!u) return;
   try {
     const me = await getDoc(doc(db, "users", u.uid));
-    boleh = me.exists() && String(me.data().role || "").toUpperCase() === "PENGURUS";
+    boleh = me.exists() && ["PENGURUS","SEKRETARIS"].includes(String(me.data().role || "").toUpperCase());
   } catch (e) { boleh = false; }
 });
 

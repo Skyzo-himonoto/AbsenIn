@@ -153,7 +153,7 @@ service cloud.firestore {
       allow delete: if chief();
     }
     match /audit_logs/{id} {
-      allow read: if chief();
+      allow read: if admin();
       allow create: if admin()
         && request.resource.data.keys().hasOnly(["actor_uid", "actor_id", "actor_role", "action", "target", "detail", "created_at"])
         && request.resource.data.actor_uid == request.auth.uid

@@ -258,3 +258,9 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 /* section di menu */
 .hub-sec{font-size:.74em;letter-spacing:.14em;text-transform:uppercase;color:#a89a90;font-weight:800;margin:14px 2px 8px}
 .hub-sec[hidden]{display:none}
+
+/* ===== Tombol Pengaturan: ikon saja di kanan bawah ===== */
+#bnav{left:auto!important;right:16px!important;bottom:18px!important;transform:none!important;width:auto!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+#bnav .bnav-btn[data-go="settings"]{width:62px!important;min-width:62px!important;height:62px!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:#f59b22!important;background:#fff!important;border:2px solid #fde3c4!important;box-shadow:0 10px 26px rgba(245,155,34,.35)!important;gap:0!important}
+#bnav .bnav-btn[data-go="settings"] svg{width:28px!important;height:28px!important}
+#bnav .bnav-btn[data-go="settings"] *{font-size:0}

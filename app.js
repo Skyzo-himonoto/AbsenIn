@@ -652,9 +652,15 @@ function renderKas(users=[],pays=[],fee=0){
   const tt=$('#kasTotal');if(tt)tt.textContent=`${monthLabel(ym)}: ${lunas} dari ${users.length} anggota lunas · terkumpul ${rupiah(total)}`;
 }
 function annDaysTag(date){if(!date)return {n:9999,tag:''};const n=Math.round((new Date(date+'T00:00:00')-new Date(todayKey()+'T00:00:00'))/864e5);return {n,tag:n>0?`H-${n}`:n===0?'Hari ini':'Sudah lewat'}}
+function annStatus(x){
+  const today=todayKey();
+  if(x.publish_on && x.publish_on>today) return `<span class="pill">Terjadwal · tayang ${escapeHtml(x.publish_on)}</span>`;
+  if(x.publish_on && x.pushed===false) return `<span class="pill">Tayang · notif menunggu</span>`;
+  return `<span class="pill green">Tayang</span>`;
+}
 function renderAnnAdmin(list){
   const el=$('#annRows');if(!el)return;
-  el.innerHTML=list.length?list.map(x=>`<tr><td><span class="pill">${escapeHtml(x.type||'Pengumuman')}</span></td><td>${escapeHtml(x.title||'')}<div class="muted" style="font-size:12px">${escapeHtml(x.body||'')}</div></td><td>${escapeHtml(x.date||'—')}</td><td><button type="button" class="btn small ghost" data-del-ann="${escapeHtml(x.docId)}">Hapus</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Belum ada pengumuman.</td></tr>';
+  el.innerHTML=list.length?list.map(x=>`<tr><td><span class="pill">${escapeHtml(x.type||'Pengumuman')}</span></td><td>${escapeHtml(x.title||'')}<div class="muted" style="font-size:12px">${escapeHtml(x.body||'')}</div></td><td>${escapeHtml(x.date||'—')}<div style="margin-top:4px">${annStatus(x)}</div></td><td><button class="btn ghost small" type="button" data-resend-ann="${escapeHtml(x.docId)}" style="margin-right:6px">Kirim ulang</button><button type="button" class="btn small ghost" data-del-ann="${escapeHtml(x.docId)}">Hapus</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">Belum ada pengumuman.</td></tr>';
 }
 function bindAnnouncements(anns){
   renderAnnAdmin(anns);
@@ -666,6 +672,18 @@ function bindAnnouncements(anns){
     try{const publish_on=$('#annPublish')?.value||'';const ref=await addDoc(collection(db,'announcements'),{type,title,body,date,...(publish_on?{publish_on,pushed:false}:{}),created_at:serverTimestamp(),by:user()?.name||''});audit('PENGUMUMAN_TERBIT',ref.id,title);if($('#annPush')?.checked){sendNotification({title:type+': '+title,body:body||'Buka AbsenIn untuk melihat detailnya.',url:'./dashboard-siswa.html',audience:'all',kind:'pengumuman'}).then(r=>toast(`Notifikasi terkirim ke ${r.sent} dari ${r.devices} perangkat.`)).catch(e=>toast('Pengumuman terbit, notifikasi gagal: '+(e.message||'')))};anns.unshift({docId:ref.id,type,title,body,date});renderAnnAdmin(anns);$('#annForm').reset();toast('Pengumuman diterbitkan.')}
     catch(err){console.error(err);toast('Gagal menerbitkan: '+(err.message||'Periksa Firestore Rules.'))}
     finally{if(btn)btn.disabled=false}
+  });
+  $('#annRows')?.addEventListener('click',async e=>{
+    const r=e.target.closest('[data-resend-ann]');if(!r)return;
+    const x=anns.find(y=>y.docId===r.dataset.resendAnn);if(!x){toast('Pengumuman tidak ditemukan.');return}
+    if(!confirm('Kirim ulang notifikasi untuk pengumuman ini ke semua anggota?'))return;
+    r.disabled=true;
+    try{
+      const res=await sendNotification({title:(x.type||'Pengumuman')+': '+(x.title||''),body:x.body||'Buka AbsenIn untuk melihat detailnya.',url:'./dashboard-siswa.html',audience:'all',kind:'pengumuman'});
+      audit('PENGUMUMAN_KIRIM_ULANG',x.docId,x.title||'');
+      toast(`Notifikasi terkirim ke ${res.sent} dari ${res.devices} perangkat.`);
+    }catch(err){console.error(err);toast('Gagal kirim ulang: '+(err.message||''))}
+    finally{r.disabled=false}
   });
   $('#annRows')?.addEventListener('click',async e=>{
     const b=e.target.closest('[data-del-ann]');if(!b)return;
