@@ -264,3 +264,10 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 #bnav .bnav-btn[data-go="settings"]{width:62px!important;min-width:62px!important;height:62px!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:#f59b22!important;background:#fff!important;border:2px solid #fde3c4!important;box-shadow:0 10px 26px rgba(245,155,34,.35)!important;gap:0!important}
 #bnav .bnav-btn[data-go="settings"] svg{width:28px!important;height:28px!important}
 #bnav .bnav-btn[data-go="settings"] *{font-size:0}
+
+/* ===== Tombol Pengaturan: ikon saja (teks disembunyikan total) ===== */
+#bnav .bnav-btn[data-go="settings"] span,
+#bnav .bnav-btn[data-go="settings"] small,
+#bnav .bnav-btn[data-go="settings"] b,
+#bnav .bnav-btn[data-go="settings"] div { display:none !important; }
+#bnav{right:20px!important}
