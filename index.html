@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff8ed"><meta name="description" content="Absen dengan mudah dan cepat.">
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refresh.css"><script src="theme.js" defer></script>
+<title>AbsenIn</title>
+</head>
+<body data-page="login">
+<main class="login-wrap auth-v2">
+  <aside class="login-art auth-art">
+    <a class="brand" href="index.html"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>absensi siswa</small></div></a>
+    <div class="auth-art-copy"><div class="eyebrow">SEMANGAT.RAJIN.TANGGUH</div><h1>mulai dari kamu.<br><span>Mulai dari hadir.</span></h1><p>absensi pengajuan dalam satu platform.</p><div class="auth-art-illustration"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="robot-card"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><b>AbsenIn</b><small>YOUR TEAM SPACE</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
+    <div class="footnote">AbsenIn · dashboard anggota</div>
+  </aside>
+  <section class="login-form-wrap auth-main">
+    <form class="login-form auth-form" id="loginForm">
+      <div class="auth-top"><div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>ABSENSI ANGGOTA</small></div></div><button type="button" class="icon-btn" data-theme aria-label="Ganti tema">◐</button></div>
+      <div class="step-pill">AKSES ANGGOTA · MUDAH DIGUNAKAN</div>
+      <div class="eyebrow">SELAMAT DATANG KEMBALI</div><h2>Masuk ke akunmu</h2><p class="muted auth-subtitle">Gunakan ID unik yang diberikan pengurus robotik.</p>
+      <label for="idUnik">ID Unik Anggota <span class="required">*</span></label><div class="auth-input"><span>♙</span><input id="idUnik" placeholder="Contoh: ROBOT_ID01" autocomplete="username" required></div>
+      <label for="loginPassword">Password <span class="required">*</span></label><div class="auth-input"><span>●</span><input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password" required></div>
+      <button class="btn full auth-submit" type="submit">Masuk ke dashboard <span>→</span></button>
+      <div class="notice auth-note"><b>Belum punya ID?</b><br>Ajukan akun ke pengurus. ajukan akun untuk dapat ID.</div>
+      <button type="button" class="text-action" id="showSignup">Minta akun anggota <span>→</span></button>
+      <p class="footnote">Masuk menggunakan ID unik dan password yang diberikan pengurus.</p>
+    </form>
+    <form class="login-form auth-form hidden" id="signupForm">
+      <div class="auth-top"><div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>PERMINTAAN AKUN</small></div></div><button type="button" class="icon-btn" data-theme aria-label="Ganti tema">◐</button></div>
+      <div class="step-pill">LANGKAH 1 DARI 1</div><div class="eyebrow">BERGABUNG DENGAN TIM</div><h2>Ajukan akun</h2><p class="muted auth-subtitle">Isi data dasar. Pengurus akan memeriksa dan memberikan ID unik.</p>
+      <label for="signupName">Nama lengkap <span class="required">*</span></label><div class="auth-input"><span>♙</span><input id="signupName" required placeholder="Masukkan nama lengkap" autocomplete="name"></div>
+      <label for="signupClass">Kelas / jurusan <span class="required">*</span></label><div class="auth-input"><span>▤</span><input id="signupClass" required placeholder="Contoh: XI.5"></div>
+      <label for="signupWA">Nomor WhatsApp <span class="required">*</span></label><div class="auth-input"><span>☏</span><input id="signupWA" required inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel"></div>
+      <label class="agree-row"><input id="signupAgree" type="checkbox" required> Saya setuju data ini digunakan untuk administrasi absensi internal.</label>
+      <input id="signupWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="btn full auth-submit" type="submit" id="signupSubmit">Kirim permintaan <span>→</span></button><button type="button" class="text-action" id="showLogin">← Kembali ke halaman masuk</button>
+      <p class="footnote" id="signupMsg" aria-live="polite">Permintaanmu akan dicek pengurus. Kami menghubungi lewat WhatsApp setelah akun dibuat.</p>
+    </form>
+  </section>
+</main>
+<script type="module" src="app.js"></script>
+<script src="auth-ui.js" defer></script>
+<div class="lg-load on" id="lgLoad" aria-hidden="true"><div class="lg-card"><div class="lg-logo"><img src="absenin-logo.jpg" alt=""></div><div class="lg-dots"><i></i><i></i><i></i></div><div class="lg-bar"><b></b></div></div></div>
+<script>
+(function(){
+  var f=document.getElementById('loginForm'), o=document.getElementById('lgLoad'), t=null;
+  if(!f||!o) return;
+  // Loading saat halaman pertama dibuka: tampil minimal 2,5 detik, lalu hilang.
+  var mulai=Date.now();
+  function tutupAwal(){var sisa=Math.max(0,2500-(Date.now()-mulai));setTimeout(function(){o.classList.remove('on');},sisa);}
+  if(document.readyState==='complete') tutupAwal(); else window.addEventListener('load',tutupAwal);
+  f.addEventListener('submit',function(){
+    o.classList.add('on');
+    clearTimeout(t); t=setTimeout(function(){o.classList.remove('on');},6000);
+  });
+})();
+</script>
+<div class="dl-apk" id="dlApk"><a class="dl-btn" href="downloads/AbsenIn.apk" download>Unduh aplikasi</a><div class="dl-ver" id="dlVer"></div></div>
+<script>fetch("downloads/apk-version.json").then(r=>r.json()).then(j=>{var v=document.getElementById("dlVer");if(v&&j.version)v.textContent="Versi "+j.version;}).catch(function(){});</script>
+</body></html>

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard Sekretaris — AbsenIn</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refresh.css"><script src="theme.js" defer></script>
+</head>
+<body data-page="secretary" class="dash-sekretaris" data-role="SEKRETARIS">
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="dashboard-sekretaris.html">
+      <img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn">
+      <div>AbsenIn<small>PANEL SEKRETARIS</small></div>
+    </a>
+    <div class="top-actions"><button type="button" id="heroAvatar" class="pfp sm" aria-label="Buka profil" style="width:42px;height:42px"><div class="pfp-in">…</div></button>
+      <button class="icon-btn" data-theme>◐</button>
+      <button class="icon-btn" data-logout-btn title="Keluar">↗</button>
+    </div>
+  </header>
+  <nav class="quick-links" aria-label="Pintasan"><a class="btn small ghost" href="dashboard-siswa.html">Absen saya</a><a class="btn small ghost" href="robotik.html">Robotik</a></nav>
+
+  <p class="muted" id="dateToday" style="margin:4px 0 14px">Hari ini</p>
+
+  <section class="stats" style="margin-bottom:20px">
+    <div class="stat"><div class="label">ANGGOTA</div><div class="num" id="memberCount">0</div></div>
+    <div class="stat"><div class="label">TERCATAT HARI INI</div><div class="num" id="presentCount">0</div></div>
+  </section>
+  <section class="card" id="akunBanner" hidden style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">AKUN BARU</div><b id="akunCount">0</b> <span class="muted">permintaan akun menunggu</span></div><button class="btn small" id="akunOpen" type="button">Lihat permintaan</button></div></section>
+
+  <section id="sesi" class="card" style="margin-bottom:20px">
+    <div class="eyebrow">SESI KEHADIRAN</div>
+    <h2>Buka sesi QR</h2>
+    <p class="muted" id="lokasiInfo" style="font-size:13px">Memuat lokasi tetap...</p>
+    <input id="sessionLat" type="hidden"><input id="sessionLng" type="hidden"><input id="sessionRadius" type="hidden" value="100">
+    <div class="time-row"><div><label for="sessionOpen">Dibuka</label><input id="sessionOpen" class="input" type="time"></div><div><label for="sessionOnTime">Tepat waktu s.d.</label><input id="sessionOnTime" class="input" type="time"></div><div><label for="sessionClose">Ditutup</label><input id="sessionClose" class="input" type="time"></div></div>
+    <p class="muted" style="font-size:12px;margin:6px 0 14px">Jam WIB. Kosongkan semua kalau tanpa batas waktu.</p>
+    <button id="openSession" class="btn" type="button">Buka layar QR →</button>
+  </section>
+
+  <section id="manual" class="card" style="margin-bottom:20px">
+    <div class="eyebrow">KOREKSI</div>
+    <h2>Absen manual</h2>
+    <form id="manForm"><label for="manUser">Anggota</label><select id="manUser" class="input"></select>
+    <div class="form-row"><div><label for="manStatus">Status</label><select id="manStatus" class="input"><option value="Hadir">Hadir</option><option value="Telat">Telat</option></select></div><div><label for="manDate">Tanggal</label><input id="manDate" class="input" type="date"></div></div>
+    <label for="manNote">Catatan (opsional)</label><input id="manNote" class="input" maxlength="120" placeholder="Contoh: HP lowbat">
+    <button class="btn" type="submit" style="margin-top:14px">Simpan absen manual</button></form>
+  </section>
+
+  <section class="card" style="margin-bottom:20px">
+    <div class="eyebrow">HARI INI</div>
+    <h2>Rekap kehadiran</h2>
+    <div class="table-wrap compact"><table><thead><tr><th>Nama</th><th>ID</th><th>Status</th><th>Catatan</th></tr></thead><tbody id="recapRows"></tbody></table></div>
+  </section>
+  <section class="card" id="rpCard" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">LAPORAN</div><h2>Laporan periode</h2></div></div>
+    <div class="sheet-row" id="rpPresets"><button type="button" class="btn small ghost" data-p="month">Bulan ini</button><button type="button" class="btn small ghost" data-p="prev">Bulan lalu</button><button type="button" class="btn small ghost" data-p="3m">3 bulan</button><button type="button" class="btn small ghost" data-p="all">Semua data</button></div>
+    <div class="form-row" style="margin-top:10px"><div><label for="rpFrom">Dari</label><input class="input" id="rpFrom" type="date"></div><div><label for="rpTo">Sampai</label><input class="input" id="rpTo" type="date"></div></div>
+    <div class="stats" id="rpStats" style="margin-top:12px"></div><p class="muted" id="rpNote" style="font-size:13px;margin:10px 0" aria-live="polite"></p>
+    <label for="rpSort">Urutkan</label><select class="input" id="rpSort"><option value="low">Kehadiran terendah dulu</option><option value="high">Kehadiran tertinggi dulu</option><option value="name">Nama A-Z</option></select>
+    <div class="table-wrap compact" style="margin-top:10px"><table><thead><tr><th>Nama</th><th>H</th><th>T</th><th>Izin</th><th>Alpa</th><th>%</th></tr></thead><tbody id="rpRows"></tbody></table></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">H = hadir, T = telat. Ketuk nama untuk melihat rincian per hari. <span id="rpWindow"></span></p>
+    <div id="rpDetail"></div>
+    <div class="sheet-row" style="margin-top:12px"><button type="button" class="btn small ghost" id="rpCopy">Salin ringkasan</button><button type="button" class="btn small ghost" id="rpCsv">Unduh CSV (Google Sheets)</button><button type="button" class="btn small ghost" id="rpCsvX">Unduh CSV (Excel Indonesia)</button></div></section>
+  
+
+  <section class="card" style="margin-bottom:20px"><div class="eyebrow">INFORMASI</div><h2>Pengumuman dan jadwal</h2>
+  <form id="annForm"><label for="annType">Jenis</label><select id="annType" class="input"><option>Pengumuman</option><option>Latihan</option><option>Lomba</option></select><label for="annTitle">Judul</label><input id="annTitle" class="input" maxlength="80"><label for="annDate">Tanggal (opsional)</label><input id="annDate" class="input" type="date"><label for="annBody">Isi (opsional)</label><input id="annBody" class="input" maxlength="400"><label class="agree-row" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="annPush" type="checkbox"> Kirim notifikasi ke semua anggota</label><button class="btn" type="submit" style="margin-top:14px">Terbitkan</button></form>
+  <div class="table-wrap compact" style="margin-top:14px"><table><thead><tr><th>Jenis</th><th>Judul</th><th>Tanggal</th><th></th></tr></thead><tbody id="annRows"></tbody></table></div></section>
+  <section class="card" style="margin-bottom:20px">
+    <div class="eyebrow">ANGGOTA</div>
+    <h2>Tambah anggota</h2>
+    <a class="btn" style="margin-top:8px;display:inline-block" href="tambah-anggota.html">Buka halaman tambah anggota →</a>
+  </section>
+<section class="card" id="signupCard" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">AKUN</div><h2>Permintaan akun baru</h2></div><button class="btn small ghost" id="signupReload" type="button">Muat ulang</button></div>
+    <p class="muted" id="signupNote" style="font-size:13px;margin:0 0 10px"></p><div id="signupList"></div></section>
+  <div id="pfSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Profil ID"><div class="sheet-panel"><div class="section-head"><div><div class="eyebrow">KARTU IDENTITAS</div><h2>Profil ID</h2></div><button type="button" class="icon-btn" id="pfClose" aria-label="Tutup">✕</button></div><div class="id-card"><div id="pfPhoto" class="pfp"><div class="pfp-in">…</div></div><div style="min-width:0"><h2 id="pfName">—</h2><div class="muted" style="font-size:13px"><span id="pfId">—</span> · <span id="pfKelas">—</span></div><span class="pill" style="margin-top:8px" id="pfRole">—</span></div></div><hr class="sheet-hr"><button type="button" class="color-btn" id="pfColorBtn" aria-expanded="false"><span class="color-dot" id="pfDot"></span>Warna bingkai</button><div class="palette hidden" id="pfPalette"></div><div class="sheet-row"><label class="btn ghost small" style="margin:0">Galeri<input id="pfGallery" type="file" accept="image/*" hidden></label><label class="btn ghost small" style="margin:0">Selfie<input id="pfSelfie" type="file" accept="image/*" capture="user" hidden></label><button type="button" class="btn ghost small" id="pfRemove">Hapus foto</button></div><label for="pfDisplay">Nama tampilan</label><input class="input" id="pfDisplay" maxlength="40" placeholder="Nama yang tampil di sapaan"><details class="pw-box"><summary>Ganti password</summary><label for="pfOldPw">Password lama</label><input class="input" id="pfOldPw" type="password" autocomplete="current-password"><label for="pfNewPw">Password baru (min. 6 karakter)</label><input class="input" id="pfNewPw" type="password" autocomplete="new-password"><button type="button" class="btn small" id="pfPwBtn" style="margin-top:10px">Ganti password</button><p class="muted" id="pfPwMsg" style="font-size:13px;margin:8px 0 0"></p></details><div class="info-rows"><div><span>ID</span><b id="pfId2">—</b></div><div><span>Role akun</span><b id="pfRole2">—</b></div><div><span>Status</span><b style="color:var(--green)">Aktif</b></div></div><div class="sheet-row" style="margin-top:16px"><button type="button" class="btn" id="pfSave" style="flex:1">Simpan profil</button><a id="toPengurus" class="btn ghost hidden" href="dashboard-pengurus.html" style="flex-basis:100%">← Dashboard pengurus</a><button type="button" class="btn ghost" id="pfLogout" style="flex:1;color:var(--red)">Keluar</button></div><p class="muted" id="pfMsg" style="font-size:13px;margin:10px 0 0"></p></div></div></main>
+<script type="module" src="app.js"></script><script type="module" src="settings.js"></script><script type="module" src="profil.js"></script><script type="module" src="push.js"></script><script type="module" src="onboarding.js"></script><script type="module" src="pwchange.js"></script>
+<nav class="bnav" id="bnav" aria-label="Navigasi utama">
+<button class="bnav-btn on" type="button" data-go="view:home" aria-label="Beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11.5 12 4l9 7.5M5 10.5V20h14v-9.5"/></svg><span>Beranda</span></button>
+<button class="bnav-btn" type="button" data-go="view:absen" aria-label="Absen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Absen</span></button>
+<button class="bnav-btn" type="button" data-go="view:anggota" aria-label="Anggota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.4.9 2.2 2.6 2.5 5.2"/></svg><span>Anggota</span></button>
+<button class="bnav-btn" type="button" data-go="view:laporan" aria-label="Laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-7"/></svg><span>Laporan</span></button>
+<button class="bnav-btn" type="button" data-go="view:info" aria-label="Informasi"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Info</span></button>
+<button class="bnav-btn" type="button" data-go="settings" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l-1.6 1.6M17.7 6.3l1.6-1.6"/></svg><span>Pengaturan</span></button></nav>
+<script type="module" src="navbar.js"></script>
+<script type="module" src="monitor.js"></script>
+<script type="module" src="detail.js"></script>
+<script type="module" src="notif.js"></script>
+<script type="module" src="koreksi.js"></script>
+<script type="module" src="kalender.js"></script>
+<script type="module" src="staff.js"></script>
+<script type="module" src="bantuan.js"></script>
+<script type="module" src="tugas.js"></script>
+<script type="module" src="portofolio.js"></script>
+<script type="module" src="navbar-extra.js"></script>
+<script type="module" src="beranda.js"></script>
+<script type="module" src="unduh-pengaturan.js"></script>
+<script src="clock.js" defer></script>
+<script type="module" src="hub.js"></script>
+</body>
+</html>

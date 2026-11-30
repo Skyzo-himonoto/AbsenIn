@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Tambah Anggota — AbsenIn</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refresh.css"><script src="theme.js" defer></script>
+</head>
+<body data-page="tambah-anggota">
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="dashboard-pengurus.html">
+      <img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn">
+      <div>AbsenIn<small>TAMBAH ANGGOTA</small></div>
+    </a>
+    <div class="top-actions"><a class="btn small ghost" href="dashboard-pengurus.html">← Dashboard</a></div>
+  </header>
+
+  <section class="card" style="max-width:520px;margin:16px auto">
+    <div class="eyebrow">KODE AKSES</div>
+    <label for="gate">Kode akses halaman ini</label>
+    <input class="input" id="gate" type="password" autocomplete="off" placeholder="Kosongkan jika belum diatur">
+    <p class="muted" style="font-size:12px">Kode diatur di Vercel (ADD_MEMBER_PASSWORD). Kalau belum diatur, boleh dikosongkan.</p>
+  </section>
+
+  <section class="card" style="max-width:520px;margin:16px auto">
+    <div class="eyebrow">SATU ANGGOTA</div>
+    <form id="addForm">
+      <label for="nama">Nama</label>
+      <input class="input" id="nama" required placeholder="Nama lengkap">
+      <label for="uid">ID unik</label>
+      <input class="input" id="uid" required placeholder="MIS. ROBOT_ID01">
+      <label for="kelas">Kelas / divisi</label>
+      <input class="input" id="kelas" placeholder="Anggota Robotik">
+      <label for="peran">Peran</label>
+      <select class="input" id="peran"><option value="SISWA">Siswa</option><option value="SEKRETARIS">Sekretaris (hanya pengurus yang bisa membuat)</option><option value="PENGURUS">Pengurus (hanya pengurus yang bisa membuat)</option></select>
+      <label for="jabatan">Jabatan (untuk pengurus / sekretaris, opsional)</label>
+      <input class="input" id="jabatan" list="jabList" maxlength="40" placeholder="Contoh: Ketua, Bendahara">
+      <datalist id="jabList"><option value="Ketua"><option value="Wakil Ketua"><option value="Sekretaris"><option value="Bendahara"><option value="Koordinator Robotik"><option value="Anggota Pengurus"></datalist>
+      <label for="pw">Password awal (min. 8 karakter)</label>
+      <input class="input" id="pw" type="text" minlength="8" autocomplete="off" required>
+      <button class="btn small ghost" type="button" id="pwRand" style="margin-top:6px">Buat password acak</button>
+      <p class="muted" style="font-size:12px;margin:6px 0 0">Anggota wajib menggantinya saat masuk pertama kali.</p>
+      <button class="btn" id="saveBtn" style="margin-top:16px" type="submit">+ Buat akun</button>
+    </form>
+    <p class="muted" id="msg" style="font-size:13px;margin-top:12px"></p>
+  </section>
+
+  <section class="card" style="max-width:520px;margin:16px auto">
+    <div class="eyebrow">BANYAK ANGGOTA</div>
+    <p class="muted" style="font-size:13px">Satu baris: ID,NAMA,KELAS. Untuk pengurus tambahkan ,PERAN,JABATAN (PERAN: PENGURUS atau SEKRETARIS; kosong = SISWA). Akun pengurus/sekretaris hanya bisa dibuat oleh PENGURUS. Password dibuat otomatis dan diunduh sebagai CSV.</p>
+    <textarea class="input" id="bulk" rows="5" placeholder="ROBOT_ID01,Nama Anggota,10.1&#10;ROBOT_ADM01,Nama Pengurus,11.9,PENGURUS,Ketua Robotik"></textarea>
+    <button class="btn ghost" id="bulkBtn" type="button">Buat akun dari daftar</button>
+    <p class="muted" id="bulkMsg" style="font-size:13px"></p>
+  </section>
+</main>
+<script type="module" src="tambah-anggota.js"></script>
+</body>
+</html>

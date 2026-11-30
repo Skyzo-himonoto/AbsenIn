@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "id.abseninku.app",
+        "sha256_cert_fingerprints": ["55:DC:C3:94:C8:A4:DD:EC:65:BE:3D:76:C0:68:B6:6B:61:BE:3E:6B:A7:3C:D5:05:F6:BA:C0:61:47:9B:AA:D1"]
+      }
+    }]

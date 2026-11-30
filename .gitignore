@@ -1,0 +1,8 @@
+# Rahasia: jangan pernah masuk Git
+*.keystore
+*.jks
+.env
+.env.*
+signing-key-info.txt
+serviceAccount*.json
+node_modules/

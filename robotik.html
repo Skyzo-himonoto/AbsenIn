@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Robotik — AbsenIn</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refresh.css"><script src="theme.js" defer></script>
+</head>
+<body data-page="robotik">
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="robotik.html">
+      <img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn">
+      <div>AbsenIn<small>ROBOTIK</small></div>
+    </a>
+    <div class="top-actions"><a class="btn small ghost" id="backLink" href="dashboard-siswa.html">← Kembali</a>
+      <button class="icon-btn" data-theme aria-label="Ganti tema">◐</button>
+      <button class="icon-btn" data-logout-btn title="Keluar">↗</button>
+    </div>
+  </header>
+
+  <nav class="rtabs" aria-label="Menu robotik">
+    <button type="button" class="rtab on" data-tab="proyek">Proyek</button>
+    <button type="button" class="rtab" data-tab="tim">Tim</button>
+    <button type="button" class="rtab" data-tab="inventaris">Inventaris</button>
+    <button type="button" class="rtab" data-tab="pinjam">Pinjam</button>
+  </nav>
+
+  <!-- PROYEK -->
+  <div data-panel="proyek">
+    <section class="card staff-only" style="margin-bottom:16px">
+      <div class="eyebrow">PENGURUS</div><h2>Tambah proyek</h2>
+      <form id="projForm">
+        <label for="projName">Nama proyek</label><input id="projName" class="input" maxlength="60" placeholder="Contoh: Line Follower" required>
+        <label for="projDesc">Deskripsi (opsional)</label><input id="projDesc" class="input" maxlength="200">
+        <label for="projProg">Progres awal: <b id="projProgOut">0</b>%</label><input id="projProg" type="range" min="0" max="100" step="5" value="0" style="width:100%;accent-color:var(--orange)">
+        <button class="btn" type="submit" style="margin-top:12px">Tambah proyek</button>
+      </form>
+    </section>
+    <section class="card" style="margin-bottom:16px">
+      <div class="eyebrow">LOGBOOK</div><h2>Catat kegiatan hari ini</h2>
+      <form id="logForm">
+        <label for="logProject">Proyek</label><select id="logProject" class="input"></select>
+        <label for="logText">Apa yang dikerjakan?</label><textarea id="logText" class="input" rows="3" maxlength="400" placeholder="Contoh: Rakit chassis, coding sensor garis 80%" required></textarea>
+        <button class="btn" type="submit" style="margin-top:12px">Simpan logbook</button>
+      </form>
+    </section>
+    <div id="projList"></div>
+  </div>
+
+  <!-- TIM -->
+  <div data-panel="tim" hidden>
+    <section class="card staff-only" style="margin-bottom:16px">
+      <div class="eyebrow">PENGURUS</div><h2>Atur tim anggota</h2>
+      <form id="teamForm">
+        <label for="teamUser">Anggota</label><select id="teamUser" class="input"></select>
+        <label for="teamRole">Tim</label><select id="teamRole" class="input"><option>Mekanik</option><option>Coding</option><option>Desain</option></select>
+        <button class="btn" type="submit" style="margin-top:12px">Simpan tim</button>
+      </form>
+    </section>
+    <p class="muted" id="myTeam" style="margin:0 0 12px"></p>
+    <div id="teamList"></div>
+  </div>
+
+  <!-- INVENTARIS -->
+  <div data-panel="inventaris" hidden>
+    <section class="card staff-only" style="margin-bottom:16px">
+      <div class="eyebrow">PENGURUS</div><h2>Tambah atau ubah komponen</h2>
+      <form id="invForm">
+        <label for="invName">Nama komponen</label><input id="invName" class="input" maxlength="50" placeholder="Contoh: Arduino Uno" required>
+        <label for="invCat">Kategori</label><select id="invCat" class="input"><option>Mikrokontroler</option><option>Sensor</option><option>Motor</option><option>Baterai</option><option>Kabel</option><option>Lainnya</option></select>
+        <div class="form-row"><div><label for="invStock">Stok</label><input id="invStock" class="input" type="number" min="0" value="0"></div><div><label for="invMin">Batas menipis</label><input id="invMin" class="input" type="number" min="0" value="2"></div></div>
+        <button class="btn" type="submit" style="margin-top:12px">Simpan komponen</button>
+      </form>
+    </section>
+    <section class="card"><div class="eyebrow">STOK</div><h2>Inventaris komponen</h2>
+      <div class="table-wrap compact"><table><thead><tr><th>Komponen</th><th>Stok</th><th>Status</th><th class="staff-th"></th></tr></thead><tbody id="invRows"></tbody></table></div>
+    </section>
+  </div>
+
+  <!-- PINJAM -->
+  <div data-panel="pinjam" hidden>
+    <section class="card" style="margin-bottom:16px">
+      <div class="eyebrow">PEMINJAMAN</div><h2>Ajukan peminjaman</h2>
+      <form id="loanForm">
+        <label for="loanItem">Komponen</label><select id="loanItem" class="input"></select>
+        <div class="form-row"><div><label for="loanQty">Jumlah</label><input id="loanQty" class="input" type="number" min="1" value="1"></div><div><label for="loanDue">Kembali paling lambat</label><input id="loanDue" class="input" type="date" required></div></div>
+        <label for="loanNote">Keperluan (opsional)</label><input id="loanNote" class="input" maxlength="120">
+        <button class="btn" type="submit" style="margin-top:12px">Ajukan</button>
+      </form>
+    </section>
+    <section class="card"><div class="eyebrow" id="loanEyebrow">PINJAMAN SAYA</div><h2 id="loanTitle">Daftar pinjaman</h2>
+      <div class="table-wrap compact"><table><thead><tr><th>Barang</th><th>Peminjam</th><th>Status</th></tr></thead><tbody id="loanRows"></tbody></table></div>
+    </section>
+  </div>
+</main>
+<script type="module" src="app.js"></script><script type="module" src="pwchange.js"></script>
+</body>
+</html>

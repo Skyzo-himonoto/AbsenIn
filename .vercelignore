@@ -1,0 +1,16 @@
+# Dokumentasi dan catatan internal
+*.md
+jadwal.txt
+auto.sh
+Code.gs
+firestore.rules
+deploy/
+server/
+# Rahasia
+*.keystore
+*.jks
+.env
+.env.*
+signing-key-info.txt
+serviceAccount*.json
+# JANGAN diabaikan: package.json (dibutuhkan API di Vercel), vercel.json, .well-known/

@@ -1,0 +1,204 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function profile() { return get(/databases/$(database)/documents/users/$(request.auth.uid)).data; }
+    function admin() { return signedIn() && profile().role in ["PENGURUS", "SEKRETARIS"]; }
+    function chief() { return signedIn() && profile().role == "PENGURUS"; }
+    function self(userId) { return signedIn() && profile().user_id == userId; }
+    function manualAttendOk(d) {
+      return admin()
+        && d.method == "Manual"
+        && d.status in ["Hadir", "Telat"]
+        && d.keys().hasAll(["user_id", "nama", "date", "time", "method", "status", "created_at"]);
+    }
+
+    match /users/{uid} {
+      allow read: if signedIn() && (request.auth.uid == uid || admin());
+      allow create, delete: if chief();
+      allow update: if chief() || (
+        signedIn() && request.auth.uid == uid
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["avatar_url", "cover_url", "bio", "notif_prefs", "active_frame_id", "display_name", "onboarded", "onboarded_settings", "must_change_password"])
+        && (!("avatar_url" in request.resource.data) || (request.resource.data.avatar_url is string && request.resource.data.avatar_url.size() < 80000))
+        && (!("cover_url" in request.resource.data) || (request.resource.data.cover_url is string && request.resource.data.cover_url.size() < 120000))
+        && (!("bio" in request.resource.data) || (request.resource.data.bio is string && request.resource.data.bio.size() <= 80))
+        && (!("onboarded_settings" in request.resource.data) || request.resource.data.onboarded_settings == true)
+        && (!("notif_prefs" in request.resource.data) || (request.resource.data.notif_prefs is map
+            && request.resource.data.notif_prefs.keys().hasOnly(["pengumuman", "pengingat", "izin", "kas"])
+            && (!("pengumuman" in request.resource.data.notif_prefs) || request.resource.data.notif_prefs.pengumuman is bool)
+            && (!("pengingat" in request.resource.data.notif_prefs) || request.resource.data.notif_prefs.pengingat is bool)
+            && (!("izin" in request.resource.data.notif_prefs) || request.resource.data.notif_prefs.izin is bool)
+            && (!("kas" in request.resource.data.notif_prefs) || request.resource.data.notif_prefs.kas is bool)))
+        && (!("display_name" in request.resource.data) || (request.resource.data.display_name is string && request.resource.data.display_name.size() <= 40))
+        && (!("onboarded" in request.resource.data) || request.resource.data.onboarded == true)
+        && (!("must_change_password" in request.resource.data) || request.resource.data.must_change_password == false)
+      );
+    }
+    // Token QR disimpan terpisah: hanya pengurus yang boleh membaca/menulis.
+    match /session_secrets/{id} {
+      allow read, write: if admin();
+    }
+    match /sessions/lokasi {
+      allow read: if signedIn();
+      allow write: if chief();
+    }
+    match /sessions/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if admin() && id != "lokasi";
+    }
+    match /attendances/{id} {
+      allow read: if signedIn() && (admin() || self(resource.data.user_id));
+      // Siswa absen lewat /api/attend (Admin SDK). Klien hanya boleh absen manual oleh pengurus.
+      allow create: if manualAttendOk(request.resource.data);
+      allow update, delete: if admin();
+    }
+    match /leave_requests/{id} {
+      allow read: if signedIn() && (admin() || self(resource.data.user_id));
+      allow create: if signedIn()
+        && request.resource.data.user_id == profile().user_id
+        && request.resource.data.nama == profile().nama
+        && request.resource.data.status == "Menunggu"
+        && request.resource.data.keys().hasAll(["user_id", "nama", "date", "reason", "detail", "status", "created_at"])
+        && request.resource.data.keys().hasOnly(["user_id", "nama", "date", "reason", "detail", "status", "created_at"])
+        && request.resource.data.date is string && request.resource.data.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
+        && request.resource.data.reason is string && request.resource.data.reason.size() <= 60
+        && request.resource.data.detail is string && request.resource.data.detail.size() <= 500;
+      allow update: if admin()
+        && request.resource.data.user_id == resource.data.user_id
+        && request.resource.data.nama == resource.data.nama
+        && request.resource.data.date == resource.data.date
+        && request.resource.data.reason == resource.data.reason;
+      allow delete: if admin();
+    }
+    match /kas_payments/{id} {
+      allow get: if admin() || (signedIn() && id.matches(profile().user_id + "_[0-9]{4}-[0-9]{2}"));
+      allow list: if admin();
+      allow write: if chief();
+    }
+    match /kas_config/{id} {
+      allow read: if signedIn();
+      allow write: if chief();
+    }
+    match /activity_days/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /announcements/{id} {
+      allow read: if signedIn();
+      allow create, update, delete: if admin();
+    }
+    match /projects/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /logbook/{id} {
+      allow read: if signedIn();
+      allow create: if signedIn()
+        && request.resource.data.user_id == profile().user_id
+        && request.resource.data.nama == profile().nama
+        && request.resource.data.keys().hasAll(["project_id", "project_name", "user_id", "nama", "text", "date", "created_at"])
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 400;
+      allow update, delete: if admin();
+    }
+    match /team_roster/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /inventory/{id} {
+      allow read: if signedIn();
+      allow write: if admin();
+    }
+    match /loans/{id} {
+      allow read: if signedIn() && (admin() || self(resource.data.user_id));
+      allow create: if signedIn()
+        && request.resource.data.user_id == profile().user_id
+        && request.resource.data.nama == profile().nama
+        && request.resource.data.status == "Diajukan"
+        && request.resource.data.qty is number
+        && request.resource.data.qty >= 1
+        && request.resource.data.keys().hasAll(["item_id", "item_name", "qty", "user_id", "nama", "due", "status", "created_at"]);
+      allow update, delete: if admin();
+    }
+    match /rank_snapshot/{id} {
+      allow get: if admin() || (signedIn() && id.matches(profile().user_id + "_[0-9]{4}-[0-9]{2}"));
+      allow list: if admin();
+      allow write: if chief();
+    }
+    match /kas_transactions/{id} {
+      allow read: if admin() || (signedIn() && profile().user_id == id);
+      allow write: if chief();
+    }
+    match /system_logs/{id} {
+      allow read: if admin();
+      // Log ditulis server (Admin SDK). Klien tidak boleh menulis, supaya tidak bisa dibanjiri.
+      allow create: if admin();
+      allow update, delete: if admin();
+    }
+    match /push_tokens/{id} {
+      allow read, delete: if signedIn() && resource.data.uid == request.auth.uid;
+      allow create, update: if signedIn()
+        && request.resource.data.keys().hasOnly(["uid", "token", "updated_at", "ua"])
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.token is string && request.resource.data.token.size() <= 400
+        && request.resource.data.ua is string && request.resource.data.ua.size() <= 120
+        && request.resource.data.updated_at == request.time;
+    }
+    match /signup_requests/{id} {
+      allow read: if admin();
+      allow create: if false;
+      allow update: if admin()
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status", "reviewed_by", "reviewed_at"])
+        && request.resource.data.status in ["MENUNGGU", "DISETUJUI", "DITOLAK"];
+      allow delete: if chief();
+    }
+    match /audit_logs/{id} {
+      allow read: if chief();
+      allow create: if admin()
+        && request.resource.data.keys().hasOnly(["actor_uid", "actor_id", "actor_role", "action", "target", "detail", "created_at"])
+        && request.resource.data.actor_uid == request.auth.uid
+        && request.resource.data.actor_id == profile().user_id
+        && request.resource.data.actor_role == profile().role
+        && request.resource.data.created_at == request.time
+        && request.resource.data.action is string && request.resource.data.action.size() <= 40
+        && request.resource.data.target is string && request.resource.data.target.size() <= 60
+        && request.resource.data.detail is string && request.resource.data.detail.size() <= 300;
+      allow update, delete: if false;
+    }
+    match /kegiatan_config/{id} {
+      allow read: if signedIn();
+      allow write: if chief();
+    }
+    match /{document=**} { allow read, write: if false; }
+  }
+
+    // Papan aktivitas Robotik (logbook): semua akun masuk bisa baca; pengurus/sekretaris menambah catatan.
+    match /logbook/{id} {
+      allow read: if signedIn();
+      allow create: if admin() && request.resource.data.keys().hasOnly(["date","judul","isi","by","created_at"])
+        && request.resource.data.judul is string && request.resource.data.judul.size() <= 80
+        && request.resource.data.isi is string && request.resource.data.isi.size() <= 1000
+        && request.resource.data.date is string && request.resource.data.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$");
+      allow update, delete: if chief();
+    }
+
+    // Manajemen tugas: semua akun masuk bisa baca; pengurus/sekretaris menambah dan mengubah status.
+    match /tugas/{id} {
+      allow read: if signedIn();
+      allow create: if admin() && request.resource.data.keys().hasOnly(["judul","penanggung","tenggat","status","by","created_at"])
+        && request.resource.data.judul is string && request.resource.data.judul.size() <= 80
+        && request.resource.data.status in ["Belum","Berjalan","Selesai"];
+      allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["status"])
+        && request.resource.data.status in ["Belum","Berjalan","Selesai"];
+      allow delete: if chief();
+    }
+
+    // Portofolio anggota: semua akun masuk bisa baca; pengurus/sekretaris menambah karya; hapus hanya pengurus.
+    match /portofolio/{id} {
+      allow read: if signedIn();
+      allow create: if admin() && request.resource.data.keys().hasOnly(["user_id","nama","judul","deskripsi","tahun","by","created_at"])
+        && request.resource.data.judul is string && request.resource.data.judul.size() <= 80
+        && request.resource.data.tahun is string && request.resource.data.tahun.matches("^[0-9]{4}$");
+      allow delete: if chief();
+    }
+}

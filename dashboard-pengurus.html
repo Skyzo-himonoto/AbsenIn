@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dashboard Pengurus — AbsenIn</title>
+  <link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refresh.css"><script src="theme.js" defer></script>
+</head>
+<body data-page="admin" class="dash-pengurus" data-role="PENGURUS">
+<main class="shell">
+  <header class="topbar">
+    <a class="brand" href="dashboard-pengurus.html">
+      <img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn">
+      <div>AbsenIn<small>PANEL PENGURUS</small></div>
+    </a>
+    <div class="top-actions"><button type="button" id="heroAvatar" class="pfp sm" aria-label="Buka profil" style="width:42px;height:42px"><div class="pfp-in">…</div></button>
+      <button class="icon-btn" data-theme>◐</button>
+      <button class="icon-btn" data-logout-btn title="Keluar">↗</button>
+    </div>
+  </header>
+  <nav class="quick-links" aria-label="Pintasan"><a class="btn small ghost" href="dashboard-siswa.html">Absen saya</a><a class="btn small ghost" href="robotik.html">Robotik</a></nav>
+
+  <section class="hero">
+    <div>
+      <div class="eyebrow">PANEL ADMINISTRASI</div>
+      <h1>Halo, <span id="staffFirst">Pengurus</span>.<br>Kontrol kegiatan.</h1>
+      <p class="muted" id="staffJabatan" style="margin:0 0 4px"></p>
+      <p id="dateToday">Hari ini</p>
+    </div>
+  </section>
+<section class="stats" style="margin-bottom:20px">
+    <div class="stat">
+      <div class="label">TOTAL ANGGOTA</div>
+      <div class="num" id="memberCount">0</div>
+      <div class="label">Anggota terdaftar</div>
+    </div>
+    <div class="stat">
+      <div class="label">HADIR HARI INI</div>
+      <div class="num" id="presentCount">0</div>
+      <div class="label">Absensi tercatat</div>
+    </div>
+    <div class="stat">
+      <div class="label">IZIN MENUNGGU</div>
+      <div class="num" id="pendingCount">0</div>
+      <div class="label">Perlu diverifikasi</div>
+    </div>
+  </section>
+<section class="card" id="akunBanner" hidden style="margin-bottom:20px"><div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><div><div class="eyebrow">AKUN BARU</div><b id="akunCount">0</b> <span class="muted">permintaan akun menunggu</span></div><button class="btn small" id="akunOpen" type="button">Lihat permintaan</button></div></section>
+<section id="sesi" class="card banner" style="margin-bottom:20px">
+    <div class="eyebrow">SESI KEHADIRAN</div>
+    <h2>Buka sesi QR absensi.</h2>
+    <p>Token berganti setiap 30 detik. Pilih titik lokasi dan radius. Anggota hanya tercatat hadir jika GPS-nya berada di dalam lingkaran.</p>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <div style="display:flex;gap:8px;flex-wrap:wrap;margin:12px 0 8px"><button type="button" class="btn small" id="useMyLocation">◎ Pakai lokasi saya</button><button type="button" class="btn small ghost" id="saveLokasi">Simpan sebagai lokasi tetap</button></div><p class="muted" id="lokasiNote" style="font-size:12px;margin:0 0 8px">Ketuk titik di peta atau geser pin. Lokasi tetap akan terbuka otomatis lain kali.</p>
+    <div id="sessionMap" style="height:300px;border-radius:16px;overflow:hidden;border:1px solid var(--line)"></div>
+    <div class="form-row">
+      <div>
+        <label for="sessionLat">Latitude</label>
+        <input id="sessionLat" class="input" type="number" step="any" placeholder="Otomatis dari peta">
+      </div>
+      <div>
+        <label for="sessionLng">Longitude</label>
+        <input id="sessionLng" class="input" type="number" step="any" placeholder="Otomatis dari peta">
+      </div>
+    </div>
+    <label for="sessionRadius">Radius absen: <b id="radiusOut">100</b> meter</label>
+    <input id="sessionRadius" type="range" min="20" max="300" step="10" value="100" style="width:100%;accent-color:var(--orange)">
+    <p class="muted" style="font-size:12px;margin:6px 0 14px">Saran: ukur lebar sekolah, lalu pilih radius yang menutupi area kegiatan. GPS di dalam gedung bisa meleset 10-30 m.</p>
+    <div class="time-row"><div><label for="sessionOpen">Dibuka</label><input id="sessionOpen" class="input" type="time"></div><div><label for="sessionOnTime">Tepat waktu s.d.</label><input id="sessionOnTime" class="input" type="time"></div><div><label for="sessionClose">Ditutup</label><input id="sessionClose" class="input" type="time"></div></div><p class="muted" style="font-size:12px;margin:6px 0 14px">Jam WIB. Absen setelah batas tepat waktu = Telat; setelah ditutup tidak bisa absen. Kosongkan semua kalau tanpa batas waktu.</p>
+    <button id="openSession" class="btn">▦ Buka layar QR →</button> 
+    <a href="verifikasi.html" target="_blank" class="btn ghost">Lihat layar QR</a>
+  </section>
+<section class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">HARI INI</div><h2>Rekap kehadiran</h2></div></div><div class="table-wrap compact"><table><thead><tr><th>Nama</th><th>ID</th><th>Status</th><th>Catatan</th></tr></thead><tbody id="recapRows"></tbody></table></div><p class="muted" style="font-size:12px;margin:10px 0 0">Alpa muncul setelah sesi ditutup: tidak absen dan tidak ada izin yang diajukan/disetujui.</p></section>
+<section id="verifikasi" class="card" style="margin-bottom:20px">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">TINDAK LANJUT</div>
+        <h2>Verifikasi izin</h2>
+      </div>
+      <span class="pill">Pengurus</span>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nama</th><th>Tanggal</th><th>Alasan</th><th>Status</th><th>Aksi</th></tr>
+        </thead>
+        <tbody id="izinAdminRows"></tbody>
+      </table>
+    </div>
+  </section>
+<section class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">GRAFIK</div><h2>Kehadiran 6 bulan</h2></div></div><div id="chartBox"></div><p class="muted" style="font-size:12px;margin:6px 0 0">Rata-rata persen kehadiran semua anggota aktif per bulan.</p></section>
+<section class="card" id="signupCard" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">AKUN</div><h2>Permintaan akun baru</h2></div><button class="btn small ghost" id="signupReload" type="button">Muat ulang</button></div>
+    <p class="muted" id="signupNote" style="font-size:13px;margin:0 0 10px"></p><div id="signupList"></div></section>
+<section id="anggota" class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">ANGGOTA</div><h2>Kelola anggota</h2></div></div><p class="muted" style="font-size:13px">Ubah nama resmi atau nonaktifkan anggota yang sudah keluar. Riwayat absensinya tetap tersimpan.</p><label for="mgUser">Anggota</label><select id="mgUser" class="input"></select><label for="mgName">Nama resmi</label><input id="mgName" class="input" maxlength="60"><div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:14px"><button class="btn" type="button" id="mgRename">Simpan nama</button><button class="btn ghost" type="button" id="mgToggle" style="color:var(--red)">Nonaktifkan akun</button></div></section>
+<section id="manual" class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">KOREKSI</div><h2>Absen manual</h2></div></div><p class="muted" style="font-size:13px">Untuk anggota yang HP-nya mati atau GPS bermasalah. Tercatat dengan metode "Manual".</p><form id="manForm"><label for="manUser">Anggota</label><select id="manUser" class="input"></select><div class="form-row"><div><label for="manStatus">Status</label><select id="manStatus" class="input"><option value="Hadir">Hadir</option><option value="Telat">Telat</option></select></div><div><label for="manDate">Tanggal</label><input id="manDate" class="input" type="date"></div></div><label for="manNote">Catatan (opsional)</label><input id="manNote" class="input" maxlength="120" placeholder="Contoh: HP lowbat"><button class="btn" type="submit" style="margin-top:14px">Simpan absen manual</button></form></section>
+<section id="reset" class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">AKUN</div><h2>Reset password anggota</h2></div></div><p class="muted" style="font-size:13px">Untuk anggota yang lupa password. Berlaku untuk akun siswa.</p><form id="pwForm"><label for="pwUser">Anggota</label><select id="pwUser" class="input"></select><label for="pwNew">Password baru (min. 8 karakter)</label><input id="pwNew" class="input" type="text" autocomplete="off"><div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><button class="btn ghost" type="button" id="pwGen">Buat acak</button><button class="btn" type="submit">Ganti password</button></div></form><p class="muted" id="pwMsg" style="font-size:13px;margin:10px 0 0"></p></section>
+<section id="kas" class="grid">
+    <div class="card">
+      <div class="eyebrow">DATA ANGGOTA</div>
+      <h2 style="margin:8px 0 8px">Tambah anggota</h2>
+      <p class="muted" style="font-size:13px">Halaman terpisah, ringan, dan dilindungi kode akses.</p>
+      <a class="btn" style="margin-top:12px;display:inline-block" href="tambah-anggota.html">Buka halaman tambah anggota →</a>
+    </div>
+
+    <div class="card">
+      <div class="eyebrow">ADMINISTRASI</div>
+      <h2 style="margin:8px 0 16px">Catat kas bulanan</h2>
+      <label for="kasFee">Iuran bulanan (Rp)</label>
+      <div style="display:flex;gap:8px"><input class="input" id="kasFee" type="number" min="0" step="1000" placeholder="Contoh: 10000"><button class="btn small ghost" type="button" id="kasFeeSave">Simpan</button></div>
+      <form id="kasForm" style="margin-top:12px">
+        <label for="kasMonth">Bulan</label>
+        <input class="input" id="kasMonth" type="month">
+        <label for="kasUser">Pilih anggota</label>
+        <select class="input" id="kasUser"></select>
+        <label for="kasAmount">Nominal dibayar (Rp)</label>
+        <input class="input" id="kasAmount" type="number" min="0" step="1000">
+        <label for="kasValue">Status pembayaran</label>
+        <select class="input" id="kasValue">
+          <option>Lunas</option>
+          <option>Belum bayar</option>
+          <option>Menunggak</option>
+        </select>
+        <button class="btn" style="margin-top:16px" type="submit">Simpan kas</button>
+      </form>
+    </div>
+  </section>
+<section class="card" id="staffCard" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">AKUN</div><h2>Pengurus dan sekretaris</h2></div><button class="btn small ghost" id="staffReload" type="button">Muat ulang</button></div>
+    <p class="muted" style="font-size:13px;margin:0 0 10px">Buat akun baru lewat Tambah anggota dengan peran Pengurus atau Sekretaris. Akun bersama yang sudah tidak dipakai bisa dinonaktifkan di sini.</p>
+    <div id="staffList"></div><a class="btn small" href="tambah-anggota.html" style="margin-top:10px">Tambah pengurus atau sekretaris</a></section>
+<section class="card" id="pwCard" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">KEAMANAN</div><h2>Password anggota</h2></div></div><p class="muted" style="font-size:13px">Akun baru dan akun yang password-nya direset otomatis wajib membuat password sendiri saat masuk. Tombol ini memaksa semua siswa yang sudah ada melakukan hal yang sama.</p><button class="btn small ghost" type="button" id="pwForceBtn">Wajibkan semua siswa ganti password</button><p class="muted" id="pwForceOut" style="font-size:13px;margin:10px 0 0" aria-live="polite"></p></section>
+<section class="card" style="margin-top:20px">
+    <div class="section-head">
+      <h2>Ringkasan kas anggota</h2>
+    </div>
+    <p class="muted" id="kasTotal" style="font-size:13px;margin:0 0 10px"></p>
+    <div class="table-wrap compact">
+      <table>
+        <thead>
+          <tr><th>Nama</th><th>ID unik</th><th>Status</th><th>Nominal</th></tr>
+        </thead>
+        <tbody id="kasRows"></tbody>
+      </table>
+    </div>
+  </section>
+<section class="card" id="rpCard" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">LAPORAN</div><h2>Laporan periode</h2></div></div>
+    <div class="sheet-row" id="rpPresets"><button type="button" class="btn small ghost" data-p="month">Bulan ini</button><button type="button" class="btn small ghost" data-p="prev">Bulan lalu</button><button type="button" class="btn small ghost" data-p="3m">3 bulan</button><button type="button" class="btn small ghost" data-p="all">Semua data</button></div>
+    <div class="form-row" style="margin-top:10px"><div><label for="rpFrom">Dari</label><input class="input" id="rpFrom" type="date"></div><div><label for="rpTo">Sampai</label><input class="input" id="rpTo" type="date"></div></div>
+    <div class="stats" id="rpStats" style="margin-top:12px"></div><p class="muted" id="rpNote" style="font-size:13px;margin:10px 0" aria-live="polite"></p>
+    <label for="rpSort">Urutkan</label><select class="input" id="rpSort"><option value="low">Kehadiran terendah dulu</option><option value="high">Kehadiran tertinggi dulu</option><option value="name">Nama A-Z</option></select>
+    <div class="table-wrap compact" style="margin-top:10px"><table><thead><tr><th>Nama</th><th>H</th><th>T</th><th>Izin</th><th>Alpa</th><th>%</th></tr></thead><tbody id="rpRows"></tbody></table></div>
+    <p class="muted" style="font-size:12px;margin:8px 0 0">H = hadir, T = telat. Ketuk nama untuk melihat rincian per hari. <span id="rpWindow"></span></p>
+    <div id="rpDetail"></div>
+    <div class="sheet-row" style="margin-top:12px"><button type="button" class="btn small ghost" id="rpCopy">Salin ringkasan</button><button type="button" class="btn small ghost" id="rpCsv">Unduh CSV (Google Sheets)</button><button type="button" class="btn small ghost" id="rpCsvX">Unduh CSV (Excel Indonesia)</button></div></section>
+<section class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">LAPORAN</div><h2>Rekap bulanan</h2></div><div style="display:flex;gap:6px"><button class="btn small ghost" type="button" id="monthCsv">CSV</button><button class="btn small ghost" type="button" id="monthPrint">Cetak / PDF</button></div></div><label for="monthPick">Bulan</label><input id="monthPick" class="input" type="month"><p class="muted" id="monthInfo" style="font-size:12px;margin:8px 0"></p><div class="table-wrap compact"><table><thead><tr><th>Nama</th><th>Hadir</th><th>Telat</th><th>Izin</th><th>Alpa</th><th>%</th><th>Poin</th></tr></thead><tbody id="monthRows"></tbody></table></div><p class="muted" style="font-size:12px;margin:10px 0 0">Hari kegiatan = tanggal yang punya minimal satu catatan absensi. Alpa = hari kegiatan tanpa absen dan tanpa izin yang disetujui. Persen = (Hadir + Telat) dibagi hari kegiatan. Poin: Hadir +10, Telat +5, Alpa -5. Hari kegiatan dicatat otomatis setiap sesi QR dibuka.</p></section>
+<section id="peringkat" class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">KEAKTIFAN</div><h2>Peringkat poin</h2></div></div><div class="table-wrap compact"><table><thead><tr><th>#</th><th>Nama</th><th>Ringkas</th><th>Poin</th></tr></thead><tbody id="leaderRows"></tbody></table></div><p class="muted" style="font-size:12px;margin:10px 0 0">Mengikuti bulan yang dipilih di Rekap bulanan. Hanya terlihat oleh pengurus dan sekretaris.</p></section>
+<section class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">INFORMASI</div><h2>Pengumuman dan jadwal</h2></div></div>
+  <form id="annForm"><label for="annType">Jenis</label><select id="annType" class="input"><option>Pengumuman</option><option>Latihan</option><option>Lomba</option></select><label for="annTitle">Judul</label><input id="annTitle" class="input" maxlength="80" placeholder="Contoh: Latihan line follower"><label for="annDate">Tanggal (opsional, untuk hitung mundur)</label><input id="annDate" class="input" type="date"><input class="input" id="annPublish" type="date" aria-label="Tanggal terbit (opsional)" title="Kosongkan jika langsung terbit"><label for="annBody">Isi (opsional)</label><input id="annBody" class="input" maxlength="400" placeholder="Bawa laptop dan kabel USB"><label class="agree-row" style="display:flex;gap:8px;align-items:center;margin:8px 0"><input id="annPush" type="checkbox"> Kirim notifikasi ke semua anggota</label><button class="btn" type="submit" style="margin-top:14px">Terbitkan</button></form>
+  <div class="table-wrap compact" style="margin-top:14px"><table><thead><tr><th>Jenis</th><th>Judul</th><th>Tanggal</th><th></th></tr></thead><tbody id="annRows"></tbody></table></div></section>
+<section class="card" style="margin-bottom:20px">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow">KEHADIRAN</div>
+        <h2>Log absensi terbaru</h2>
+      </div>
+      <button class="btn small ghost" id="exportCsv">Ekspor CSV ↓</button>
+    </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr><th>Nama</th><th>Tanggal</th><th>Waktu</th><th>Status</th></tr>
+        </thead>
+        <tbody id="logRows"></tbody>
+      </table>
+    </div>
+  </section>
+<section class="card" id="auditCard" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">KEAMANAN</div><h2>Riwayat tindakan</h2></div><button class="btn small ghost" id="auditReload" type="button">Muat ulang</button></div>
+    <select id="auditFilter" aria-label="Filter jenis tindakan" style="width:100%;margin-bottom:10px"><option value="">Semua tindakan</option><option value="sesi">Sesi absen</option><option value="absen">Absen manual</option><option value="izin">Izin</option><option value="kas">Kas</option><option value="akun">Akun anggota</option><option value="lain">Pengumuman dan backup</option></select>
+    <p class="muted" id="auditNote" style="font-size:13px;margin:0 0 8px"></p>
+    <div class="table-wrap compact"><table><thead><tr><th>Waktu</th><th>Pelaku</th><th>Aksi</th><th>Rincian</th></tr></thead><tbody id="auditBody"><tr><td colspan="4">Memuat…</td></tr></tbody></table></div></section>
+<section class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">DATA</div><h2>Cadangan data</h2></div></div><p class="muted" style="font-size:13px">Unduh semua data (anggota tanpa foto, absensi, izin, kas, pengumuman) menjadi satu file JSON untuk disimpan sendiri.</p><button class="btn ghost" type="button" id="backupBtn">Unduh cadangan</button>
+    <hr style="border:0;border-top:1px solid var(--line);margin:18px 0">
+    <h3 style="margin:0 0 6px;font-size:16px">Pulihkan dari cadangan</h3>
+    <p class="muted" style="font-size:13px">Mode aman: hanya mengisi data yang hilang. Data yang sudah ada tidak ditimpa atau dihapus. Akun anggota tidak ikut dipulihkan (buat lewat Tambah anggota).</p>
+    <input type="file" id="restoreFile" accept="application/json,.json" aria-label="File cadangan" style="width:100%;margin:8px 0">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small ghost" type="button" id="restoreCheck" disabled>Periksa file</button><button class="btn small" type="button" id="restoreApply" disabled>Pulihkan data yang hilang</button></div>
+    <p class="muted" id="restoreOut" style="font-size:13px;margin:10px 0 0" aria-live="polite"></p></section><section class="card" style="margin-bottom:20px"><div class="section-head"><div><div class="eyebrow">KEGIATAN</div><h2>Mulai kegiatan baru</h2></div></div><p class="muted" style="font-size:13px">Tekan saat sesi Kamis baru dimulai. Beranda dan rekap hanya menghitung dari tanggal ini. Data lama tetap tersimpan.</p><button class="btn" id="mulaiBtn" type="button">Mulai kegiatan baru</button></section>
+
+
+  
+<div id="pfSheet" class="sheet hidden" role="dialog" aria-modal="true" aria-label="Profil ID"><div class="sheet-panel"><div class="section-head"><div><div class="eyebrow">KARTU IDENTITAS</div><h2>Profil ID</h2></div><button type="button" class="icon-btn" id="pfClose" aria-label="Tutup">✕</button></div><div class="id-card"><div id="pfPhoto" class="pfp"><div class="pfp-in">…</div></div><div style="min-width:0"><h2 id="pfName">—</h2><div class="muted" style="font-size:13px"><span id="pfId">—</span> · <span id="pfKelas">—</span></div><span class="pill" style="margin-top:8px" id="pfRole">—</span></div></div><hr class="sheet-hr"><button type="button" class="color-btn" id="pfColorBtn" aria-expanded="false"><span class="color-dot" id="pfDot"></span>Warna bingkai</button><div class="palette hidden" id="pfPalette"></div><div class="sheet-row"><label class="btn ghost small" style="margin:0">Galeri<input id="pfGallery" type="file" accept="image/*" hidden></label><label class="btn ghost small" style="margin:0">Selfie<input id="pfSelfie" type="file" accept="image/*" capture="user" hidden></label><button type="button" class="btn ghost small" id="pfRemove">Hapus foto</button></div><label for="pfDisplay">Nama tampilan</label><input class="input" id="pfDisplay" maxlength="40" placeholder="Nama yang tampil di sapaan"><details class="pw-box"><summary>Ganti password</summary><label for="pfOldPw">Password lama</label><input class="input" id="pfOldPw" type="password" autocomplete="current-password"><label for="pfNewPw">Password baru (min. 6 karakter)</label><input class="input" id="pfNewPw" type="password" autocomplete="new-password"><button type="button" class="btn small" id="pfPwBtn" style="margin-top:10px">Ganti password</button><p class="muted" id="pfPwMsg" style="font-size:13px;margin:8px 0 0"></p></details><div class="info-rows"><div><span>ID</span><b id="pfId2">—</b></div><div><span>Role akun</span><b id="pfRole2">—</b></div><div><span>Status</span><b style="color:var(--green)">Aktif</b></div></div><div class="sheet-row" style="margin-top:16px"><button type="button" class="btn" id="pfSave" style="flex:1">Simpan profil</button><a id="toPengurus" class="btn ghost hidden" href="dashboard-pengurus.html" style="flex-basis:100%">← Dashboard pengurus</a><button type="button" class="btn ghost" id="pfLogout" style="flex:1;color:var(--red)">Keluar</button></div><p class="muted" id="pfMsg" style="font-size:13px;margin:10px 0 0"></p></div></div></main>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script><script type="module" src="peta.js"></script><script type="module" src="app.js"></script><script type="module" src="settings.js"></script><script type="module" src="profil.js"></script><script type="module" src="push.js"></script><script type="module" src="onboarding.js"></script><script type="module" src="pwchange.js"></script>
+<nav class="bnav" id="bnav" aria-label="Navigasi utama">
+<button class="bnav-btn on" type="button" data-go="view:home" aria-label="Beranda"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M3 11.5 12 4l9 7.5M5 10.5V20h14v-9.5"/></svg><span>Beranda</span></button>
+<button class="bnav-btn" type="button" data-go="view:absen" aria-label="Absen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M8 12h8"/></svg><span>Absen</span></button>
+<button class="bnav-btn" type="button" data-go="view:anggota" aria-label="Anggota"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.3-5.5 6.5-5.5s5.7 2 6.5 5.5M16 4.5a3.5 3.5 0 0 1 0 7M18.5 14.8c1.4.9 2.2 2.6 2.5 5.2"/></svg><span>Anggota</span></button>
+<button class="bnav-btn" type="button" data-go="view:kas" aria-label="Kas"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M16 14.5h2"/></svg><span>Kas</span></button>
+<button class="bnav-btn" type="button" data-go="view:laporan" aria-label="Laporan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><path d="M4 19V5m0 14h17M8 15l3-4 3 2 5-7"/></svg><span>Laporan</span></button>
+<button class="bnav-btn" type="button" data-go="settings" aria-label="Pengaturan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"><circle cx="12" cy="12" r="3"/><path d="M12 2.5v2.2M12 19.3v2.2M4.7 4.7l1.6 1.6M17.7 17.7l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.7 19.3l-1.6 1.6M17.7 6.3l1.6-1.6"/></svg><span>Pengaturan</span></button></nav>
+<script type="module" src="navbar.js"></script>
+<script type="module" src="monitor.js"></script>
+<script type="module" src="detail.js"></script>
+<script type="module" src="notif.js"></script>
+<script type="module" src="koreksi.js"></script>
+<script type="module" src="audit.js"></script>
+<script type="module" src="kalender.js"></script>
+<script type="module" src="peran.js"></script>
+<script type="module" src="staff.js"></script>
+<script type="module" src="bantuan.js"></script>
+<script type="module" src="tugas.js"></script>
+<script type="module" src="portofolio.js"></script>
+<script type="module" src="navbar-extra.js"></script>
+<script type="module" src="beranda.js"></script>
+<script type="module" src="unduh-pengaturan.js"></script>
+<script src="clock.js" defer></script>
+<script type="module" src="hub.js"></script>
+</body>
+</html>
