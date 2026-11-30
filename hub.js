@@ -1,44 +1,56 @@
-// ===== HUB PENGATURAN: tombol Pengaturan di navbar & avatar profil membuka menu kategori yang diperluas =====
+// ===== MENU PENGATURAN TERPADU: satu tombol di navbar; isinya semua item navbar + kategori pengaturan =====
 (function(){
-  const av = document.getElementById("heroAvatar");
-  const navSet = document.querySelector('[data-go="settings"]');
-  const ROLE = (document.body.dataset.role || "").toUpperCase();
-
-  // Kategori. Tiap item membuka bagian lama lewat tombol yang sudah ada, atau pintasan.
-  const ITEMS = [
-    { ic:"👤", t:"Profil", s:"Foto, nama, bio", act:"profil", key:"profil" },
-    { ic:"🎨", t:"Tampilan", s:"Palet, mode gelap, animasi", act:"pengaturan", key:"tampilan" },
-    { ic:"🔔", t:"Notifikasi", s:"Atur jenis notifikasi", act:"pengaturan", key:"notifikasi" },
-    { ic:"🔒", t:"Keamanan", s:"Ganti password, riwayat tindakan", act:"pengaturan", key:"keamanan" },
-    { ic:"👥", t:"Anggota", s:"Tambah dan kelola anggota", act:"pengaturan", key:"anggota", roles:["PENGURUS","SEKRETARIS"] },
-    { ic:"🧑‍💼", t:"Akun pengurus", s:"Jabatan, nonaktifkan akun", act:"pengaturan", key:"akun", roles:["PENGURUS"] },
-    { ic:"💾", t:"Data & cadangan", s:"Backup dan pulihkan", act:"pengaturan", key:"data", roles:["PENGURUS"] },
-    { ic:"❔", t:"Bantuan", s:"Tutorial dan info aplikasi", act:"pengaturan", key:"bantuan" }
-  ];
-  const visible = ITEMS.filter(it => !it.roles || it.roles.includes(ROLE || "SISWA"));
-
+  const navSet = document.querySelector('#bnav [data-go="settings"]');
+  const ROLE = (document.body.dataset.role || "SISWA").toUpperCase();
   let bypass = false;
-  function guard(el){
-    if (!el) return;
-    el.addEventListener("click", function(e){
+
+  // Pasang guard hanya di tombol Pengaturan navbar (avatar profil tidak lagi dicegat)
+  if (navSet){
+    navSet.addEventListener("click", function(e){
       if (bypass) return;
       e.preventDefault(); e.stopImmediatePropagation();
       openHub();
     }, true);
   }
-  guard(av); guard(navSet);
+
+  const KATEGORI = [
+    { ic:"🎨", t:"Tampilan", s:"Palet, mode gelap, animasi", key:"tampilan" },
+    { ic:"🔔", t:"Notifikasi", s:"Atur jenis notifikasi", key:"notifikasi" },
+    { ic:"🔒", t:"Keamanan", s:"Ganti password, riwayat tindakan", key:"keamanan" },
+    { ic:"👤", t:"Profil", s:"Foto, nama, bio", key:"profil" },
+    { ic:"👥", t:"Anggota", s:"Tambah dan kelola anggota", key:"anggota", roles:["PENGURUS","SEKRETARIS"] },
+    { ic:"🧑‍💼", t:"Akun pengurus", s:"Jabatan, nonaktifkan akun", key:"akun", roles:["PENGURUS"] },
+    { ic:"💾", t:"Data & cadangan", s:"Backup dan pulihkan", key:"data", roles:["PENGURUS"] },
+    { ic:"❔", t:"Bantuan", s:"Tutorial dan info aplikasi", key:"bantuan" }
+  ];
+  const cocokRole = it => !it.roles || it.roles.includes(ROLE);
+
+  // Item navbar diambil langsung dari navbar yang ada, supaya isinya sama persis per role
+  function itemNavbar(){
+    return [...document.querySelectorAll('#bnav .bnav-btn')]
+      .filter(b => b.dataset.go !== "settings")
+      .map(b => ({
+        ic: (b.querySelector('svg') ? b.querySelector('svg').outerHTML : "•"),
+        t: b.getAttribute('aria-label') || b.textContent.trim(),
+        s: "Buka halaman",
+        el: b
+      }));
+  }
 
   function buildHub(){
     const wrap = document.createElement("div");
     wrap.id = "hubWrap"; wrap.hidden = true;
     wrap.innerHTML = `<div class="hub-bg"></div>
-      <div class="hub-sheet" role="dialog" aria-label="Pengaturan">
+      <div class="hub-sheet" role="dialog" aria-label="Menu">
         <div class="hub-handle"></div>
         <div class="hub-head">
-          <div><div class="hub-title">Pengaturan</div><div class="hub-sub">Semua fitur dalam satu tempat</div></div>
+          <div><div class="hub-title">Menu</div><div class="hub-sub">Semua halaman dan pengaturan</div></div>
           <button class="hub-x" type="button" aria-label="Tutup">✕</button>
         </div>
-        <input class="hub-search" id="hubSearch" type="search" placeholder="Cari fitur…" autocomplete="off">
+        <input class="hub-search" id="hubSearch" type="search" placeholder="Cari halaman atau fitur…" autocomplete="off">
+        <div class="hub-sec">Halaman</div>
+        <div class="hub-grid" id="hubNav"></div>
+        <div class="hub-sec">Pengaturan</div>
         <div class="hub-grid" id="hubGrid"></div>
         <button class="hub-full" type="button" id="hubFull">Buka pengaturan lengkap ›</button>
       </div>`;
@@ -46,61 +58,74 @@
     wrap.querySelector(".hub-bg").onclick = closeHub;
     wrap.querySelector(".hub-x").onclick = closeHub;
     wrap.querySelector("#hubFull").onclick = () => runNative(() => navSet && navSet.click());
-    const search = wrap.querySelector("#hubSearch");
-    search.oninput = () => renderGrid(search.value);
-    renderGrid("");
+    wrap.querySelector("#hubSearch").oninput = e => render(e.target.value);
     return wrap;
   }
-  function renderGrid(q){
-    const grid = document.getElementById("hubGrid");
-    const s = (q || "").toLowerCase().trim();
-    const list = visible.filter(it => !s || (it.t + " " + it.s).toLowerCase().includes(s));
-    grid.innerHTML = list.length ? list.map((it,i)=>`<button class="hub-item" type="button" data-k="${it.key}">
-        <span class="hub-ic">${it.ic}</span>
-        <span class="hub-tx"><b>${it.t}</b><small>${it.s}</small></span>
-        <span class="hub-ch">›</span></button>`).join("")
-      : `<div class="hub-empty">Fitur "${q}" tidak ditemukan</div>`;
-    grid.querySelectorAll(".hub-item").forEach(b => b.onclick = () => {
-      const it = visible.find(x => x.key === b.dataset.k);
-      runItem(it);
-    });
+
+  function cardHTML(it, idx, kind){
+    return `<button class="hub-item" type="button" data-kind="${kind}" data-i="${idx}">
+      <span class="hub-ic">${it.ic}</span>
+      <span class="hub-tx"><b>${it.t}</b><small>${it.s}</small></span>
+      <span class="hub-ch">›</span></button>`;
   }
+
+  let NAV = [], KAT = [];
+  function render(q){
+    const s = (q || "").toLowerCase().trim();
+    NAV = itemNavbar();
+    KAT = KATEGORI.filter(cocokRole);
+    const nav = NAV.filter(it => !s || (it.t + " " + it.s).toLowerCase().includes(s));
+    const kat = KAT.filter(it => !s || (it.t + " " + it.s).toLowerCase().includes(s));
+    const elNav = document.getElementById("hubNav");
+    const elKat = document.getElementById("hubGrid");
+    elNav.innerHTML = nav.map((it) => cardHTML(it, NAV.indexOf(it), "nav")).join("");
+    elKat.innerHTML = kat.map((it) => cardHTML(it, KAT.indexOf(it), "kat")).join("");
+    if (!nav.length && !kat.length) elKat.innerHTML = `<div class="hub-empty">Tidak ada yang cocok dengan "${q}"</div>`;
+    document.querySelectorAll("#hubWrap .hub-item").forEach(b => b.onclick = () => {
+      if (b.dataset.kind === "nav") runNav(NAV[+b.dataset.i]);
+      else runKat(KAT[+b.dataset.i]);
+    });
+    document.querySelectorAll(".hub-sec").forEach((h,i) => { h.hidden = (i===0 && !nav.length) || (i===1 && !kat.length); });
+  }
+
   function openHub(){
-    let wrap = document.getElementById("hubWrap") || buildHub();
+    const wrap = document.getElementById("hubWrap") || buildHub();
     wrap.hidden = false;
     document.getElementById("hubSearch").value = "";
-    renderGrid("");
-    requestAnimationFrame(()=>wrap.classList.add("open"));
+    render("");
+    requestAnimationFrame(() => wrap.classList.add("open"));
   }
   function closeHub(){
     const wrap = document.getElementById("hubWrap");
     if (!wrap) return;
     wrap.classList.remove("open");
-    setTimeout(()=>{ wrap.hidden = true; }, 280);
+    setTimeout(() => { wrap.hidden = true; }, 280);
+  }
+  function runNav(it){
+    closeHub();
+    setTimeout(() => { if (it && it.el) it.el.click(); }, 260);
+  }
+  function runKat(it){
+    closeHub();
+    setTimeout(() => {
+      if (it.key === "profil"){
+        const av = document.getElementById("heroAvatar"); if (av) av.click(); return;
+      }
+      bypass = true;
+      try { if (navSet) navSet.click(); } finally { bypass = false; }
+      setTimeout(() => focusSection(it.key), 350);
+    }, 260);
   }
   function runNative(fn){
     closeHub();
-    setTimeout(()=>{ bypass = true; try { fn(); } finally { bypass = false; } }, 260);
+    setTimeout(() => { bypass = true; try { fn(); } finally { bypass = false; } }, 260);
   }
-  function runItem(it){
-    closeHub();
-    setTimeout(()=>{
-      bypass = true;
-      try {
-        if (it.act === "profil" && av) av.click();
-        else if (navSet) navSet.click();
-        // Bagian lama di halaman Pengaturan dibuka lewat pintasan setelah halaman terbuka
-        if (it.act !== "profil") setTimeout(()=>focusSection(it.key), 350);
-      } finally { bypass = false; }
-    }, 260);
-  }
-  // Menggulir ke bagian yang sesuai di halaman Pengaturan (jika ada judulnya)
   function focusSection(key){
     const words = { tampilan:"tampilan", notifikasi:"notifikasi", keamanan:"keamanan", anggota:"anggota",
       akun:"akun pengurus", data:"data", bantuan:"bantuan" };
     const w = words[key]; if (!w) return;
-    const cands = [...document.querySelectorAll(".settings-row, .row, button, a, h3, h2")];
-    const hit = cands.find(el => (el.textContent || "").trim().toLowerCase().startsWith(w));
+    const hit = [...document.querySelectorAll(".settings-row, .row, button, a, h3, h2")]
+      .find(el => (el.textContent || "").trim().toLowerCase().startsWith(w));
     if (hit) hit.scrollIntoView({ behavior:"smooth", block:"center" });
   }
 })();

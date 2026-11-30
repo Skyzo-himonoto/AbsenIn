@@ -248,3 +248,13 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 .hub-full{width:100%;margin-top:12px;padding:14px;border-radius:18px;border:0;background:#f59b22;color:#fff;font-weight:700;font-size:1em;cursor:pointer;box-shadow:0 10px 22px rgba(245,155,34,.35)}
 .hub-full:active{transform:scale(.98)}
 #hubWrap .hub-sheet{max-height:92vh;overflow:auto}
+
+/* ===== Navbar bawah: hanya tombol Pengaturan (diperbesar sedang) ===== */
+#bnav .bnav-btn:not([data-go="settings"]){display:none!important}
+#bnav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;min-width:0;padding:6px!important;justify-content:center!important;border-radius:999px!important}
+#bnav .bnav-btn[data-go="settings"]{min-width:132px;height:58px;padding:0 22px;border-radius:999px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700}
+#bnav .bnav-btn[data-go="settings"] svg{width:22px;height:22px}
+#bnav .bnav-btn[data-go="settings"]{background:#fff3e4;color:#f59b22;box-shadow:0 8px 20px rgba(245,155,34,.25)}
+/* section di menu */
+.hub-sec{font-size:.74em;letter-spacing:.14em;text-transform:uppercase;color:#a89a90;font-weight:800;margin:14px 2px 8px}
+.hub-sec[hidden]{display:none}
