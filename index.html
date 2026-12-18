@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#fff8ed"><meta name="description" content="Absen dengan mudah dan cepat.">
-<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refresh.css"><script src="theme.js" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><link rel="stylesheet" href="styles.css"><link rel="stylesheet" href="ui-refresh.css"><link rel="stylesheet" href="login-v3.css"><script src="theme.js" defer></script>
 <title>AbsenIn</title>
 </head>
 <body data-page="login">
@@ -14,25 +14,29 @@
     <div class="footnote">AbsenIn · dashboard anggota</div>
   </aside>
   <section class="login-form-wrap auth-main">
-    <form class="login-form auth-form" id="loginForm">
-      <div class="auth-top"><div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>ABSENSI ANGGOTA</small></div></div><button type="button" class="icon-btn" data-theme aria-label="Ganti tema">◐</button></div>
-      <div class="step-pill">AKSES ANGGOTA · MUDAH DIGUNAKAN</div>
-      <div class="eyebrow">SELAMAT DATANG KEMBALI</div><h2>Masuk ke akunmu</h2><p class="muted auth-subtitle">Gunakan ID unik yang diberikan pengurus robotik.</p>
-      <label for="idUnik">ID Unik Anggota <span class="required">*</span></label><div class="auth-input"><span>♙</span><input id="idUnik" placeholder="Contoh: ROBOT_ID01" autocomplete="username" required></div>
-      <label for="loginPassword">Password <span class="required">*</span></label><div class="auth-input"><span>●</span><input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password" required></div>
-      <button class="btn full auth-submit" type="submit">Masuk ke dashboard <span>→</span></button>
-      <div class="notice auth-note"><b>Belum punya ID?</b><br>Ajukan akun ke pengurus. ajukan akun untuk dapat ID.</div>
-      <button type="button" class="text-action" id="showSignup">Minta akun anggota <span>→</span></button>
+    <form class="login-form auth-form" id="loginForm" autocomplete="on">
+      <div class="auth-top">
+        <div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>ABSENSI ANGGOTA</small></div></div>
+        <button type="button" class="icon-btn" data-theme aria-label="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
+      </div>
+      <h2 class="auth-kartu-judul">Masuk</h2>
+      <p class="muted auth-subtitle">Gunakan ID unik dari pengurus robotik.</p>
+      <label class="auth-label" for="idUnik">ID Unik Anggota <span class="required">*</span></label>
+      <div class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="idUnik" placeholder="Contoh: ROBOT_ID01" autocomplete="username" autocapitalize="characters" required></div>
+      <label class="auth-label" for="loginPassword">Password <span class="required">*</span></label>
+      <div class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password" required><button type="button" class="auth-mata" id="togglePw" aria-label="Tampilkan password" aria-pressed="false"><svg class="mata-buka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="mata-tutup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 4.2-5.1M9.9 5.2A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg></button></div>
+      <button class="btn full auth-submit" type="submit">Masuk ke dashboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+      <p class="auth-bantuan">Belum punya ID? <button type="button" class="text-action" id="showSignup">Minta akun anggota</button></p>
       <p class="footnote">Masuk menggunakan ID unik dan password yang diberikan pengurus.</p>
     </form>
     <form class="login-form auth-form hidden" id="signupForm">
-      <div class="auth-top"><div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>PERMINTAAN AKUN</small></div></div><button type="button" class="icon-btn" data-theme aria-label="Ganti tema">◐</button></div>
+      <div class="auth-top"><div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>PERMINTAAN AKUN</small></div></div><button type="button" class="icon-btn" data-theme aria-label="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
       <div class="step-pill">LANGKAH 1 DARI 1</div><div class="eyebrow">BERGABUNG DENGAN TIM</div><h2>Ajukan akun</h2><p class="muted auth-subtitle">Isi data dasar. Pengurus akan memeriksa dan memberikan ID unik.</p>
-      <label for="signupName">Nama lengkap <span class="required">*</span></label><div class="auth-input"><span>♙</span><input id="signupName" required placeholder="Masukkan nama lengkap" autocomplete="name"></div>
-      <label for="signupClass">Kelas / jurusan <span class="required">*</span></label><div class="auth-input"><span>▤</span><input id="signupClass" required placeholder="Contoh: XI.5"></div>
-      <label for="signupWA">Nomor WhatsApp <span class="required">*</span></label><div class="auth-input"><span>☏</span><input id="signupWA" required inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel"></div>
+      <label for="signupName">Nama lengkap <span class="required">*</span></label><div class="auth-input"><span class="auth-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><input id="signupName" required placeholder="Masukkan nama lengkap" autocomplete="name"></div>
+      <label for="signupClass">Kelas / jurusan <span class="required">*</span></label><div class="auth-input"><span class="auth-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><input id="signupClass" required placeholder="Contoh: XI.5"></div>
+      <label for="signupWA">Nomor WhatsApp <span class="required">*</span></label><div class="auth-input"><span class="auth-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg></span><input id="signupWA" required inputmode="tel" placeholder="08xxxxxxxxxx" autocomplete="tel"></div>
       <label class="agree-row"><input id="signupAgree" type="checkbox" required> Saya setuju data ini digunakan untuk administrasi absensi internal.</label>
-      <input id="signupWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="btn full auth-submit" type="submit" id="signupSubmit">Kirim permintaan <span>→</span></button><button type="button" class="text-action" id="showLogin">← Kembali ke halaman masuk</button>
+      <input id="signupWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="btn full auth-submit" type="submit" id="signupSubmit">Kirim permintaan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="text-action" id="showLogin">← Kembali ke halaman masuk</button>
       <p class="footnote" id="signupMsg" aria-live="polite">Permintaanmu akan dicek pengurus. Kami menghubungi lewat WhatsApp setelah akun dibuat.</p>
     </form>
   </section>
@@ -42,15 +46,41 @@
 <div class="lg-load on" id="lgLoad" aria-hidden="true"><div class="lg-card"><div class="lg-logo"><img src="absenin-logo.jpg" alt=""></div><div class="lg-dots"><i></i><i></i><i></i></div><div class="lg-bar"><b></b></div></div></div>
 <script>
 (function(){
-  var f=document.getElementById('loginForm'), o=document.getElementById('lgLoad'), t=null;
-  if(!f||!o) return;
+  var f=document.getElementById('loginForm'), o=document.getElementById('lgLoad'), t=null, tRobek=null, robek=null;
+  // Tombol mata: tampil/sembunyikan password (UI saja)
+  var pw=document.getElementById('loginPassword'), mata=document.getElementById('togglePw');
+  if(pw&&mata){mata.addEventListener('click',function(){var lihat=pw.type==='password';pw.type=lihat?'text':'password';mata.setAttribute('aria-pressed',lihat?'true':'false');mata.setAttribute('aria-label',lihat?'Sembunyikan password':'Tampilkan password');});}
+  // Kertas robek: salinan form (dengan ID dan password yang sudah diketik) dibelah dua lalu terbang berlawanan
+  function bikinRobek(){
+    if(!f) return;
+    if(robek){robek.remove();robek=null;}
+    var r=f.getBoundingClientRect();
+    var wrap=document.createElement('div'); wrap.className='robek';
+    wrap.style.left=r.left+'px'; wrap.style.top=r.top+'px'; wrap.style.width=r.width+'px'; wrap.style.height=r.height+'px';
+    var bagian=[['atas'],['bawah']].map(function(k){
+      var d=document.createElement('div'); d.className='robek-bagian '+k[0];
+      var salin=f.cloneNode(true);
+      salin.removeAttribute('id'); salin.querySelectorAll('[id]').forEach(function(el){el.removeAttribute('id');});
+      var asli=f.querySelectorAll('input'), sal=salin.querySelectorAll('input');
+      for(var i=0;i<asli.length;i++){sal[i].value=asli[i].value; sal[i].type=asli[i].type;}
+      salin.querySelectorAll('button').forEach(function(b){b.tabIndex=-1;});
+      d.appendChild(salin); return d;
+    });
+    bagian.forEach(function(d){wrap.appendChild(d);});
+    document.body.appendChild(wrap);
+    robek=wrap;
+    requestAnimationFrame(function(){requestAnimationFrame(function(){wrap.classList.add('robek-on');});});
+  }
+  function bersihkanRobek(){ if(robek){robek.remove();robek=null;} }
   // Loading saat halaman pertama dibuka: tampil minimal 2,5 detik, lalu hilang.
+  if(!f||!o) return;
   var mulai=Date.now();
   function tutupAwal(){var sisa=Math.max(0,2500-(Date.now()-mulai));setTimeout(function(){o.classList.remove('on');},sisa);}
   if(document.readyState==='complete') tutupAwal(); else window.addEventListener('load',tutupAwal);
   f.addEventListener('submit',function(){
     o.classList.add('on');
-    clearTimeout(t); t=setTimeout(function(){o.classList.remove('on');},6000);
+    bikinRobek();
+    clearTimeout(t); t=setTimeout(function(){o.classList.remove('on');bersihkanRobek();},6000);
   });
 })();
 </script>

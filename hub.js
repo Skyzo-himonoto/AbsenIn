@@ -1,3 +1,4 @@
+function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
 // ===== MENU PENGATURAN TERPADU: satu tombol di navbar; isinya semua item navbar + kategori pengaturan =====
 (function(){
   const navSet = document.querySelector('#bnav [data-go="settings"]');
@@ -14,15 +15,15 @@
   }
 
   const KATEGORI = [
-    { ic:"🎨", t:"Tampilan", s:"Palet, mode gelap, animasi", key:"tampilan" },
-    { ic:"📣", t:"Kirim notifikasi", s:"Pengumuman & jadwal ke anggota", key:"kirim", roles:["PENGURUS","SEKRETARIS"] },
-    { ic:"🔔", t:"Pengaturan notifikasi", s:"Notifikasi untuk akun saya", key:"notifikasi" },
-    { ic:"🔒", t:"Keamanan", s:"Ganti password, riwayat tindakan", key:"keamanan" },
-    { ic:"👤", t:"Profil", s:"Foto, nama, bio", key:"profil" },
-    { ic:"👥", t:"Anggota", s:"Tambah dan kelola anggota", key:"anggota", roles:["PENGURUS","SEKRETARIS"] },
-    { ic:"🧑‍💼", t:"Akun pengurus", s:"Jabatan, nonaktifkan akun", key:"akun", roles:["PENGURUS"] },
-    { ic:"💾", t:"Data & cadangan", s:"Backup dan pulihkan", key:"data", roles:["PENGURUS"] },
-    { ic:"❔", t:"Bantuan", s:"Tutorial dan info aplikasi", key:"bantuan" }
+    { ic:ikonSvg('<path d="M12 22a10 10 0 1 1 10-10c0 2.5-2 3-3.5 3H16a2 2 0 0 0-1 3.7 2 2 0 0 1-1 3.8z"/><circle cx="7.5" cy="10.5" r="1"/><circle cx="12" cy="7.5" r="1"/><circle cx="16.5" cy="10.5" r="1"/>'), t:"Tampilan", s:"Palet, mode gelap, animasi", key:"tampilan" },
+    { ic:ikonSvg('<path d="M3 11v2a1 1 0 0 0 1 1h2l5 4V6L6 10H4a1 1 0 0 0-1 1zM15 8a5 5 0 0 1 0 8"/>'), t:"Kirim notifikasi", s:"Pengumuman & jadwal ke anggota", key:"kirim", roles:["PENGURUS","SEKRETARIS"] },
+    { ic:ikonSvg('<path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/>'), t:"Pengaturan notifikasi", s:"Notifikasi untuk akun saya", key:"notifikasi" },
+    { ic:ikonSvg('<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>'), t:"Keamanan", s:"Ganti password, riwayat tindakan", key:"keamanan" },
+    { ic:ikonSvg('<circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/>'), t:"Profil", s:"Foto, nama, bio", key:"profil" },
+    { ic:ikonSvg('<circle cx="9" cy="8" r="4"/><path d="M2 21c0-3.3 3-6 7-6s7 2.7 7 6M16 3.1a4 4 0 0 1 0 7.8M22 21c0-2.7-1.7-5-4-5.7"/>'), t:"Anggota", s:"Tambah dan kelola anggota", key:"anggota", roles:["PENGURUS","SEKRETARIS"] },
+    { ic:ikonSvg('<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/>'), t:"Akun pengurus", s:"Jabatan, nonaktifkan akun", key:"akun", roles:["PENGURUS"] },
+    { ic:ikonSvg('<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/>'), t:"Data & cadangan", s:"Backup dan pulihkan", key:"data", roles:["PENGURUS"] },
+    { ic:ikonSvg('<circle cx="12" cy="12" r="9"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>'), t:"Bantuan", s:"Tutorial dan info aplikasi", key:"bantuan" }
   ];
   const cocokRole = it => !it.roles || it.roles.includes(ROLE);
 
@@ -46,7 +47,7 @@
         <div class="hub-handle"></div>
         <div class="hub-head">
           <div><div class="hub-title">Menu</div><div class="hub-sub">Semua halaman dan pengaturan</div></div>
-          <button class="hub-x" type="button" aria-label="Tutup">✕</button>
+          <button class="hub-x" type="button" aria-label="Tutup">${ikonSvg('<path d="M18 6 6 18M6 6l12 12"/>')}</button>
         </div>
         <input class="hub-search" id="hubSearch" type="search" placeholder="Cari halaman atau fitur…" autocomplete="off">
         <div class="hub-sec">Halaman</div>

@@ -1,3 +1,4 @@
+function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
 // ===== STATISTIK SISWA, LENCANA, DAN CUACA KAMIS (tahap 1: tanpa perubahan aturan Firestore) =====
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
@@ -61,10 +62,10 @@ function hitung(absensi) {
 }
 function lencana(s) {
   const out = [];
-  if (s.total >= 1) out.push({ ic: "🌱", t: "Pemula", d: "Sudah hadir pertama kali" });
-  if (s.total >= 5) out.push({ ic: "🔥", t: "Rajin", d: "Hadir 5 kali atau lebih" });
-  if (s.total >= 10) out.push({ ic: "🏆", t: "Setia", d: "Hadir 10 kali atau lebih" });
-  if (s.total >= 3 && s.telat === 0) out.push({ ic: "⏰", t: "Tepat waktu", d: "Tidak pernah telat (min. 3 kali hadir)" });
+  if (s.total >= 1) out.push({ ic: ikonSvg('<path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/>'), t: "Pemula", d: "Sudah hadir pertama kali" });
+  if (s.total >= 5) out.push({ ic: ikonSvg('<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.38-.5-2-1-3-1.07-2.14-.22-4.05 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.15.43-2.29 1-3a2.5 2.5 0 0 0 2.5 2.5z"/>'), t: "Rajin", d: "Hadir 5 kali atau lebih" });
+  if (s.total >= 10) out.push({ ic: ikonSvg('<path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/>'), t: "Setia", d: "Hadir 10 kali atau lebih" });
+  if (s.total >= 3 && s.telat === 0) out.push({ ic: ikonSvg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'), t: "Tepat waktu", d: "Tidak pernah telat (min. 3 kali hadir)" });
   return out;
 }
 function htmlStatistik(s, awalBulan, hariIni) {
