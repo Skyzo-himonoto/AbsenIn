@@ -1,4 +1,3 @@
-// Baris "Unduh aplikasi Android" di Pengaturan. Disembunyikan kalau aplikasi dibuka dari APK (TWA).
 (function unduhDiPengaturan(){
   const dariApk = (matchMedia && matchMedia("(display-mode: standalone)").matches) || (document.referrer || "").startsWith("android-app://");
   if (dariApk) return;
