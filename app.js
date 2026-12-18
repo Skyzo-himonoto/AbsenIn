@@ -13,7 +13,7 @@ function dateLabel(){return new Date().toLocaleDateString('id-ID',{weekday:'long
 function todayKey(){return new Date().toLocaleDateString('en-CA')}
 function todayLogs(id){return get(DB.logs,[]).filter(x=>x.id===id&&x.date===todayKey())}
 function statusKas(id){let r=get(DB.kas,[]).find(x=>x.id===id);return r?.status||'Belum bayar'}
-function nav(active){return `<nav class="bottom-nav"><a class="nav-item ${active==='home'?'active':''}" href="dashboard-siswa.html"><span class="glyph">⌂</span>Beranda</a><a class="nav-item ${active==='riwayat'?'active':''}" href="dashboard-siswa.html#riwayat"><span class="glyph">▤</span>Riwayat</a><a class="nav-send" href="verifikasi.html" aria-label="QR">⌗</a><a class="nav-item" href="dashboard-siswa.html#izin"><span class="glyph">◷</span>Izin</a><a class="nav-item" href="#" data-logout><span class="glyph">♙</span>Profil</a></nav>`}
+function nav(active){return `<nav class="bottom-nav"><a class="nav-item ${active==='home'?'active':''}" href="dashboard-siswa.html"><span class="glyph">⌂</span>Beranda</a><a class="nav-item ${active==='riwayat'?'active':''}" href="dashboard-siswa.html#riwayat"><span class="glyph">▤</span>Riwayat</a><a class="nav-send" href="verifikasi.html" aria-label="QR">⌗</a><a class="nav-item" href="dashboard-siswa.html#izin"><span class="glyph"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></span>Izin</a><a class="nav-item" href="#" data-logout><span class="glyph"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span>Profil</a></nav>`}
 function bindCommon(){initTheme();$$('[data-logout]').forEach(x=>x.addEventListener('click',e=>{e.preventDefault();logout()}));$$('[data-logout-btn]').forEach(x=>x.addEventListener('click',logout))}
 function idToEmail(id){return `${id.toLowerCase()}@absenin.local`}
 
@@ -341,7 +341,7 @@ function renderRecap(users,logs,izin,outs,sess){
     else if(iz&&iz.status==='Disetujui'){st='Izin';note=iz.reason||''}
     else if(iz&&iz.status==='Menunggu'){st='Izin (menunggu)';note=iz.reason||''}
     else if(closed){st='Alpa';cls='red'}
-    if(a?.device_id&&devGroups[a.device_id]?.size>1){const others=[...devGroups[a.device_id]].filter(nm=>nm!==(a.name||u.name));note+=(note?' · ':'')+'⚠ Perangkat sama dengan '+others.join(', ')}
+    if(a?.device_id&&devGroups[a.device_id]?.size>1){const others=[...devGroups[a.device_id]].filter(nm=>nm!==(a.name||u.name));note+=(note?' · ':'')+'<svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/><path d="M12 9v4M12 17h.01"/></svg> Perangkat sama dengan '+others.join(', ')}
     if(out)note+=(note?' · ':'')+`Coba absen di luar area (${out.coords_data?.distance_m??'?'} m)`;
     return `<tr><td>${escapeHtml(u.name)}</td><td>${escapeHtml(u.id)}</td><td><span class="pill ${cls}">${escapeHtml(st)}</span></td><td class="muted">${escapeHtml(note)}</td></tr>`;
   }).join('')||'<tr><td colspan="4" class="muted">Belum ada anggota.</td></tr>';
@@ -867,19 +867,19 @@ function publishRanks(users,logs,izin,actDays){
 // Lencana: yang didapat (aturan sama dengan sebelumnya) dan yang belum, lengkap dengan syarat dan kemajuan
 function badgeList({ days, rec, streak, logbook }) {
   const earned = [], locked = [], att = rec.h + rec.t;
-  if (days >= 2 && rec.pct === 100) earned.push(['★ Rajin 100%', 'green']);
+  if (days >= 2 && rec.pct === 100) earned.push(['<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Rajin 100%', 'green']);
   else locked.push({ title: 'Rajin 100%', need: 'Hadir di semua hari kegiatan bulan ini (minimal 2 hari kegiatan).', progress: days < 2 ? `${days} dari 2 hari kegiatan` : `${att} dari ${days} hari` });
-  if (att >= 3 && rec.t === 0) earned.push(['★ Tanpa telat', 'green']);
+  if (att >= 3 && rec.t === 0) earned.push(['<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Tanpa telat', 'green']);
   else locked.push({ title: 'Tanpa telat', need: 'Hadir minimal 3 kali bulan ini tanpa pernah telat.', progress: rec.t > 0 ? `${rec.t} kali telat bulan ini` : `${att} dari 3 kehadiran` });
-  if (streak >= 10) earned.push(['★ Streak 10', 'green']);
+  if (streak >= 10) earned.push(['<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Streak 10', 'green']);
   else {
-    if (streak >= 5) earned.push(['★ Streak 5', 'green']);
+    if (streak >= 5) earned.push(['<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Streak 5', 'green']);
     else locked.push({ title: 'Streak 5', need: 'Hadir 5 hari kegiatan berturut-turut. Izin yang disetujui tidak memutus.', progress: `${streak} dari 5` });
     locked.push({ title: 'Streak 10', need: 'Hadir 10 hari kegiatan berturut-turut.', progress: `${streak} dari 10` });
   }
-  if (logbook >= 3) earned.push(['★ Rajin logbook', 'green']);
+  if (logbook >= 3) earned.push(['<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> Rajin logbook', 'green']);
   else locked.push({ title: 'Rajin logbook', need: 'Tulis logbook proyek minimal 3 kali.', progress: `${logbook} dari 3` });
-  if (rec.pts >= 50) earned.push(['★ 50+ poin', 'green']);
+  if (rec.pts >= 50) earned.push(['<svg class="ico" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/></svg> 50+ poin', 'green']);
   else locked.push({ title: '50+ poin', need: 'Kumpulkan 50 poin bulan ini (hadir +10, telat +5, alpa -5).', progress: `${rec.pts} dari 50` });
   return { earned, locked };
 }

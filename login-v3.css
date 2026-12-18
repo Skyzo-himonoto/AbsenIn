@@ -35,3 +35,9 @@
 .robek.robek-on .atas{transform:translate(-14px,-80px) rotate(-5deg);opacity:0}
 .robek.robek-on .bawah{transform:translate(16px,96px) rotate(6deg);opacity:0}
 @media (prefers-reduced-motion:reduce){.robek-bagian{transition:none}}
+
+/* Posisi tombol unduh: di tengah ruang antara kartu login dan bagian bawah layar */
+body[data-page="login"]{display:flex;flex-direction:column;min-height:100vh;min-height:100dvh}
+body[data-page="login"] .login-wrap{flex:0 0 auto;height:auto;min-height:0;margin:0;padding-bottom:0}
+body[data-page="login"] .dl-apk{margin:auto auto;padding:20px 16px 24px}
+body[data-page="login"] .login-form-wrap{padding-bottom:0}

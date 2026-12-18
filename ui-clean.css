@@ -1,0 +1,3 @@
+/* Tombol tema: lingkaran polos putih (terang) atau hitam (gelap), tanpa ikon */
+html body .icon-btn[data-theme]{font-size:0;width:44px;height:44px;min-width:44px;padding:0!important;border-radius:50%!important;background:#fff!important;border:1px solid #e8e9ed!important;box-shadow:0 2px 8px rgba(0,0,0,.08)!important;color:transparent!important}
+html body.dark .icon-btn[data-theme]{background:#111!important;border-color:#333!important}

@@ -35,7 +35,7 @@ function buildPalette() {
   const hexes = cols.map(toHex);
   ["#111111", "#444444", "#777777", "#aaaaaa", "#dddddd", "#ffffff", "#8d6e63", "#ffd54f"].forEach(x => hexes.push(x));
   box.innerHTML =
-    `<button type="button" class="none" data-c="none" aria-label="Tanpa bingkai">✕</button>` +
+    `<button type="button" class="none" data-c="none" aria-label="Tanpa bingkai"><svg class="ico" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg></button>` +
     hexes.map(x => `<button type="button" data-c="${x}" style="--c:${x}" aria-label="Warna ${x}"></button>`).join("") +
     `<label class="custom" title="Pilih sendiri"><input type="color" id="pfCustom" value="#f59b22"></label>`;
 }
