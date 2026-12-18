@@ -1,6 +1,3 @@
-// Panel Pengaturan (slide dari kanan) untuk dashboard siswa, pengurus, dan sekretaris.
-// Mengelompokkan fitur ke kategori: Profil, Tampilan, Notifikasi, Keamanan, Permintaan akun, Data, Bantuan.
-// Kartu yang sudah ada dipindahkan ke kategori yang sesuai (tombol dan logikanya tetap sama).
 import { auth, db } from "./firebase.js";
 import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -8,9 +5,7 @@ const $ = (s, r = document) => r.querySelector(s);
 const ses = (() => { try { return JSON.parse(localStorage.getItem("ear_session")) || {}; } catch { return {}; } })();
 const role = String(ses.role || "siswa").toLowerCase();
 const staff = role === "pengurus" || role === "sekretaris";
-const VERSION = "v35";
-
-/* ---------- tema & background halaman ---------- */
+const VERSION = "v2.3";
 const PAGE_ID = document.body.dataset.page || location.pathname.split("/").pop().replace(/\.html?$/i, "") || "default";
 const pageKey = name => `absenin_${name}_${PAGE_ID}`;
 const THEME_KEY = pageKey("theme"), BG_KEY = pageKey("page_bg");
@@ -67,8 +62,6 @@ const applyLite = () => { try { document.documentElement.classList.toggle("lite"
 applyLite();
 document.body.classList.add("has-settings");
 applyBg();
-
-/* ---------- kategori ---------- */
 const CATS = [
   { id: "profil", t: "Profil", d: "Foto, background profil, bingkai, nama tampilan, bio" },
   { id: "tampilan", t: "Tampilan", d: "Tema, background halaman, mode hemat animasi" },
@@ -116,8 +109,6 @@ const PANES = {
     <div class="info-rows" style="margin-top:14px"><div><span>Aplikasi</span><b>AbsenIn ${VERSION}</b></div><div><span>Peran</span><b>${role === "pengurus" ? "Pengurus" : role === "sekretaris" ? "Sekretaris" : "Siswa"}</b></div></div>
     <p class="muted" style="font-size:13px">Ada kendala atau pertanyaan? Hubungi pengurus eskul Robotik.</p>`
 };
-
-/* ---------- bangun panel ---------- */
 $("#pfSheet")?.remove(); // lembar profil lama diganti panel ini
 if (staff) document.querySelectorAll(".top-actions #heroAvatar").forEach(e => e.remove());
 const slot = '<div class="drw-slot"></div>';
@@ -134,8 +125,6 @@ el.innerHTML = `<div class="drw-panel"><div class="drw-top"><button type="button
  <div id="drwList" class="drw-list"></div><button type="button" class="drw-row danger" id="pfLogout"><span class="drw-tx"><b>Keluar</b><small>Akhiri sesi di perangkat ini</small></span></button></div>
  ${Object.keys(PANES).map(k => `<div class="drw-page" id="pane-${k}">${PANES[k]}${slot}</div>`).join("")}</div></div>`;
 document.body.appendChild(el);
-
-/* pindahkan kartu yang sudah ada ke kategorinya */
 const move = (node, pane) => { if (node) $(`#pane-${pane} .drw-slot`).appendChild(node); };
 if (role === "siswa") move($("#enableNotifications")?.closest("section"), "notif");
 if (!$("#enableNotifications")) {
@@ -151,8 +140,6 @@ document.querySelectorAll("#settings .drw-slot .card").forEach(c => { c.style.bo
 
 $("#drwList").innerHTML = live.filter(c => !c.need || c.need()).map(c =>
   `<button type="button" class="drw-row" data-go="${c.id}"><span class="drw-tx"><b>${c.t}</b><small>${c.d}</small></span></button>`).join("");
-
-/* tombol bulat di bilah atas */
 const bar = $(".top-actions");
 if (bar && !$("#setBtn")) {
   const b = document.createElement("button");
@@ -175,8 +162,6 @@ if (staff) {
     a.textContent = role === "pengurus" ? "Dashboard pengurus" : "Dashboard sekretaris"; ql.appendChild(a);
   }
 }
-
-/* ---------- buka / tutup / pindah halaman ---------- */
 let opener = null;
 const TITLES = Object.fromEntries(CATS.map(c => [c.id, c.t]));
 function show(id) {
@@ -207,8 +192,6 @@ document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || !el.classList.contains("on") || document.querySelector(".ob-tip")) return;
   if ($("#drwBack").hidden) close(); else show("home");
 });
-
-/* ---------- Tampilan ---------- */
 function paintTheme() { const m = getTheme(); document.querySelectorAll("#settings [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === m))); }
 document.querySelectorAll("#settings [data-mode]").forEach(b => b.addEventListener("click", () => setTheme(b.dataset.mode)));
 paintTheme();
@@ -222,15 +205,9 @@ $("#bgFile").addEventListener("change", async e => {
   e.target.value = "";
 });
 $("#bgReset").addEventListener("click", () => { try { localStorage.removeItem(BG_KEY); } catch {} applyBg(); $("#bgMsg").textContent = "Background dihapus."; });
-
-/* ---------- Bantuan ---------- */
 $("#helpTour")?.addEventListener("click", () => { close(); setTimeout(() => window.startOnboarding?.(), 300); });
-
-/* ---------- Mode hemat animasi ---------- */
 $("#liteToggle").checked = localStorage.getItem(LITE_KEY) === "1";
 $("#liteToggle").addEventListener("change", e => { try { localStorage.setItem(LITE_KEY, e.target.checked ? "1" : "0"); } catch {} applyLite(); });
-
-/* ---------- Pilihan jenis notifikasi (dihormati server saat mengirim) ---------- */
 (async () => {
   try {
     await auth.authStateReady(); const u = auth.currentUser; if (!u) return;
@@ -244,6 +221,4 @@ $("#nfPrefs").addEventListener("change", async () => {
   try { await updateDoc(doc(db, "users", auth.currentUser.uid), { notif_prefs: prefs }); m.textContent = "Pilihan notifikasi tersimpan."; }
   catch (e) { m.textContent = e.code === "permission-denied" ? "Ditolak Firestore. Rules terbaru belum di-publish." : "Gagal menyimpan: " + (e.message || e); }
 });
-
-/* ---------- Tutorial Pengaturan ---------- */
 $("#helpTourSet")?.addEventListener("click", () => { show("home"); setTimeout(() => window.startSettingsTour?.(), 300); });
