@@ -5,6 +5,17 @@
   const dariApk = (matchMedia && matchMedia("(display-mode: standalone)").matches) || (document.referrer || "").startsWith("android-app://");
   if (!dariApk) return;
   const KUNCI = "absenin_apk_versi_terakhir";
+  // Saran B: APK membuka start URL dengan ?apk=VERSI (diatur saat build di PWABuilder).
+  // Versi itu dicatat sebagai versi terpasang, lalu parameternya dihapus dari alamat.
+  try {
+    const url = new URL(location.href);
+    const v = url.searchParams.get("apk");
+    if (v && /^\d+(\.\d+){0,2}$/.test(v)) {
+      localStorage.setItem(KUNCI, v);
+      url.searchParams.delete("apk");
+      history.replaceState(null, "", url.pathname + (url.search || "") + url.hash);
+    }
+  } catch (e) {}
   const NANTI = "absenin_apk_nanti";
   function bandingkan(a, b) {
     const x = String(a).split(".").map(Number), y = String(b).split(".").map(Number);
