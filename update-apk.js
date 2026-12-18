@@ -1,3 +1,6 @@
+// Banner "Versi baru tersedia" di Pengaturan, khusus aplikasi APK (TWA).
+// Versi terbaru dibaca dari downloads/apk-version.json. Versi yang sudah diunduh disimpan di localStorage.
+// Pertama kali jalan: versi terbaru dianggap sudah terpasang (baseline), supaya tidak langsung mengganggu.
 (function bannerUpdateApk(){
   const dariApk = (matchMedia && matchMedia("(display-mode: standalone)").matches) || (document.referrer || "").startsWith("android-app://");
   if (!dariApk) return;
@@ -46,5 +49,6 @@
       coba();
     }).catch(() => {});
   }
+  // Pane Pengaturan bisa dirender belakangan: coba lagi saat DOM berubah (tanpa fetch ulang)
   new MutationObserver(coba).observe(document.body, { childList: true, subtree: true });
 })();
