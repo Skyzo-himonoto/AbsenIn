@@ -47,8 +47,10 @@
 <script>
 (function(){
   var f=document.getElementById('loginForm'), o=document.getElementById('lgLoad'), t=null, tRobek=null, robek=null;
+  // Tombol mata: tampil/sembunyikan password (UI saja)
   var pw=document.getElementById('loginPassword'), mata=document.getElementById('togglePw');
   if(pw&&mata){mata.addEventListener('click',function(){var lihat=pw.type==='password';pw.type=lihat?'text':'password';mata.setAttribute('aria-pressed',lihat?'true':'false');mata.setAttribute('aria-label',lihat?'Sembunyikan password':'Tampilkan password');});}
+  // Kertas robek: salinan form (dengan ID dan password yang sudah diketik) dibelah dua lalu terbang berlawanan
   function bikinRobek(){
     if(!f) return;
     if(robek){robek.remove();robek=null;}
@@ -70,6 +72,7 @@
     requestAnimationFrame(function(){requestAnimationFrame(function(){wrap.classList.add('robek-on');});});
   }
   function bersihkanRobek(){ if(robek){robek.remove();robek=null;} }
+  // Loading saat halaman pertama dibuka: tampil minimal 2,5 detik, lalu hilang.
   if(!f||!o) return;
   var mulai=Date.now();
   function tutupAwal(){var sisa=Math.max(0,2500-(Date.now()-mulai));setTimeout(function(){o.classList.remove('on');},sisa);}
