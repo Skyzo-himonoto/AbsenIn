@@ -1,68 +1,140 @@
-# AbsenIn — AbsenIn (UI v2)
+AbsenIn
 
-Prototipe web absensi dengan login responsif gaya mobile krem-oranye, dashboard anggota/pengurus, pemindaian QR, pengajuan izin, status kas, riwayat, ekspor CSV, tema terang/gelap, service worker, dan kerangka notifikasi web push.
+Aplikasi absensi anggota untuk satu eskul robotik. Berupa PWA (HTML, CSS, JavaScript biasa) dengan backend API di Vercel, data di Firebase (Auth + Firestore), dan rekap ke Google Sheets.
 
-## Firebase
-Lihat `FIREBASE_SETUP.md` untuk mengaktifkan login Firebase dan menyiapkan Firestore.
+Versi: 6.0.0 · Node: 22.x · Domain: abseninku.biz.id
 
-## Jalankan demo
-1. Ekstrak ZIP.
-2. Jalankan dari server lokal, bukan `file://`, misalnya `python -m http.server 8000` di folder proyek.
-3. Buka `http://localhost:8000`.
-4. Login dengan `SISWA024` (anggota) atau `ADMIN001` (pengurus).
+Fitur
 
-## Yang bisa dicoba
-- Login ID unik dan formulir permintaan akun.
-- Dashboard anggota: riwayat, pengajuan izin Firestore, status kas, pemindai QR, dan izin notifikasi browser.
-- Dashboard pengurus: buka sesi QR, verifikasi izin melalui Firestore, kelola anggota dan status kas, ekspor CSV.
-- Layar QR: token berotasi di demo dan QR disembunyikan saat tab kehilangan fokus/menjadi tidak aktif.
-- Tema terang/gelap dan PWA shell melalui `manifest.webmanifest` + `sw.js`.
+• Absen dengan QR dan GPS. Validasi dilakukan di server: token QR, jam, dan radius dari sekolah. Siswa tidak bisa membaca token QR langsung.
+• Izin dan koreksi. Siswa mengajukan izin, pengurus atau sekretaris menyetujui atau menolak. Notifikasi push dikirim ke pengurus.
+• Kas. Pembayaran kas per bulan, dengan pengingat otomatis untuk yang menunggak.
+• Pengumuman dan pengingat. Pengingat kegiatan besok dikirim otomatis tiap hari.
+• Notifikasi push (Firebase Cloud Messaging) ke semua anggota atau satu anggota.
+• Permintaan akun. Calon anggota mengajukan akun, pengurus yang menyetujui.
+• Rekap ke Google Sheets untuk izin, kas, dan kehadiran.
+• Statistik, grafik, dan kalender kehadiran.
+• Cadangan dan pemulihan data (mode aman, tidak pernah menimpa data yang ada).
+• Tema per halaman dan tampilan mobile-first.
 
-## Penting: demo bukan sistem produksi
-Data demo menggunakan `localStorage`; tiap browser/perangkat memiliki data terpisah. Login ID saja bukan autentikasi aman. QR demo juga dibuat di sisi klien dan tidak tahan pemalsuan. Jangan gunakan untuk rekap resmi atau masukkan data pribadi sungguhan.
+Peran
 
-### Notifikasi HP
-Tombol notifikasi meminta izin browser pada perangkat saat ini. `sw.js` sudah memiliki handler event `push`, tetapi notifikasi lintas perangkat **belum aktif** sampai backend push dipasang. Agar pengurus membuka sesi lalu semua anggota menerima notifikasi, backend perlu menyimpan subscription tiap perangkat dan mengirim Web Push dengan VAPID key. Google Apps Script saja bukan implementasi Web Push lengkap yang aman; gunakan backend/serverless function untuk mengirim push dan simpan private VAPID key hanya di server.
+Peran	Hak utama
+Siswa	Absen, mengajukan izin, melihat riwayat sendiri
+Sekretaris	Mengelola izin, absen, rekap, jadwal, pengumuman
+Pengurus	Semua hak sekretaris, plus kas, akun anggota, peran, status akun, pemulihan data
 
-### Screenshot dan titip absen
-Web biasa tidak memiliki API lintas-browser yang andal untuk memblokir screenshot OS. Layar QR di demo hanya menyembunyikan QR ketika tab tidak aktif dan menambahkan watermark; pengguna masih dapat mengambil screenshot saat QR terlihat atau memotret dengan perangkat lain. Untuk mengurangi penyalahgunaan, produksi perlu QR singkat umur, nonce sekali pakai yang divalidasi atomik di server, pembatasan lokasi, limit percobaan, log audit, serta verifikasi perangkat. Deteksi dua HP berdekatan juga tidak dapat dijamin oleh web biasa; GPS dapat meleset atau dimanipulasi.
+Peran disimpan di Firestore dan diperiksa di server (api/) setiap request.
 
-**Kebijakan QR sekali pakai global** berarti setiap scan valid menghabiskan token untuk semua anggota. Pengurus harus membuat token baru setelah setiap scan, atau sistem bisa menggunakan token per anggota/perangkat agar sesi ramai tidak tersendat. Pilih kebijakan ini sebelum produksi.
+Teknologi
 
-## Data Sheets
-Lihat `DATA_SCHEMA.md` untuk 7 tab dan kolom yang diminta: `users`, `sessions`, `attendances`, `leave_requests`, `avatar_frames`, `kas_transactions`, `system_logs`.
+• Frontend: HTML, CSS, JavaScript (ES module). Tanpa framework, tanpa bundler.
+• Autentikasi: Firebase Authentication (email + password dengan ID anggota sebagai email ID@absenin.local).
+• Database: Cloud Firestore. Aturan akses ada di firestore.rules.
+• Backend: Vercel Serverless Functions (api/), dengan firebase-admin.
+• Rekap: Google Sheets API (token akun layanan dibuat sendiri, tanpa dependensi tambahan).
+• Notifikasi: Firebase Cloud Messaging (firebase-admin messaging di api/_push.js). Kunci VAPID publik untuk browser ada di firebase.js.
+• Cron: Vercel Cron (dikonfigurasi di vercel.json).
 
-## Deploy
-Frontend statis dapat dipasang di Vercel/Netlify. Kamera dan geolokasi membutuhkan localhost atau HTTPS. Untuk produksi, pindahkan otorisasi, token QR, validasi radius, perekaman presensi, izin, kas, dan log ke backend. Jangan menyimpan private key, OTP polos, atau kredensial admin di frontend.
+Struktur
 
-### QR Online (Firebase v3)
+.
+├── index.html                 # Login dan permintaan akun
+├── dashboard-pengurus.html    # Dashboard pengurus
+├── dashboard-sekretaris.html  # Dashboard sekretaris
+├── dashboard-siswa.html       # Dashboard siswa
+├── robotik.html               # Halaman robotik
+├── verifikasi.html            # Verifikasi
+├── tambah-anggota.html        # Tambah anggota
+├── app.js                     # Logika utama dan login
+├── firebase.js                # Inisialisasi Firebase dan helper fetch
+├── api/                       # Endpoint serverless (lihat di bawah)
+├── firestore.rules            # Aturan akses Firestore
+├── vercel.json                # Header keamanan, CSP (report-only), cron
+├── manifest.webmanifest       # Manifest PWA
+├── styles.css, ui-refresh.css # Gaya utama
+├── login-v3.css, ui-clean.css # Gaya login dan tema
+├── *.js                       # Modul per fitur (absen, izin, kas, kalender, dll.)
+├── downloads/                 # Berkas unduhan (APK dan versi)
+├── deploy/                    # Panduan PWA dan TWA (pembungkus APK)
+├── auto.sh                    # Backup Git otomatis tiap jam (lihat catatan di bawah)
+├── Code.gs                    # Versi lama berbasis Google Apps Script (tidak dipakai API baru)
+└── *.md                       # Catatan pembaruan dan panduan setup
 
-- `Buka layar QR` membuat sesi bersama di Firestore (`sessions/current`).
-- `Lihat layar QR` membuka sesi aktif yang sama.
-- Token berotasi tiap 30 detik dan layar QR menerima update realtime.
-- `Tutup sesi` menonaktifkan sesi di Firestore untuk semua perangkat.
-- Aturan Firestore wajib diperbarui menggunakan `firestore.rules` yang disertakan.
+Endpoint API
 
+Semua endpoint ada di api/. Endpoint yang mengubah data memeriksa token Firebase dan peran pengguna.
 
-## v5 — Manajemen akun anggota
-Dashboard pengurus sekarang membuat akun anggota melalui Firebase Authentication dan profil Firestore. Tersedia pembuatan satu akun dan impor CSV berformat `ID,NAMA,KELAS`; password awal dibuat acak dan diunduh dalam CSV hasil. Lindungi file kredensial dan bagikan secara pribadi. Struktur file dan fitur versi sebelumnya dipertahankan.
+Endpoint	Metode	Fungsi
+/api/attend	POST	Absen. Validasi token QR, jam, dan radius di server
+/api/izin-notify	POST	Notifikasi pengurus setelah izin diajukan. Sekali per izin
+/api/sync-izin	POST	Rekap izin ke Google Sheets (tab leavesizin)
+/api/sync-kas	POST	Rekap kas ke Google Sheets (tab kas). Hanya pengurus
+/api/signup	POST	Permintaan akun (publik, dibatasi rate limit)
+/api/admin/create-member	POST	Membuat akun anggota
+/api/admin/notify	POST	Notifikasi push ke semua atau satu anggota
+/api/admin/reset-password	POST	Reset password anggota
+/api/admin/set-status	POST	Aktifkan atau nonaktifkan akun. Hanya pengurus
+/api/admin/restore	POST	Pulihkan cadangan (mode aman). Hanya pengurus
+/api/cron/reminder	GET	Pengingat pengumuman besok. Dipanggil Vercel Cron
+/api/cron/kas	GET	Pengingat kas menunggak. Dipanggil Vercel Cron
 
+Pembantu (awalan _, bukan endpoint): _cors.js, _push.js, _sheets.js.
 
-## v6 Backend tambah anggota
-Lihat `VERCEL_BACKEND_SETUP.md`. GitHub Pages saja tidak dapat menjalankan endpoint Admin SDK; backend wajib dideploy ke Vercel dan `FIREBASE_SERVICE_ACCOUNT_JSON` disimpan sebagai Environment Variable rahasia.
+Jadwal (Vercel Cron)
 
-## Identitas visual per halaman
+Jadwal	Endpoint
+Tiap hari 07.00 (UTC)	/api/cron/reminder
+Tiap hari 01.00 (UTC)	/api/cron/kas
 
-Tema visual sekarang dipisahkan per halaman, sehingga pilihan palet/background satu halaman tidak menimpa halaman lain.
+Variabel lingkungan
 
-| Halaman | Palet bawaan |
-|---|---|
-| `dashboard-siswa.html` | Mint Innovation |
-| `dashboard-pengurus.html` | Warm Robotics |
-| `dashboard-sekretaris.html` | Ocean Tech |
-| `robotik.html` | Galaxy Robotics |
-| `index.html` (login) | Warm Robotics |
-| `verifikasi.html` (QR layar) | Ocean Tech |
-| `tambah-anggota.html` | Coral Creative |
+Atur di Vercel → Project → Settings → Environment Variables. Jangan pernah commit nilai rahasia ke repo.
 
-Palet halaman yang memiliki panel Pengaturan dapat diubah dari Pengaturan → Tampilan. Perubahan hanya berlaku untuk halaman tersebut. Background khusus halaman juga disimpan terpisah. Identitas halaman disimpan di localStorage dengan key `absenin_palette_<page>`, `absenin_theme_<page>`, dan `absenin_page_bg_<page>`.
+Nama	Wajib	Keterangan
+FIREBASE_SERVICE_ACCOUNT_JSON	Ya	Kredensial akun layanan Firebase (JSON)
+SPREADSHEET_ID	Ya	ID Google Spreadsheet untuk rekap
+CRON_SECRET	Ya	Rahasia untuk memanggil endpoint cron
+IP_SALT	Disarankan	Garam untuk hash IP pada rate limit
+ALLOWED_ORIGINS	Opsional	Domain frontend yang diizinkan (dipisah koma). Bawaan: skyzo-himonoto.github.io, abseninku.biz.id, www.abseninku.biz.id, absenin-one.vercel.app
+ADD_MEMBER_PASSWORD	Opsional	Password untuk endpoint tambah anggota
+SHEET_TAB_KEHADIRAN	Opsional	Nama tab kehadiran. Bawaan: status kehadiran  (ada spasi di akhir)
+SHEET_TAB_IZIN	Opsional	Nama tab izin. Bawaan: leavesizin
+SHEET_TAB_KAS	Opsional	Nama tab kas. Bawaan: kas
+
+Notifikasi push memakai Firebase Cloud Messaging. Server tidak membutuhkan kunci VAPID; cukup FIREBASE_SERVICE_ACCOUNT_JSON.
+
+Setup
+
+Panduan lengkap ada di FIREBASE_SETUP.md dan VERCEL_BACKEND_SETUP.md. Ringkasannya:
+
+1. Firebase. Buat proyek, aktifkan Authentication (Email/Password) dan Firestore. Terapkan firestore.rules. Buat akun layanan dan simpan JSON-nya di FIREBASE_SERVICE_ACCOUNT_JSON.
+2. Google Sheets. Buat spreadsheet, beri akses Editor ke email akun layanan. Isi SPREADSHEET_ID.
+3. Vercel. Hubungkan repo, atur semua variabel lingkungan wajib, lalu deploy. Cron aktif otomatis dari vercel.json.
+4. Akun pertama. Belum ada skrip setup otomatis di repo. Buat akun pengurus pertama secara manual (lihat FIREBASE_SETUP.md), lalu masuk dan lanjutkan dari dashboard.
+5. Domain. Tambahkan domain ke ALLOWED_ORIGINS jika frontend dibuka dari domain lain.
+
+Keamanan
+
+• Autentikasi lewat Firebase; setiap API memverifikasi token dan peran.
+• Token QR tidak bisa dibaca siswa. Absen divalidasi di server.
+• Rate limit untuk endpoint publik (/api/signup).
+• Header keamanan di vercel.json (X-Frame-Options: DENY, HSTS, nosniff, Permissions-Policy).
+• CSP masih Report-Only, belum memblokir. Lihat SECURITY_UPDATE_*.md.
+• Pemulihan cadangan tidak pernah menimpa atau menghapus data yang sudah ada.
+
+Pengujian
+
+Panduan pengujian manual ada di TESTING.md. Untuk perubahan UI, cek di lebar layar 360 dan 390 px.
+
+Catatan: auto.sh
+
+auto.sh menjalankan loop yang tiap jam melakukan git add ., git commit, dan git push. Jangan jalankan di mesin yang memegang kredensial rahasia tanpa .gitignore yang benar, dan pastikan file rahasia tidak ikut ter-commit.
+
+Riwayat pembaruan
+
+Catatan setiap pembaruan ada di file UPDATE_*.md (dari UPDATE_4 sampai UPDATE_190).
+
+Lisensi
+
+Belum ditentukan. Tambahkan berkas LICENSE sebelum membuka repo ke publik.
