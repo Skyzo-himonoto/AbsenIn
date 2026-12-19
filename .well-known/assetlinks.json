@@ -3,6 +3,6 @@
       "target": {
         "namespace": "android_app",
         "package_name": "id.abseninku.app",
-        "sha256_cert_fingerprints": ["55:DC:C3:94:C8:A4:DD:EC:65:BE:3D:76:C0:68:B6:6B:61:BE:3E:6B:A7:3C:D5:05:F6:BA:C0:61:47:9B:AA:D1"]
+        "sha256_cert_fingerprints": ["9E:83:D5:3B:EC:48:7F:A1:69:E5:94:3D:93:E2:A8:16:10:08:09:8E:C1:78:53:C3:F6:44:42:52:BA:30:54:19"]
       }
     }]
