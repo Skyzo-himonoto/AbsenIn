@@ -45,7 +45,7 @@ function simpanCache() {
   try {
     const kecil = pesan.slice(-50).map(p => ({
       id: p.id, user_id: p.user_id, nama: p.nama, text: p.text,
-      t: ms(p.created_at), balas_ke: p.balas_ke || null, balas_teks: p.balas_teks || ""
+      t: ms(p.created_at), balas_ke: p.balas_ke || null, balas_teks: p.balas_teks || "", fotoAda: !!p.image
     }));
     localStorage.setItem(KUNCI_CACHE, JSON.stringify(kecil));
   } catch (e) { /* penyimpanan penuh: abaikan */ }
@@ -80,9 +80,9 @@ function tampilPesan() {
         (mine ? "" : '<div class="ob-nm">' + esc(p.nama || p.user_id) + "</div>") +
         '<div class="ob-bub">' +
           (p.balas_ke ? '<div class="ob-quote">' + esc(p.balas_teks || "") + "</div>" : "") +
-          esc(p.text) +
+          (p.image ? '<img class="ob-img" alt="Foto" src="' + p.image + '">' : (p.fotoAda ? '<div class="ob-quote">Foto</div>' : "")) +
+          (p.text ? esc(p.text) : "") +
         "</div>" +
-        '<div class="ob-tm">' + jam(p.created_at) + "</div>" +
       "</div>";
     pasangTekan(row.querySelector(".ob-bub"), p);
     box.appendChild(row);
@@ -143,6 +143,44 @@ async function salin(teks) {
     t.remove();
   }
   toast(ok ? "Tersalin" : "Gagal menyalin");
+}
+
+let fotoSiap = null;
+$("btnFoto").onclick = () => $("fileFoto").click();
+$("batalFoto").onclick = () => { fotoSiap = null; $("prevBox").classList.remove("on"); $("fileFoto").value = ""; };
+$("fileFoto").addEventListener("change", async e => {
+  const file = e.target.files && e.target.files[0];
+  if (!file) return;
+  if (!file.type.startsWith("image/")) { toast("Hanya foto yang bisa dikirim"); return; }
+  try {
+    fotoSiap = await kecilkanFoto(file);
+    $("prevImg").src = fotoSiap;
+    $("prevBox").classList.add("on");
+    $("isi").focus();
+  } catch (err) {
+    toast("Foto tidak bisa dibaca");
+  }
+});
+// Kecilkan foto di browser agar muat di Firestore (maks ~400 KB per foto).
+function kecilkanFoto(file) {
+  return new Promise((resolve, reject) => {
+    const img = new Image();
+    img.onload = () => {
+      const maks = 900;
+      let w = img.width, h = img.height;
+      const skala = Math.min(1, maks / Math.max(w, h));
+      w = Math.round(w * skala); h = Math.round(h * skala);
+      const c = document.createElement("canvas");
+      c.width = w; c.height = h;
+      c.getContext("2d").drawImage(img, 0, 0, w, h);
+      let kualitas = 0.7, hasil = c.toDataURL("image/jpeg", kualitas);
+      while (hasil.length > 400000 && kualitas > 0.3) { kualitas -= 0.1; hasil = c.toDataURL("image/jpeg", kualitas); }
+      if (hasil.length > 400000) reject(new Error("terlalu besar")); else resolve(hasil);
+      URL.revokeObjectURL(img.src);
+    };
+    img.onerror = reject;
+    img.src = URL.createObjectURL(file);
+  });
 }
 
 function setBalas(p) {
@@ -244,11 +282,12 @@ $("isi").addEventListener("keydown", e => {
 $("kirimForm").addEventListener("submit", async e => {
   e.preventDefault();
   const teks = $("isi").value.trim();
-  if (!teks || teks.length > BATAS || !profil) return;
+  if ((!teks && !fotoSiap) || teks.length > BATAS || !profil) return;
   const btn = $("btnKirim");
   btn.disabled = true;
   try {
     const data = { user_id: profil.user_id, nama: profil.nama || profil.user_id, text: teks, created_at: serverTimestamp() };
+    if (fotoSiap) data.image = fotoSiap;
     if (balasKe) {
       data.balas_ke = balasKe.id;
       data.balas_teks = (balasKe.nama || balasKe.user_id) + ": " + String(balasKe.text || "").slice(0, 80);
@@ -256,6 +295,9 @@ $("kirimForm").addEventListener("submit", async e => {
     await addDoc(collection(db, "obrolan"), data);
     $("isi").value = "";
     $("isi").style.height = "auto";
+    fotoSiap = null;
+    $("prevBox").classList.remove("on");
+    $("fileFoto").value = "";
     $("btnKirim").classList.remove("ready");
     batalBalas();
   } catch (err) {
