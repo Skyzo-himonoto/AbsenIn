@@ -47,7 +47,7 @@ $("editBtn")?.addEventListener("click", async () => {
   if (!body.nama && !body.kelas && !body.password) { msg.textContent = "Tidak ada perubahan yang diisi."; return; }
   btn.disabled = true; msg.textContent = "Menyimpan...";
   try {
-    const j = await kirim("/api/admin/update-member", body);
+    const j = await kirim("/api/admin/reset-password", { action: "update-member", ...body });
     msg.textContent = j.message || "Berhasil disimpan.";
     if (body.password) {
       unduhCsv("password-" + userId + ".csv", [["ID", "PASSWORD_BARU"], [userId, body.password]]);
@@ -68,7 +68,7 @@ $("pwAllBtn")?.addEventListener("click", async () => {
   if (!confirm(konfirmasi)) return;
   btn.disabled = true; msg.textContent = "Memproses...";
   try {
-    const j = await kirim("/api/admin/bulk-password", { scope });
+    const j = await kirim("/api/admin/reset-password", { action: "bulk-password", scope });
     const baris = [["ID", "NAMA", "KELAS", "ROLE", "PASSWORD_BARU", "STATUS"],
       ...j.results.map(r => [r.user_id, r.nama, r.kelas, r.role, r.password, r.status])];
     unduhCsv("password-baru-semua-anggota.csv", baris);

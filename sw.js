@@ -1,4 +1,4 @@
-const CACHE_NAME = 'absenin-shell-v120'
+const CACHE_NAME = 'absenin-shell-v121'
 const SHELL = ['./', './index.html', './styles.css', './ui-3.css', './app.js', './dashboard-siswa.html', './dashboard-pengurus.html', './dashboard-sekretaris.html', './robotik.html', './verifikasi.html', './tambah-anggota.html', './tambah-anggota.js', './profil.js', './onboarding.js', './auth-ui.js', './push.js', './settings.js', './pwchange.js', './pwpolicy.js', './peta.js', './qr.js', './firebase.js', './manifest.webmanifest'];
 self.addEventListener('install', event => event.waitUntil(caches.open(CACHE_NAME).then(cache => cache.addAll(SHELL)).then(() => self.skipWaiting())));
 self.addEventListener('activate', event => event.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== CACHE_NAME).map(k => caches.delete(k)))).then(() => self.clients.claim())));
