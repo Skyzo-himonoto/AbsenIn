@@ -1,4 +1,3 @@
-// Pembantu notifikasi push (awalan _ = bukan endpoint). Dipakai api/admin/notify.js dan api/cron/reminder.js.
 const admin = require("firebase-admin");
 const DEAD = new Set(["messaging/registration-token-not-registered", "messaging/invalid-registration-token"]);
 
@@ -13,7 +12,6 @@ async function collectTokens(db, uid) {
   const snap = uid ? await col.where("uid", "==", uid).get() : await col.limit(1000).get();
   return snap.docs.map(d => ({ id: d.id, token: d.data().token })).filter(t => typeof t.token === "string" && t.token);
 }
-// Pesan data-only: tampilan notifikasi diatur sw.js. Token mati dibersihkan otomatis.
 async function sendPush(app, tokenDocs, { title, body, url, tag }) {
   const db = app.firestore(), messaging = app.messaging();
   let sent = 0, failed = 0; const dead = [];
