@@ -1,15 +1,8 @@
-// Pembantu Google Sheets (awalan _ = bukan endpoint). Dipakai api/attend.js (rekap absen) dan api/sync-izin.js (rekap izin).
-// Tanpa dependensi tambahan: token akun layanan dibuat sendiri (JWT RS256) dari FIREBASE_SERVICE_ACCOUNT_JSON yang sudah ada.
-// Syarat: Google Sheets API aktif di project, spreadsheet dibagikan ke client_email akun layanan (Editor), env SPREADSHEET_ID terisi.
-// Sinkronisasi bersifat "best effort": kalau gagal, data tetap tersimpan di Firestore.
 const crypto = require("crypto");
-
 const SCOPE = "https://www.googleapis.com/auth/spreadsheets";
 const TIMEOUT_MS = 4000;
 let cached = { token: "", exp: 0 };
-
 const b64url = v => Buffer.from(typeof v === "string" ? v : JSON.stringify(v)).toString("base64url");
-
 async function getToken(sa) {
   const now = Math.floor(Date.now() / 1000);
   if (cached.token && cached.exp - 60 > now) return cached.token;
@@ -30,8 +23,6 @@ async function getToken(sa) {
 
 const enabled = () => Boolean(process.env.SPREADSHEET_ID && process.env.FIREBASE_SERVICE_ACCOUNT_JSON);
 const rangeOf = (tab, a1) => encodeURIComponent(`'${tab.replace(/'/g, "''")}'!${a1}`);
-
-// Satu panggilan ke Sheets API v4. Melempar Error("Sheets <kode>: <pesan>") bila ditolak.
 async function call(method, pathAndQuery, body) {
   const token = await getToken(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON));
   const res = await fetch(`https://sheets.googleapis.com/v4/spreadsheets/${encodeURIComponent(process.env.SPREADSHEET_ID)}/values/${pathAndQuery}`, {
@@ -45,11 +36,7 @@ async function call(method, pathAndQuery, body) {
   return j;
 }
 const errText = err => String((err && err.message) || err).slice(0, 200);
-
-// Teks dari pengguna tidak boleh dibaca Sheets sebagai rumus (=, +, -, @ di awal): beri apostrof di depan.
 const safeText = v => { const s = String(v ?? ""); return /^[=+\-@]/.test(s) ? "'" + s : s; };
-
-// Menambah satu baris di bawah data terakhir pada tab `tab`. Mengembalikan { ok } atau { skipped } atau { ok:false, error }.
 async function appendRow(tab, values) {
   if (!enabled()) return { ok: false, skipped: true };
   try {
@@ -58,7 +45,6 @@ async function appendRow(tab, values) {
   } catch (err) { return { ok: false, error: errText(err) }; }
 }
 
-// Seperti appendRow, tetapi mengembalikan juga nomor baris yang terisi: { ok, row }.
 async function appendRowGetRow(tab, values) {
   if (!enabled()) return { ok: false, skipped: true };
   try {
@@ -69,7 +55,6 @@ async function appendRowGetRow(tab, values) {
   } catch (err) { return { ok: false, error: errText(err) }; }
 }
 
-// Membaca nilai (teks) satu rentang, mis. readRange(tab, "B60"). Mengembalikan { ok, values } (array baris).
 async function readRange(tab, a1) {
   if (!enabled()) return { ok: false, skipped: true };
   try {
@@ -78,7 +63,6 @@ async function readRange(tab, a1) {
   } catch (err) { return { ok: false, error: errText(err) }; }
 }
 
-// Menulis nilai ke satu rentang, mis. writeRange(tab, "G60", [["Disetujui"]]).
 async function writeRange(tab, a1, values) {
   if (!enabled()) return { ok: false, skipped: true };
   try {
@@ -87,11 +71,8 @@ async function writeRange(tab, a1, values) {
   } catch (err) { return { ok: false, error: errText(err) }; }
 }
 
-// Nama tab bisa diganti lewat env. Bawaan memakai nama persis di spreadsheet (tab kehadiran ada spasi di akhir).
 const tabKehadiran = () => process.env.SHEET_TAB_KEHADIRAN || "status kehadiran ";
 const tabIzin = () => process.env.SHEET_TAB_IZIN || "leavesizin";
 const tabKas = () => process.env.SHEET_TAB_KAS || "kas";
-// Kolom kehadiran: Timestamp, User_ID, NAMA, Status (HADIR / TERLAMBAT), Distance_Meters, Status_GPS, Metode
 const appendAttendanceRow = row => appendRow(tabKehadiran(), row);
-
 module.exports = { appendRow, appendRowGetRow, readRange, writeRange, appendAttendanceRow, tabIzin, tabKas, tabKehadiran, safeText };
