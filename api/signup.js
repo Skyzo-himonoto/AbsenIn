@@ -1,5 +1,3 @@
-// POST /api/signup — permintaan akun dari calon anggota (publik, tanpa login).
-// Ditulis lewat server supaya bisa divalidasi dan dibatasi (rate limit). Klien tidak boleh menulis `signup_requests` langsung.
 const admin = require("firebase-admin");
 const crypto = require("crypto");
 
