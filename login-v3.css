@@ -156,3 +156,21 @@ body[data-page="login"] .dl-apk{position:fixed!important;left:0;right:0;bottom:0
     padding: 0 16px !important; background: none !important; text-align: center;
   }
 }
+
+/* Mode gelap: teks hero dan catatan terbaca di atas latar gelap */
+body.dark[data-page="login"] .login-art { background: linear-gradient(160deg, #262a33 0%, #181a20 100%) !important; }
+body.dark[data-page="login"] .auth-art h1 { color: #f5f5f7 !important; }
+body.dark[data-page="login"] .auth-art h1 span { color: #ffab3d !important; }
+body.dark[data-page="login"] .auth-art-copy p,
+body.dark[data-page="login"] .footnote { color: #b9bdc7 !important; }
+body.dark[data-page="login"] .eyebrow { color: #d7dae2 !important; }
+body.dark[data-page="login"] .robot-card { background: #22252d !important; border-color: #343842 !important; }
+body.dark[data-page="login"] .robot-card b { color: #f5f5f7 !important; }
+body.dark[data-page="login"] .robot-card small { color: #9ea3ae !important; }
+
+/* HP: hero di atas form, tombol unduh di bagian paling bawah */
+@media (max-width: 899px) {
+  body[data-page="login"] .login-art { order: 1 !important; padding: 28px 20px 22px !important; }
+  body[data-page="login"] .login-form-wrap { order: 2 !important; padding: 8px 20px 4px !important; }
+  body[data-page="login"] .dl-apk { margin: 28px auto 26px !important; }
+}

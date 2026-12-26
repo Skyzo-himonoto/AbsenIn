@@ -2,3 +2,27 @@
 html body .icon-btn[data-theme]{width:44px;height:44px;min-width:44px;padding:0!important;display:grid!important;place-items:center;border-radius:50%!important;background:#fff!important;border:1px solid #e8e9ed!important;box-shadow:0 2px 8px rgba(0,0,0,.08)!important;color:#171923!important}
 html body .icon-btn[data-theme] .ico-lampu{width:20px;height:20px}
 html body.dark .icon-btn[data-theme]{background:#111!important;border-color:#333!important;color:#fff!important}
+
+/* Tombol Pengaturan bulat di kanan bawah: polos putih (terang) atau hitam (gelap), tanpa ikon. Fungsi tetap: membuka Pengaturan. */
+html body #bnav .bnav-btn[data-go="settings"]{width:58px!important;min-width:58px!important;height:58px!important;border-radius:50%!important;padding:0!important;display:flex!important;align-items:center!important;justify-content:center!important;background:#fff!important;color:#171923!important;border:1px solid #e8e9ed!important;box-shadow:0 4px 14px rgba(23,25,35,.12)!important;transition:transform .15s ease!important}
+html body #bnav .bnav-btn[data-go="settings"] svg,html body #bnav .bnav-btn[data-go="settings"] span{display:none!important}
+html body.dark #bnav .bnav-btn[data-go="settings"]{background:#111!important;border-color:#333!important;box-shadow:0 4px 14px rgba(0,0,0,.4)!important}
+html body #bnav .bnav-btn[data-go="settings"]:active{transform:scale(.94)!important}
+
+/* Tombol Pengaturan bulat kanan bawah: ikon gerigi ikut warna mode, seperti tombol lampu */
+html body #bnav .bnav-btn[data-go="settings"] svg { display: block !important; width: 22px !important; height: 22px !important; stroke: currentColor !important; }
+html body #bnav .bnav-btn[data-go="settings"] span { display: none !important; }
+html body #bnav .bnav-btn[data-go="settings"] { color: #171923 !important; }
+html body.dark #bnav .bnav-btn[data-go="settings"] { color: #ffffff !important; }
+
+/* Menu Pengaturan: latar ikon dan kartu ikut mode terang/gelap */
+html body #hubWrap .hub-sheet { background: #ffffff !important; }
+html body #hubWrap .hub-item { background: #ffffff !important; border-color: #e8e9ed !important; color: #171923 !important; }
+html body #hubWrap .hub-item:active { background: #f5f5f7 !important; }
+html body #hubWrap .hub-ic { background: #f1f2f4 !important; color: #171923 !important; }
+html body #hubWrap .hub-title, html body #hubWrap .hub-tx { color: #171923 !important; }
+html body.dark #hubWrap .hub-sheet { background: #15171d !important; }
+html body.dark #hubWrap .hub-item { background: #1d2028 !important; border-color: #2c3038 !important; color: #f5f5f7 !important; }
+html body.dark #hubWrap .hub-item:active { background: #262a33 !important; }
+html body.dark #hubWrap .hub-ic { background: #2a2e37 !important; color: #ffffff !important; }
+html body.dark #hubWrap .hub-title, html body.dark #hubWrap .hub-tx { color: #f5f5f7 !important; }
