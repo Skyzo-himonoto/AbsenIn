@@ -1,7 +1,4 @@
-// POST /api/attend — validasi absen di server (token QR, jam, radius) lalu tulis ke Firestore.
-// Siswa tidak lagi menulis ke `attendances` secara langsung dan tidak bisa membaca token QR.
 const admin = require("firebase-admin");
-
 function getAdminApp() {
   if (admin.apps.length) return admin.app();
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
@@ -77,7 +74,6 @@ module.exports = async function handler(req, res) {
       return fail(res, 403, `Kamu di luar area absen (${Math.round(dist)} m, batas ${radius} m). Tidak tercatat hadir. Ada keperluan? Ajukan izin.`);
     }
 
-    // Tandai (bukan tolak) kalau perangkat yang sama dipakai anggota lain hari ini.
     let deviceDup = false;
     if (deviceId) {
       const dup = await db.collection("attendances").where("device_id", "==", deviceId).where("date", "==", date).limit(3).get();
