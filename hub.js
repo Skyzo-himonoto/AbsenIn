@@ -47,7 +47,6 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
         <div class="hub-handle"></div>
         <div class="hub-head">
           <div><div class="hub-title">Menu</div><div class="hub-sub">Semua halaman dan pengaturan</div></div>
-          <button class="hub-x" type="button" aria-label="Tutup">${ikonSvg('<path d="M18 6 6 18M6 6l12 12"/>')}</button>
         </div>
         <input class="hub-search" id="hubSearch" type="search" placeholder="Cari halaman atau fitur…" autocomplete="off">
         <div class="hub-sec">Halaman</div>
@@ -58,7 +57,7 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
       </div>`;
     document.body.appendChild(wrap);
     wrap.querySelector(".hub-bg").onclick = closeHub;
-    wrap.querySelector(".hub-x").onclick = closeHub;
+    pasangGeser(wrap);
     wrap.querySelector("#hubFull").onclick = () => runNative(() => navSet && navSet.click());
     wrap.querySelector("#hubSearch").oninput = e => render(e.target.value);
     return wrap;
@@ -90,6 +89,45 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     document.querySelectorAll(".hub-sec").forEach((h,i) => { h.hidden = (i===0 && !nav.length) || (i===1 && !kat.length); });
   }
 
+  // Geser ke bawah dari pegangan atau judul untuk menutup menu (HP saja). Tanpa tombol X.
+  function pasangGeser(wrap){
+    const sheet = wrap.querySelector(".hub-sheet");
+    const area = [wrap.querySelector(".hub-handle"), wrap.querySelector(".hub-head")].filter(Boolean);
+    let y0 = 0, t0 = 0, dy = 0, aktif = false;
+    const mulai = e => {
+      if (window.innerWidth >= 600) return;
+      const t = e.touches ? e.touches[0] : e;
+      y0 = t.clientY; t0 = performance.now(); dy = 0; aktif = true;
+      sheet.style.transition = "none";
+    };
+    const gerak = e => {
+      if (!aktif) return;
+      const t = e.touches ? e.touches[0] : e;
+      dy = Math.max(0, t.clientY - y0);
+      if (dy > 5 && e.cancelable) e.preventDefault();
+      sheet.style.transform = "translateY(" + dy + "px)";
+    };
+    const selesai = () => {
+      if (!aktif) return;
+      aktif = false;
+      const kecepatan = dy / Math.max(1, performance.now() - t0);
+      if (dy > 35 || kecepatan > 0.2) {
+        sheet.style.transition = "transform .22s ease";
+        sheet.style.transform = "translateY(100%)";
+        setTimeout(() => { closeHub(); sheet.style.transform = ""; sheet.style.transition = ""; }, 220);
+      } else {
+        sheet.style.transition = "transform .18s ease";
+        sheet.style.transform = "";
+        setTimeout(() => { sheet.style.transition = ""; }, 200);
+      }
+    };
+    area.forEach(el => {
+      el.addEventListener("touchstart", mulai, { passive: true });
+      el.addEventListener("touchmove", gerak, { passive: false });
+      el.addEventListener("touchend", selesai);
+      el.addEventListener("touchcancel", selesai);
+    });
+  }
   function openHub(){
     const wrap = document.getElementById("hubWrap") || buildHub();
     wrap.hidden = false;
