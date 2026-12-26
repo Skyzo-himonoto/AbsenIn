@@ -80,11 +80,7 @@ module.exports = async function handler(req, res) {
       });
     }
 
-    // Mengambil data anggota
     const body = req.body || {};
-
-    // Kode akses halaman Tambah Anggota (opsional).
-    // Aktif otomatis kalau ADD_MEMBER_PASSWORD diisi di Vercel.
     const gate = process.env.ADD_MEMBER_PASSWORD;
     if (gate && String(body.gatePassword || "") !== gate) {
       return res.status(403).json({
