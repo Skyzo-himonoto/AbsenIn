@@ -1,12 +1,8 @@
 function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>';}
-// ===== STATISTIK SISWA, LENCANA, DAN CUACA KAMIS (tahap 1: tanpa perubahan aturan Firestore) =====
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { doc, getDoc, collection, query, where, getDocs } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
-
-// Lokasi cuaca: ganti dengan koordinat sekolah (default: pusat Jakarta)
 const LOKASI = { lat: -6.2, lng: 106.8, nama: "Jakarta" };
-
 const pad = n => String(n).padStart(2, "0");
 const wibNow = () => new Date(Date.now() + 7 * 3600000);
 const ymd = d => `${d.getUTCFullYear()}-${pad(d.getUTCMonth() + 1)}-${pad(d.getUTCDate())}`;
@@ -19,7 +15,6 @@ function kartu(judul, eyebrow, isi, id) {
   </section>`;
 }
 
-// ---------- CUACA KAMIS ----------
 function nextKamis(now) {
   const dow = now.getUTCDay();
   let add = (4 - dow + 7) % 7;
@@ -50,12 +45,10 @@ async function renderCuaca(host) {
   }
 }
 
-// ---------- STATISTIK & LENCANA SISWA ----------
 function hitung(absensi) {
   const hadir = absensi.filter(a => a.status === "Hadir" || a.status === "Telat");
   const telat = absensi.filter(a => a.status === "Telat").length;
   const tanggal = [...new Set(hadir.map(a => a.date))].sort().reverse();
-  // streak: hari kegiatan berturut-turut yang hadir (urut dari terbaru)
   let streak = 0;
   for (const t of tanggal) { streak++; }
   return { total: hadir.length, telat, streak, tanggal, hadirSet: new Set(tanggal) };
@@ -101,7 +94,6 @@ async function renderSiswa(host, uid) {
   host.innerHTML = htmlStatistik(s, awalBulan, now.getUTCDate());
 }
 
-// ---------- PASANG KE BERANDA ----------
 onAuthStateChanged(auth, async u => {
   if (!u) return;
   const main = document.querySelector("main") || document.body;
