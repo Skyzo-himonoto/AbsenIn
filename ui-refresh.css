@@ -1,4 +1,4 @@
-/* AbsenIn UI refresh — presentation layer only. No business logic or DOM structure changes. */
+
 :root {
   --ui-radius: 26px;
   --ui-radius-sm: 18px;
@@ -115,7 +115,6 @@ body[data-palette] main.shell > section:not([hidden]):nth-of-type(4) { animation
   .stat,.btn,.quick,.bnav-btn,.home-shortcuts button { transition:none!important; }
 }
 
-/* ===== Design system (Tahap 2): token turunan untuk semua palet. Dihitung dari variabel palet yang sudah ada. ===== */
 :root{
   --ds-radius-sm:12px; --ds-radius:18px; --ds-radius-lg:24px;
   --ds-space-1:4px; --ds-space-2:8px; --ds-space-3:12px; --ds-space-4:16px; --ds-space-5:20px;
@@ -149,59 +148,38 @@ body[data-palette] .bh-row:active{background:var(--ds-active)}
 body[data-palette] .pal-item:hover{background:var(--ds-hover)}
 body[data-palette] .btn.ghost{background:var(--ds-secondary);color:var(--ds-secondary-text);border:1px solid var(--ds-border)}
 body[data-palette] .stat,body[data-palette] section.card{box-shadow:var(--ds-shadow-sm),var(--ds-shadow)}
-
-
-/* ===== Tahap 3: beranda berbeda per role (urutan & penekanan, data tetap asli) ===== */
-/* Pengurus: grafik kehadiran di depan, lalu aktivitas, kas, pengumuman */
 .dash-pengurus .bh-card[data-key="grafik"]{order:1}
 .dash-pengurus .bh-card[data-key="aktivitas"]{order:2}
 .dash-pengurus .bh-card[data-key="kas"]{order:3}
 .dash-pengurus .bh-card[data-key="pengumuman"]{order:4}
 .dash-pengurus .bh-card[data-key="grafik"] .bh-bars{height:130px}
-/* Sekretaris: aktivitas dan pengumuman di depan (fokus administrasi), grafik setelahnya */
 .dash-sekretaris .bh-card[data-key="aktivitas"]{order:1}
 .dash-sekretaris .bh-card[data-key="pengumuman"]{order:2}
 .dash-sekretaris .bh-card[data-key="grafik"]{order:3}
 .dash-sekretaris .bh-card[data-key="kas"]{order:4}
-/* Siswa: status absen (hero) sudah di atas; aktivitas pribadi lalu pengumuman */
 .dash-siswa .bh-card[data-key="aktivitas"]{order:1}
 .dash-siswa .bh-card[data-key="pengumuman"]{order:2}
-/* Penekanan aksi utama tetap pada tombol Scan siswa */
 .dash-siswa .scan-cta{box-shadow:var(--ds-shadow-lg,0 22px 48px #0002)}
-
-/* ===== Tahap 4: halaman fitur (CSS saja). Karakter per halaman lewat id bagian yang sudah ada. ===== */
-/* Angka dan tabel: angka rata kanan dan sejajar (tabular), mudah dibaca */
 .table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:var(--ds-radius,18px)}
 table td,table th{font-variant-numeric:tabular-nums}
 table th{font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
 table tr:hover td{background:var(--ds-hover,transparent)}
-/* Tombol dan input: ukuran sentuh minimal 44px untuk HP */
 .btn,.pal-item,.bnav-btn{min-height:44px}
-/* Absen: area scan paling menonjol */
 #sesi{border-top:3px solid var(--orange)}
 #sesi .scan-cta,#sesi .btn:not(.ghost){box-shadow:0 14px 28px color-mix(in srgb,var(--orange) 30%,transparent)}
-/* Kas: nuansa finansial, angka utama lebih tegas */
 #kas h2{letter-spacing:-.01em}
 #kas .stat .num,#kas .num{font-variant-numeric:tabular-nums}
-/* Laporan: nuansa analitik, grafik sebagai fokus */
 #laporan{background-image:linear-gradient(color-mix(in srgb,var(--text) 3%,transparent) 1px,transparent 1px),linear-gradient(90deg,color-mix(in srgb,var(--text) 3%,transparent) 1px,transparent 1px);background-size:24px 24px}
-/* Anggota: kartu lebih lapang untuk daftar dan pencarian */
 #anggota .pal-in,#anggota input[type="search"]{min-height:46px}
-/* Pengaturan: grup opsi lebih rapi (presentasi saja) */
 .drw-panel .drw-h{letter-spacing:.02em}
 .drw-panel .drw-row,.drw-panel button.drw-item{min-height:52px}
 @media (max-width:360px){.table-wrap td,.table-wrap th{padding:8px 6px;font-size:12px}}
-
-/* ===== Tahap 5: navigasi & pencarian (presentasi saja; logika klik tidak diubah) ===== */
-/* Indikator aktif navbar: pil halus di belakang ikon aktif */
 .bnav-btn{position:relative;border-radius:999px;transition:color .2s ease,background .25s ease}
 .bnav-btn.on{background:var(--ds-active,var(--pale));color:var(--orange)}
 .bnav-btn.on svg{stroke:var(--orange)}
 .bnav-btn:not(.on){color:var(--muted)}
 .bnav-btn:focus-visible{outline:2px solid var(--orange);outline-offset:2px}
-/* Ikon navbar seragam ukuran */
 .bnav-btn svg{width:22px;height:22px;stroke-width:1.9}
-/* Overlay pencarian: judul, input, dan hasil lebih rapi */
 .pal{background:color-mix(in srgb,var(--text) 38%,transparent)}
 .pal-card{background:var(--surface);box-shadow:var(--ds-shadow-lg,0 22px 48px #0002)}
 .pal-in{background:var(--soft);border:1px solid var(--line)}
@@ -209,17 +187,12 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 .pal-item{border-radius:12px;transition:background .15s ease}
 .pal-item:hover,.pal-item:focus-visible{background:var(--ds-hover,var(--pale));color:var(--text)}
 .pal-item:focus-visible{outline:2px solid var(--orange);outline-offset:-2px}
-/* Tombol Cari (GPT): tampilan selaras palet */
 .global-search-fab{transition:transform .2s cubic-bezier(.2,.8,.2,1)}
 .global-search-fab:active{transform:scale(.94)}
 
-/* Jam WIB di hero beranda */
 .jam-wib{margin-top:6px;font-size:15px;font-weight:700;letter-spacing:.04em;color:var(--orange);font-variant-numeric:tabular-nums}
-
-/* Hitung mundur sesi */
 .hitung-mundur{margin-top:4px;font-size:13px;color:var(--muted);font-variant-numeric:tabular-nums}
 
-/* ===== HUB menu avatar ===== */
 #hubWrap{position:fixed;inset:0;z-index:60}
 #hubWrap[hidden]{display:none}
 #hubWrap .hub-bg{position:absolute;inset:0;background:rgba(20,10,30,.45);opacity:0;transition:opacity .28s ease}
@@ -239,8 +212,6 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 .hub-tx small{font-size:.78em;color:#8a8190;line-height:1.3}
 .hub-ch{position:absolute;right:12px;top:12px;color:#c9b6a8;font-size:1.2em}
 @media (min-width:600px){#hubWrap .hub-sheet{border-radius:28px;bottom:24px;left:50%;right:auto;transform:translate(-50%,40px);opacity:0;width:520px}#hubWrap.open .hub-sheet{transform:translate(-50%,0);opacity:1}}
-
-/* ===== Hub pengaturan (diperluas) ===== */
 .hub-sub{font-size:.8em;color:#8a8190;margin-top:2px}
 .hub-search{width:100%;margin:6px 0 12px;padding:12px 14px;border-radius:16px;border:1px solid #f0e3da;background:#fffaf6;font-size:1em;color:#2a2230}
 .hub-search:focus{outline:none;border-color:#f59b22;box-shadow:0 0 0 3px rgba(245,155,34,.2)}
@@ -248,31 +219,22 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 .hub-full{width:100%;margin-top:12px;padding:14px;border-radius:18px;border:0;background:#f59b22;color:#fff;font-weight:700;font-size:1em;cursor:pointer;box-shadow:0 10px 22px rgba(245,155,34,.35)}
 .hub-full:active{transform:scale(.98)}
 #hubWrap .hub-sheet{max-height:92vh;overflow:auto}
-
-/* ===== Navbar bawah: hanya tombol Pengaturan (diperbesar sedang) ===== */
 #bnav .bnav-btn:not([data-go="settings"]){display:none!important}
 #bnav{left:50%!important;right:auto!important;transform:translateX(-50%)!important;width:auto!important;min-width:0;padding:6px!important;justify-content:center!important;border-radius:999px!important}
 #bnav .bnav-btn[data-go="settings"]{min-width:132px;height:58px;padding:0 22px;border-radius:999px;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:8px;font-size:15px;font-weight:700}
 #bnav .bnav-btn[data-go="settings"] svg{width:22px;height:22px}
 #bnav .bnav-btn[data-go="settings"]{background:#fff3e4;color:#f59b22;box-shadow:0 8px 20px rgba(245,155,34,.25)}
-/* section di menu */
 .hub-sec{font-size:.74em;letter-spacing:.14em;text-transform:uppercase;color:#a89a90;font-weight:800;margin:14px 2px 8px}
 .hub-sec[hidden]{display:none}
-
-/* ===== Tombol Pengaturan: ikon saja di kanan bawah ===== */
 #bnav{left:auto!important;right:16px!important;bottom:18px!important;transform:none!important;width:auto!important;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
 #bnav .bnav-btn[data-go="settings"]{width:62px!important;min-width:62px!important;height:62px!important;padding:0!important;border-radius:50%!important;font-size:0!important;color:#f59b22!important;background:#fff!important;border:2px solid #fde3c4!important;box-shadow:0 10px 26px rgba(245,155,34,.35)!important;gap:0!important}
 #bnav .bnav-btn[data-go="settings"] svg{width:28px!important;height:28px!important}
 #bnav .bnav-btn[data-go="settings"] *{font-size:0}
-
-/* ===== Tombol Pengaturan: ikon saja (teks disembunyikan total) ===== */
 #bnav .bnav-btn[data-go="settings"] span,
 #bnav .bnav-btn[data-go="settings"] small,
 #bnav .bnav-btn[data-go="settings"] b,
 #bnav .bnav-btn[data-go="settings"] div { display:none !important; }
 #bnav{right:20px!important}
-
-/* ===== Statistik siswa, lencana, dan cuaca ===== */
 .weather-row{display:flex;align-items:center;gap:14px}
 .w-big{font-size:2.2em;font-weight:800;color:#f59b22;line-height:1}
 .stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:8px 0 14px}
@@ -286,15 +248,11 @@ table tr:hover td{background:var(--ds-hover,transparent)}
 .bar-col small{font-size:10px;color:#a89a90;margin-top:4px}
 .badge-row{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .badge-chip{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;background:#ffe8c5;color:#7a4a10;font-weight:700;font-size:.86em}
-
-/* ===== Checklist barang ===== */
 .check-list{display:flex;flex-direction:column;gap:8px}
 .check-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:16px;background:#fffaf6;border:1px solid #f0e3da;cursor:pointer;transition:background .2s}
 .check-item:active{background:#fff1e6}
 .check-item input{width:22px;height:22px;accent-color:#f59b22;flex:none}
 .check-item input:checked + span{text-decoration:line-through;color:#a89a90}
-
-/* ===== Penanda izin menunggu (oranye, bukan merah) ===== */
 #bnav .bnav-btn[data-go="settings"]{position:relative}
 #bnav #bnav .izin-count{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#f59b22;color:#fff;font-size:12px!important;font-weight:800;line-height:22px;text-align:center;box-shadow:0 0 0 2px #fff;z-index:2}
 #bnav .izin-count::before{content:"";}
