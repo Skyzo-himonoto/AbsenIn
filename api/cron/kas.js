@@ -1,9 +1,5 @@
-// GET /api/cron/kas — pengingat kas menunggak (Vercel Cron, tiap Senin 08.00 WIB). Pesan PRIBADI per anggota.
-// Aturan: cek bulan ini dan 2 bulan sebelumnya (mulai bulan akun dibuat). Diingatkan jika ada bulan lalu yang belum Lunas,
-// atau bulan ini belum Lunas dan tanggal sudah >= 15. Wajib header Authorization: Bearer $CRON_SECRET.
 const admin = require("firebase-admin");
 const { getAdminApp, sendPush } = require("../_push");
-
 const ym = d => d.getUTCFullYear() + "-" + String(d.getUTCMonth() + 1).padStart(2, "0");
 module.exports = async function handler(req, res) {
   res.setHeader("Cache-Control", "no-store");
