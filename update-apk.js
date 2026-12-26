@@ -1,13 +1,8 @@
-// Banner "Versi baru tersedia" di Pengaturan, khusus aplikasi APK (TWA).
-// Versi terbaru dibaca dari downloads/apk-version.json. Versi yang sudah diunduh disimpan di localStorage.
-// Pertama kali jalan: versi terbaru dianggap sudah terpasang (baseline), supaya tidak langsung mengganggu.
 (function bannerUpdateApk(){
   const dariApk = (matchMedia && matchMedia("(display-mode: standalone)").matches) || (document.referrer || "").startsWith("android-app://");
   if (!dariApk) return;
   const KUNCI = "absenin_apk_versi_terakhir";
-  // Saran B: APK membuka start URL dengan ?apk=VERSI (diatur saat build di PWABuilder).
-  // Versi itu dicatat sebagai versi terpasang, lalu parameternya dihapus dari alamat.
-  try {
+try {
     const url = new URL(location.href);
     const v = url.searchParams.get("apk");
     if (v && /^\d+(\.\d+){0,2}$/.test(v)) {
@@ -48,7 +43,7 @@
       box.remove();
     });
   }
-  let terbaru = null;          // versi terbaru dari apk-version.json (diambil sekali)
+  let terbaru = null;          
   let sudahDiambil = false;
   function coba() {
     if (!terbaru) return;
@@ -60,7 +55,7 @@
     fetch("downloads/apk-version.json", { cache: "no-store" }).then(r => r.json()).then(j => {
       const v = String(j.version || "").trim();
       if (!v) return;
-      if (!localStorage.getItem(KUNCI)) localStorage.setItem(KUNCI, v); // baseline pertama kali
+      if (!localStorage.getItem(KUNCI)) localStorage.setItem(KUNCI, v); // baseline pertama 
       terbaru = v;
       coba();
     }).catch(() => {});
