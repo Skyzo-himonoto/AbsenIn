@@ -27,8 +27,7 @@ html body.dark #hubWrap .hub-item:active { background: #262a33 !important; }
 html body.dark #hubWrap .hub-ic { background: #2a2e37 !important; color: #ffffff !important; }
 html body.dark #hubWrap .hub-title, html body.dark #hubWrap .hub-tx { color: #f5f5f7 !important; }
 
-/* Menu: area geser lebih lega. Pegangan jadi area sentuh; garis tetap terlihat di tengah. */
-html body #hubWrap .hub-handle{width:100%;height:26px;margin:-6px 0 6px;background:none;position:relative;cursor:grab;touch-action:none}
-html body #hubWrap .hub-handle::after{content:"";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:44px;height:5px;border-radius:5px;background:#e2d6cf}
-html body.dark #hubWrap .hub-handle::after{background:#3a3f4a}
-html body #hubWrap .hub-head{touch-action:none}
+/* Gesture menu: menu ikut jari di seluruh layar, dan tarik ke bawah tidak memicu muat ulang. */
+html.hub-open, html.hub-open body { overscroll-behavior-y: none !important; }
+html body #hubWrap .hub-sheet { touch-action: none; will-change: transform; }
+html body #hubWrap .hub-handle, html body #hubWrap .hub-head { touch-action: none; }

@@ -89,48 +89,51 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     document.querySelectorAll(".hub-sec").forEach((h,i) => { h.hidden = (i===0 && !nav.length) || (i===1 && !kat.length); });
   }
 
-  // Geser ke bawah dari pegangan atau judul untuk menutup menu (HP saja). Tanpa tombol X.
+  // Geser ke bawah untuk menutup menu (HP saja). Menu mengikuti jari di seluruh layar.
   function pasangGeser(wrap){
     const sheet = wrap.querySelector(".hub-sheet");
     const area = [wrap.querySelector(".hub-handle"), wrap.querySelector(".hub-head")].filter(Boolean);
     let y0 = 0, t0 = 0, dy = 0, aktif = false;
+    const atur = v => sheet.style.setProperty("transform", v, "important");
+    const gerak = e => {
+      if (!aktif) return;
+      const t = e.touches ? e.touches[0] : e;
+      dy = Math.max(0, t.clientY - y0);
+      if (dy > 0 && e.cancelable) e.preventDefault();
+      atur("translate3d(0," + dy + "px,0)");
+    };
+    const selesai = () => {
+      if (!aktif) return;
+      aktif = false;
+      document.removeEventListener("touchmove", gerak);
+      document.removeEventListener("touchend", selesai);
+      document.removeEventListener("touchcancel", selesai);
+      const kecepatan = dy / Math.max(1, performance.now() - t0);
+      if (dy > 35 || kecepatan > 0.2) {
+        sheet.style.transition = "transform .22s ease";
+        atur("translate3d(0,100%,0)");
+        setTimeout(() => { closeHub(); sheet.style.removeProperty("transform"); sheet.style.transition = ""; }, 220);
+      } else {
+        sheet.style.transition = "transform .18s ease";
+        atur("translate3d(0,0,0)");
+        setTimeout(() => { sheet.style.removeProperty("transform"); sheet.style.transition = ""; }, 200);
+      }
+    };
     const mulai = e => {
       if (window.innerWidth >= 600) return;
       const t = e.touches ? e.touches[0] : e;
       y0 = t.clientY; t0 = performance.now(); dy = 0; aktif = true;
       sheet.style.transition = "none";
+      document.addEventListener("touchmove", gerak, { passive: false });
+      document.addEventListener("touchend", selesai);
+      document.addEventListener("touchcancel", selesai);
     };
-    const gerak = e => {
-      if (!aktif) return;
-      const t = e.touches ? e.touches[0] : e;
-      dy = Math.max(0, t.clientY - y0);
-      if (dy > 5 && e.cancelable) e.preventDefault();
-      sheet.style.transform = "translateY(" + dy + "px)";
-    };
-    const selesai = () => {
-      if (!aktif) return;
-      aktif = false;
-      const kecepatan = dy / Math.max(1, performance.now() - t0);
-      if (dy > 35 || kecepatan > 0.2) {
-        sheet.style.transition = "transform .22s ease";
-        sheet.style.transform = "translateY(100%)";
-        setTimeout(() => { closeHub(); sheet.style.transform = ""; sheet.style.transition = ""; }, 220);
-      } else {
-        sheet.style.transition = "transform .18s ease";
-        sheet.style.transform = "";
-        setTimeout(() => { sheet.style.transition = ""; }, 200);
-      }
-    };
-    area.forEach(el => {
-      el.addEventListener("touchstart", mulai, { passive: true });
-      el.addEventListener("touchmove", gerak, { passive: false });
-      el.addEventListener("touchend", selesai);
-      el.addEventListener("touchcancel", selesai);
-    });
+    area.forEach(el => el.addEventListener("touchstart", mulai, { passive: true }));
   }
   function openHub(){
     const wrap = document.getElementById("hubWrap") || buildHub();
     wrap.hidden = false;
+    document.documentElement.classList.add("hub-open");
     document.getElementById("hubSearch").value = "";
     render("");
     requestAnimationFrame(() => wrap.classList.add("open"));
@@ -139,6 +142,7 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     const wrap = document.getElementById("hubWrap");
     if (!wrap) return;
     wrap.classList.remove("open");
+    document.documentElement.classList.remove("hub-open");
     setTimeout(() => { wrap.hidden = true; }, 280);
   }
   function runNav(it){
