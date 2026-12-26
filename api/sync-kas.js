@@ -1,8 +1,3 @@
-// POST /api/sync-kas — rekap pembayaran kas ke tab `kas` di Google Sheets. Body: { id } = ID dokumen kas_payments (`<user_id>_<YYYY-MM>`).
-// Hanya PENGURUS (satu-satunya yang boleh menulis kas di Firestore). Satu baris per anggota per bulan:
-// baris yang sudah ada (User_ID + bulan di kolom Minggu_Ke) diperbarui, bukan ditambah.
-// Kolom: Timestamp (WIB, waktu pertama dicatat), User_ID, NAMA, Minggu_Ke (berisi nama bulan), Jumlah, Status (lunas/nunggak).
-// Best effort: gagal di Sheets tidak mengubah data di Firestore.
 const admin = require("firebase-admin");
 const { applyCors } = require("./_cors");
 const { getAdminApp } = require("./_push");
@@ -42,17 +37,13 @@ module.exports = async function handler(req, res) {
     const label = monthLabel(ym);
     const tab = tabKas();
     const amount = Number(d.amount) || 0, status = statusSheet(d.status);
-
     const cur = await readRange(tab, "A1:F");
     if (!cur.ok) { if (!cur.skipped) await logFail(db, userId, cur.error); return res.status(200).json({ ok: false, skipped: Boolean(cur.skipped) }); }
-    // Baris 1 adalah judul. Cocokkan User_ID (kolom B) dan bulan (kolom D).
-    // Apostrof pembuka (penanda teks) kadang ikut terbaca; buang saat mencocokkan.
     const norm = v => String(v || "").trim().replace(/^'/, "").trim();
     const idx = cur.values.findIndex((r, i) => i > 0 && norm(r && r[1]) === userId && norm(r && r[3]) === label);
 
     if (idx > 0) {
       const row = idx + 1;
-      // Perbarui Jumlah dan Status saja; waktu pertama pencatatan tetap.
       const w = await writeRange(tab, `E${row}:F${row}`, [[amount, status]]);
       if (!w.ok && !w.skipped) await logFail(db, userId, w.error);
       return res.status(200).json({ ok: w.ok, row, mode: "update" });
