@@ -1,4 +1,3 @@
-/* AbsenIn per-page visual identity. Runs before page paint to avoid global palette bleed. */
 (() => {
   const page = document.body?.dataset.page || location.pathname.split("/").pop().replace(/\.html?$/i, "") || "default";
   const defaults = {
