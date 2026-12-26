@@ -1,5 +1,3 @@
-// Manajemen tugas (versi pertama): daftar tugas dengan penanggung jawab, tenggat, dan status.
-// Semua akun masuk bisa melihat; pengurus/sekretaris menambah dan mengubah status.
 import { db, auth } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { collection, getDocs, getDoc, doc, addDoc, updateDoc, query, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
