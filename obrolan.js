@@ -23,30 +23,41 @@ function bisaHapus(p) {
   return profil && (p.user_id === profil.user_id || ["PENGURUS", "SEKRETARIS"].includes(profil.role));
 }
 
+function inisial(nama) {
+  const t = String(nama || "?").trim().split(/\s+/);
+  return ((t[0] || "?")[0] + (t[1] ? t[1][0] : "")).toUpperCase();
+}
+
 function tampilPesan() {
   const box = $("pesan");
   const daftar = pesan.filter(p => !diblokir.has(p.user_id));
   box.innerHTML = "";
   if (!daftar.length) {
-    box.innerHTML = '<p class="muted" style="text-align:center;padding:24px 0">Belum ada pesan. Mulai obrolan!</p>';
+    box.innerHTML = '<div class="ob-empty">Belum ada pesan. Mulai obrolan!</div>';
     return;
   }
   for (const p of daftar) {
-    const el = document.createElement("div");
-    el.className = "pesan" + (p.user_id === profil.user_id ? " saya" : "");
-    el.innerHTML =
-      `<div class="pesan-nama">${esc(p.nama || p.user_id)} <span class="muted">· ${jam(p.created_at)}</span></div>` +
-      (p.balas_ke ? `<div class="pesan-balas">${esc(p.balas_teks || "")}</div>` : "") +
-      `<div class="pesan-isi">${esc(p.text)}</div>`;
+    const saya = p.user_id === profil.user_id;
+    const row = document.createElement("div");
+    row.className = "ob-row" + (saya ? " saya" : "");
+    row.innerHTML =
+      '<div class="ob-av">' + esc(inisial(p.nama || p.user_id)) + '</div>' +
+      '<div class="ob-bub">' +
+        (saya ? "" : '<div class="ob-nm">' + esc(p.nama || p.user_id) + '</div>') +
+        (p.balas_ke ? '<div class="ob-quote">' + esc(p.balas_teks || "") + '</div>' : "") +
+        '<div class="ob-txt">' + esc(p.text) + '</div>' +
+        '<div class="ob-tm">' + jam(p.created_at) + '</div>' +
+      '</div>';
     let timer = null;
     const mulai = () => { timer = setTimeout(() => bukaAksi(p), 500); };
     const batal = () => clearTimeout(timer);
-    el.addEventListener("pointerdown", mulai);
-    el.addEventListener("pointerup", batal);
-    el.addEventListener("pointerleave", batal);
-    el.addEventListener("pointercancel", batal);
-    el.addEventListener("contextmenu", e => { e.preventDefault(); bukaAksi(p); });
-    box.appendChild(el);
+    const bub = row.querySelector(".ob-bub");
+    bub.addEventListener("pointerdown", mulai);
+    bub.addEventListener("pointerup", batal);
+    bub.addEventListener("pointerleave", batal);
+    bub.addEventListener("pointercancel", batal);
+    bub.addEventListener("contextmenu", e => { e.preventDefault(); bukaAksi(p); });
+    box.appendChild(row);
   }
   box.scrollTop = box.scrollHeight;
 }
@@ -76,11 +87,15 @@ function tutupSheet(id) { $(id).classList.remove("open"); }
 
 function setBalas(p) {
   balasKe = p;
-  $("infoBalas").textContent = "Membalas " + (p.nama || p.user_id) + " · batal";
-  $("infoBalas").style.cursor = "pointer";
-  $("infoBalas").onclick = () => { balasKe = null; $("infoBalas").textContent = ""; };
+  $("infoBalas").textContent = "Membalas " + (p.nama || p.user_id);
+  $("balasBar").classList.add("on");
   $("isi").focus();
 }
+function batalBalas() {
+  balasKe = null;
+  $("balasBar").classList.remove("on");
+}
+$("batalBalas").onclick = batalBalas;
 
 async function salin(teks) {
   try { await navigator.clipboard.writeText(teks); } catch (e) { /* abaikan */ }
@@ -141,8 +156,7 @@ $("kirimForm").addEventListener("submit", async e => {
     }
     await addDoc(collection(db, "obrolan"), data);
     $("isi").value = "";
-    balasKe = null;
-    $("infoBalas").textContent = "";
+    batalBalas();
   } catch (err) {
     alert("Pesan gagal dikirim. Periksa koneksi.");
   } finally {
@@ -150,6 +164,11 @@ $("kirimForm").addEventListener("submit", async e => {
   }
 });
 
+$("btnKembali").onclick = () => { if (history.length > 1) history.back(); else location.href = "index.html"; };
+$("btnTema").onclick = () => {
+  document.body.classList.toggle("dark");
+  localStorage.setItem("absenin_theme_obrolan", document.body.classList.contains("dark") ? "dark" : "light");
+};
 $("btnAturan").onclick = () => $("sheetAturan").classList.add("open");
 $("tutupAturan").onclick = () => tutupSheet("sheetAturan");
 $("btnDiblokir").onclick = () => { tampilBlokir(); $("sheetBlokir").classList.add("open"); };
@@ -168,8 +187,14 @@ onAuthStateChanged(auth, async user => {
   onSnapshot(query(collection(db, "obrolan"), orderBy("created_at", "asc"), limit(200)), s => {
     pesan = s.docs.map(d => ({ id: d.id, ...d.data() }));
     $("jumlahOnline").textContent = pesan.length + " pesan";
+    $("errBox").hidden = true;
     tampilPesan();
-  }, () => { $("jumlahOnline").textContent = "Tidak bisa memuat pesan."; });
+  }, err => {
+    $("jumlahOnline").textContent = "Pesan belum bisa dimuat";
+    const box = $("errBox");
+    box.hidden = false;
+    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error") + "). Kemungkinan aturan Firestore untuk obrolan belum dipublikasikan, atau akunmu belum punya data di sistem.";
+  });
 
   onSnapshot(collection(db, "blokir", uid, "daftar"), s => {
     diblokir = new Set(s.docs.map(d => d.id));

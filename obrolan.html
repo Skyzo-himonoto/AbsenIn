@@ -10,64 +10,75 @@
 <link rel="stylesheet" href="ui-clean.css">
 <link rel="manifest" href="manifest.webmanifest">
 <style>
-  .obr-wrap{max-width:720px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-direction:column;gap:12px;min-height:100dvh;box-sizing:border-box}
-  .obr-top{display:flex;align-items:center;gap:10px}
-  .obr-top h1{font-size:20px;margin:0;flex:1}
-  .obr-top .btn{padding:8px 12px}
-  .obr-list{flex:1;background:#fff;border:1px solid #efe4da;border-radius:20px;padding:12px;overflow:auto;min-height:55dvh;max-height:62dvh}
-  .pesan{background:#fdf6ef;border-radius:16px;padding:10px 12px;margin:0 0 10px;max-width:86%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
-  .pesan.saya{margin-left:auto;background:#fff1e0}
-  .pesan-nama{font-size:12px;font-weight:700;color:#7a6a5c}
-  .pesan-nama .muted{font-weight:400;font-size:11px}
-  .pesan-balas{font-size:12px;color:#8c7d70;border-left:3px solid #f0b36b;padding:2px 8px;margin:4px 0;background:#fff}
-  .pesan-isi{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;color:#171923}
-  .obr-form{position:fixed;left:0;right:0;bottom:0;background:#fff7ea;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;border-top:1px solid #efe4da;z-index:5}
-  .obr-form input{flex:1;min-width:0;border-radius:14px;padding:12px 14px}
-  .obr-form button{border-radius:14px;padding:0 18px}
-  .obr-balas{font-size:12px;color:#7a6a5c;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+  :root{--ob-bg:#fff7ea;--ob-panel:#ffffff;--ob-bub:#ffffff;--ob-bub-saya:#ffe9cc;--ob-txt:#171923;--ob-mut:#7a6a5c;--ob-line:#efe4da;--ob-acc:#f39a1e}
+  body.dark{--ob-bg:#111317;--ob-panel:#171a20;--ob-bub:#23272f;--ob-bub-saya:#3a2f22;--ob-txt:#f2f3f5;--ob-mut:#9aa0ab;--ob-line:#2a2e36;--ob-acc:#ffab3d}
+  html,body{height:100%;margin:0}
+  body{background:var(--ob-bg);color:var(--ob-txt)}
+  .ob{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;background:var(--ob-bg)}
+  .ob-head{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--ob-panel);border-bottom:1px solid var(--ob-line)}
+  .ob-ic{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ob-txt);font-size:20px;display:flex;align-items:center;justify-content:center;flex:0 0 40px;cursor:pointer}
+  .ob-ic:active{background:var(--ob-line)}
+  .ob-title{flex:1;text-align:center;min-width:0}
+  .ob-title b{display:block;font-size:16px}
+  .ob-title small{display:block;font-size:11px;color:var(--ob-mut)}
+  .ob-list{flex:1;overflow-y:auto;padding:14px 12px 10px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
+  .ob-row{display:flex;gap:8px;align-items:flex-end;max-width:86%}
+  .ob-row.saya{margin-left:auto;flex-direction:row-reverse}
+  .ob-av{width:32px;height:32px;border-radius:50%;background:#e9dccd;color:#6b5a4b;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 32px}
+  .ob-bub{background:var(--ob-bub);border-radius:18px;padding:8px 12px 6px;min-width:0;box-shadow:0 1px 1px rgba(0,0,0,.04)}
+  .ob-row.saya .ob-bub{background:var(--ob-bub-saya);border-bottom-right-radius:6px}
+  .ob-row:not(.saya) .ob-bub{border-bottom-left-radius:6px}
+  .ob-nm{font-size:12px;font-weight:700;color:var(--ob-mut);margin-bottom:3px}
+  .ob-quote{background:rgba(0,0,0,.06);border-radius:10px;padding:6px 9px;font-size:12px;color:var(--ob-mut);margin-bottom:6px;border-left:3px solid var(--ob-acc);white-space:pre-wrap;word-break:break-word}
+  body.dark .ob-quote{background:rgba(255,255,255,.07)}
+  .ob-txt{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none}
+  .ob-tm{font-size:10px;color:var(--ob-mut);text-align:right;margin-top:2px}
+  .ob-empty{margin:auto;text-align:center;color:var(--ob-mut);font-size:14px;padding:24px}
+  .ob-err{font-size:12px;color:#c0392b;padding:6px 14px;background:var(--ob-panel);border-bottom:1px solid var(--ob-line)}
+  .ob-balas{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;font-size:12px;color:var(--ob-mut);background:var(--ob-panel);border-top:1px solid var(--ob-line)}
+  .ob-balas.on{display:flex}
+  .ob-balas button{border:0;background:none;color:var(--ob-acc);font-size:12px;font-weight:700;cursor:pointer}
+  .ob-foot{display:flex;gap:8px;align-items:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ob-panel);border-top:1px solid var(--ob-line)}
+  .ob-in{flex:1;min-width:0;border:1px solid var(--ob-line);background:var(--ob-bg);color:var(--ob-txt);border-radius:24px;padding:11px 16px;font-size:15px;outline:none;font-family:inherit}
+  .ob-in:focus{border-color:var(--ob-acc)}
+  .ob-send{width:46px;height:46px;border-radius:50%;border:0;background:var(--ob-acc);color:#fff;font-size:18px;flex:0 0 46px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .ob-send:disabled{opacity:.5}
   .obr-sheet{position:fixed;inset:0;background:rgba(20,10,30,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
   .obr-sheet.open{display:flex}
-  .obr-card{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;max-height:80dvh;overflow:auto}
+  .obr-card{background:var(--ob-panel);color:var(--ob-txt);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;max-height:80dvh;overflow:auto}
   .obr-card h2{font-size:18px;margin:0 0 8px}
   .obr-card ul{margin:0;padding-left:18px;line-height:1.7}
-  .obr-aksi{display:flex;flex-direction:column;gap:4px}
-  .obr-aksi button{text-align:left;background:none;border:0;padding:14px 6px;font-size:15px;border-radius:12px;color:#171923}
-  .obr-aksi button:active{background:#f5f0ea}
-  .obr-aksi .bahaya{color:#c0392b}
-  .obr-blok-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f2ebe3}
-  body.dark .obr-list{background:#1d2028;border-color:#2c3038}
-  body.dark .pesan{background:#262a33}
-  body.dark .pesan.saya{background:#33302a}
-  body.dark .pesan-nama{color:#c9ccd4}
-  body.dark .pesan-isi{color:#f5f5f7}
-  body.dark .obr-form{background:#15171d;border-color:#2c3038}
-  body.dark .obr-card{background:#1d2028;color:#f5f5f7}
-  body.dark .obr-aksi button{color:#f5f5f7}
-  body.dark .obr-blok-row{border-color:#2c3038}
+  .obr-aksi{display:flex;flex-direction:column;gap:2px}
+  .obr-aksi button{text-align:left;background:none;border:0;padding:14px 6px;font-size:15px;border-radius:12px;color:var(--ob-txt);cursor:pointer}
+  .obr-aksi button:active{background:var(--ob-line)}
+  .obr-aksi .bahaya{color:#e0524a}
+  .obr-blok-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ob-line)}
+  .obr-card .btn{width:100%}
 </style>
 </head>
 <body data-page="obrolan">
-<main class="obr-wrap">
-  <div class="obr-top">
-    <a class="btn small ghost" href="javascript:history.back()" aria-label="Kembali">← Kembali</a>
-    <h1>Obrolan Umum</h1>
-    <button class="btn small ghost" id="btnAturan" type="button">Aturan</button>
-    <button class="btn small ghost" id="btnDiblokir" type="button">Diblokir</button>
-  </div>
-  <div class="obr-balas" id="status" aria-live="polite"><span id="jumlahOnline">Memuat…</span><span id="infoBalas"></span></div>
-  <section class="obr-list" id="pesan" aria-label="Pesan obrolan"></section>
-</main>
-
-<form class="obr-form" id="kirimForm" autocomplete="off">
-  <input id="isi" maxlength="300" placeholder="Tulis pesan…" aria-label="Tulis pesan">
-  <button class="btn" id="btnKirim" type="submit">Kirim</button>
-</form>
+<div class="ob">
+  <header class="ob-head">
+    <button class="ob-ic" type="button" id="btnKembali" aria-label="Kembali">←</button>
+    <div class="ob-title"><b>Obrolan Umum</b><small id="jumlahOnline">Memuat…</small></div>
+    <button class="ob-ic" type="button" id="btnTema" aria-label="Ganti tema">◐</button>
+    <button class="ob-ic" type="button" id="btnAturan" aria-label="Aturan obrolan">ⓘ</button>
+    <button class="ob-ic" type="button" id="btnDiblokir" aria-label="Akun yang diblokir">⊘</button>
+  </header>
+  <div class="ob-err" id="errBox" hidden></div>
+  <section class="ob-list" id="pesan" aria-label="Pesan obrolan"></section>
+  <div class="ob-balas" id="balasBar"><span id="infoBalas"></span><button type="button" id="batalBalas">Batal</button></div>
+  <form class="ob-foot" id="kirimForm" autocomplete="off">
+    <input class="ob-in" id="isi" maxlength="300" placeholder="Tulis pesan…" aria-label="Tulis pesan">
+    <button class="ob-send" id="btnKirim" type="submit" aria-label="Kirim">➤</button>
+  </form>
+</div>
 
 <div class="obr-sheet" id="sheetAksi" role="dialog" aria-label="Aksi pesan">
   <div class="obr-card">
     <h2>Pesan</h2>
     <div class="obr-aksi" id="daftarAksi"></div>
-    <button class="btn ghost" id="tutupAksi" type="button" style="margin-top:10px;width:100%">Tutup</button>
+    <button class="btn ghost" id="tutupAksi" type="button" style="margin-top:10px">Tutup</button>
   </div>
 </div>
 
@@ -81,8 +92,8 @@
       <li>Tidak mengirim spam.</li>
       <li>Tidak membagikan data pribadi (ID, password, nomor HP).</li>
     </ul>
-    <p class="muted" style="font-size:13px">Pesan yang melanggar aturan akan dihapus. Akun yang berulang kali melanggar bisa dinonaktifkan oleh pengurus.</p>
-    <button class="btn" id="tutupAturan" type="button" style="width:100%">Oke</button>
+    <p style="font-size:13px;color:var(--ob-mut)">Pesan yang melanggar aturan akan dihapus. Akun yang berulang kali melanggar bisa dinonaktifkan oleh pengurus.</p>
+    <button class="btn" id="tutupAturan" type="button">Oke</button>
   </div>
 </div>
 
@@ -90,7 +101,7 @@
   <div class="obr-card">
     <h2>Akun yang diblokir</h2>
     <div id="daftarBlokir"></div>
-    <button class="btn ghost" id="tutupBlokir" type="button" style="margin-top:10px;width:100%">Tutup</button>
+    <button class="btn ghost" id="tutupBlokir" type="button" style="margin-top:10px">Tutup</button>
   </div>
 </div>
 
