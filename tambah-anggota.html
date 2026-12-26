@@ -53,7 +53,36 @@
     <button class="btn ghost" id="bulkBtn" type="button">Buat akun dari daftar</button>
     <p class="muted" id="bulkMsg" style="font-size:13px"></p>
   </section>
+
+  <section class="card" style="max-width:520px;margin:16px auto">
+    <p class="section-kicker">UBAH DATA ANGGOTA</p>
+    <p class="muted" style="font-size:13px">Isi ID anggota, lalu ubah nama, kelas, atau password. Kosongkan kolom yang tidak ingin diubah. Password baru wajib diganti anggota saat masuk berikutnya.</p>
+    <label>ID unik</label>
+    <input id="editUserId" placeholder="MIS. ROBOT_ID01" autocomplete="off">
+    <label>Nama baru</label>
+    <input id="editNama" placeholder="Kosongkan jika tidak diubah">
+    <label>Kelas / divisi baru</label>
+    <input id="editKelas" placeholder="Kosongkan jika tidak diubah">
+    <label>Password baru</label>
+    <input id="editPassword" placeholder="Kosongkan jika tidak diubah (min 8 karakter)" autocomplete="new-password">
+    <button class="btn ghost" id="editAcak" type="button">Buat password acak</button>
+    <button class="btn" id="editBtn" type="button">Simpan perubahan</button>
+    <p class="muted" id="editMsg" style="font-size:13px"></p>
+  </section>
+
+  <section class="card" style="max-width:520px;margin:16px auto">
+    <p class="section-kicker">PASSWORD BARU UNTUK SEMUA ANGGOTA</p>
+    <p class="muted" style="font-size:13px">Membuat password acak baru untuk semua siswa. Setelah diproses, daftar password baru bisa diunduh sebagai CSV. Pilih "Siswa dan sekretaris" hanya jika kamu pengurus.</p>
+    <label>Yang diubah</label>
+    <select id="pwScope">
+      <option value="siswa">Siswa saja</option>
+      <option value="siswa-sekretaris" id="pwScopeSekretaris">Siswa dan sekretaris</option>
+    </select>
+    <button class="btn" id="pwAllBtn" type="button">Buat password baru</button>
+    <p class="muted" id="pwAllMsg" style="font-size:13px"></p>
+  </section>
 </main>
 <script type="module" src="tambah-anggota.js"></script>
+<script type="module" src="kelola-akun.js"></script>
 </body>
 </html>

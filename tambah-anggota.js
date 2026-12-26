@@ -118,11 +118,11 @@ try {
   label.className = "btn ghost small";
   label.style.display = "inline-block";
   label.style.cursor = "pointer";
-  label.textContent = "Pilih file (CSV / Excel)";
+  label.textContent = "Pilih file (CSV, Excel, ODS, Word)";
   const input = document.createElement("input");
   input.type = "file";
   input.id = "bulkFile";
-  input.accept = ".csv,.txt,.xlsx,.xls,text/csv";
+  input.accept = ".csv,.txt,.tsv,.xlsx,.xls,.xlsb,.ods,.html,.htm,.docx";
   input.style.display = "none";
   label.append(input);
   const info = document.createElement("div");
@@ -148,21 +148,86 @@ try {
     try {
       const nama = f.name.toLowerCase();
       let teks = "";
-      if (nama.endsWith(".xlsx") || nama.endsWith(".xls")) {
+      if (/\.(xlsx|xls|xlsb|ods|html?)$/.test(nama)) {
         const XLSX = await muatXlsx();
         const buf = await f.arrayBuffer();
         const wb = XLSX.read(buf, { type: "array" });
         const lembar = wb.Sheets[wb.SheetNames[0]];
         teks = XLSX.utils.sheet_to_csv(lembar, { FS: ",", RS: "\n" });
+      } else if (nama.endsWith(".docx")) {
+        teks = await docxKeCsv(await f.arrayBuffer());
+      } else if (nama.endsWith(".pdf") || nama.endsWith(".doc")) {
+        throw new Error("Format ini belum didukung. Simpan sebagai Word (.docx), Excel (.xlsx), atau CSV.");
       } else {
         teks = await f.text();
+        if (nama.endsWith(".tsv")) teks = teks.replace(/\t/g, ",");
       }
       kotak.value = teks.trim();
       const jumlah = teks.split(/\r?\n/).filter(x => x.trim()).length;
       info.textContent = `${f.name} dibaca: ${jumlah} baris. Periksa lalu tekan "Buat akun dari daftar".`;
     } catch (e) {
-      info.textContent = "File tidak bisa dibaca. Coba simpan ulang sebagai CSV.";
+      info.textContent = e && e.message ? e.message : "File tidak bisa dibaca. Coba simpan ulang sebagai CSV.";
     }
     input.value = "";
   });
 })();
+
+
+// Membaca tabel dan paragraf dari file Word (.docx) langsung di browser, tanpa library tambahan.
+// Setiap baris tabel jadi satu baris CSV; paragraf biasa juga dipakai (format ID,NAMA,KELAS).
+async function docxKeCsv(buf) {
+  const bytes = new Uint8Array(buf);
+  const dv = new DataView(buf);
+  const dec = new TextDecoder();
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= 0; i--) {
+    if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  }
+  if (eocd < 0) throw new Error("File Word tidak valid.");
+  const jumlah = dv.getUint16(eocd + 10, true);
+  let p = dv.getUint32(eocd + 16, true);
+  let entry = null;
+  for (let k = 0; k < jumlah; k++) {
+    const metode = dv.getUint16(p + 10, true);
+    const csize = dv.getUint32(p + 20, true);
+    const nlen = dv.getUint16(p + 28, true);
+    const elen = dv.getUint16(p + 30, true);
+    const clen = dv.getUint16(p + 32, true);
+    const loc = dv.getUint32(p + 42, true);
+    const nama = dec.decode(bytes.subarray(p + 46, p + 46 + nlen));
+    if (nama === "word/document.xml") { entry = { metode, csize, loc }; break; }
+    p += 46 + nlen + elen + clen;
+  }
+  if (!entry) throw new Error("Isi dokumen Word tidak ditemukan.");
+  const lnlen = dv.getUint16(entry.loc + 26, true);
+  const lelen = dv.getUint16(entry.loc + 28, true);
+  const mulai = entry.loc + 30 + lnlen + lelen;
+  const data = bytes.subarray(mulai, mulai + entry.csize);
+  let xml;
+  if (entry.metode === 0) {
+    xml = dec.decode(data);
+  } else if (entry.metode === 8) {
+    if (typeof DecompressionStream === "undefined") throw new Error("Browser ini belum mendukung membaca Word. Simpan sebagai Excel atau CSV.");
+    const aliran = new Blob([data]).stream().pipeThrough(new DecompressionStream("deflate-raw"));
+    xml = await new Response(aliran).text();
+  } else {
+    throw new Error("Format Word ini belum didukung. Simpan sebagai Excel atau CSV.");
+  }
+  const dok = new DOMParser().parseFromString(xml, "application/xml");
+  const W = "http://schemas.openxmlformats.org/wordprocessingml/2006/main";
+  const teksDari = el => [...el.getElementsByTagNameNS(W, "t")].map(t => t.textContent).join("");
+  const baris = [];
+  for (const tr of dok.getElementsByTagNameNS(W, "tr")) {
+    const sel = [...tr.childNodes].filter(n => n.localName === "tc")
+      .map(tc => teksDari(tc).replace(/[,\r\n]+/g, " ").trim());
+    if (sel.some(Boolean)) baris.push(sel.join(","));
+  }
+  const body = dok.getElementsByTagNameNS(W, "body")[0];
+  if (body) {
+    for (const para of [...body.childNodes].filter(n => n.localName === "p")) {
+      const t = teksDari(para).trim();
+      if (t && t.includes(",")) baris.push(t);
+    }
+  }
+  return baris.join("\n");
+}
