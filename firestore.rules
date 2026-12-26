@@ -212,4 +212,25 @@ service cloud.firestore {
         && request.resource.data.tahun is string && request.resource.data.tahun.matches("^[0-9]{4}$");
       allow delete: if chief();
     }
+    // Obrolan umum: anggota aktif bisa baca dan kirim; pesan sendiri atau pengurus yang boleh menghapus.
+    match /obrolan/{id} {
+      allow read: if signedIn() && profile().get("status", "") != "NONAKTIF";
+      allow create: if signedIn() && profile().get("status", "") != "NONAKTIF"
+        && request.resource.data.keys().hasAll(["user_id", "nama", "text", "created_at"])
+        && request.resource.data.user_id == profile().user_id
+        && request.resource.data.text is string
+        && request.resource.data.text.size() > 0
+        && request.resource.data.text.size() <= 300;
+      allow delete: if admin() || (signedIn() && resource.data.user_id == profile().user_id);
+      allow update: if false;
+    }
+    // Daftar blokir pribadi: hanya pemilik daftar.
+    match /blokir/{uid}/daftar/{target} {
+      allow read, write: if signedIn() && request.auth.uid == uid;
+    }
+    // Laporan pesan: anggota bisa melapor; hanya PENGURUS yang bisa membaca.
+    match /laporan/{id} {
+      allow create: if signedIn() && request.resource.data.keys().hasAll(["pelapor", "pesan_id", "created_at"]);
+      allow read: if chief();
+    }
 }

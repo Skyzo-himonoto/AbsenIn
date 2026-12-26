@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#fff7ea">
+<title>Obrolan Umum · AbsenIn</title>
+<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="ui-refresh.css">
+<link rel="stylesheet" href="ui-clean.css">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  .obr-wrap{max-width:720px;margin:0 auto;padding:16px 14px 110px;display:flex;flex-direction:column;gap:12px;min-height:100dvh;box-sizing:border-box}
+  .obr-top{display:flex;align-items:center;gap:10px}
+  .obr-top h1{font-size:20px;margin:0;flex:1}
+  .obr-top .btn{padding:8px 12px}
+  .obr-list{flex:1;background:#fff;border:1px solid #efe4da;border-radius:20px;padding:12px;overflow:auto;min-height:55dvh;max-height:62dvh}
+  .pesan{background:#fdf6ef;border-radius:16px;padding:10px 12px;margin:0 0 10px;max-width:86%;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+  .pesan.saya{margin-left:auto;background:#fff1e0}
+  .pesan-nama{font-size:12px;font-weight:700;color:#7a6a5c}
+  .pesan-nama .muted{font-weight:400;font-size:11px}
+  .pesan-balas{font-size:12px;color:#8c7d70;border-left:3px solid #f0b36b;padding:2px 8px;margin:4px 0;background:#fff}
+  .pesan-isi{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;color:#171923}
+  .obr-form{position:fixed;left:0;right:0;bottom:0;background:#fff7ea;padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));display:flex;gap:8px;border-top:1px solid #efe4da;z-index:5}
+  .obr-form input{flex:1;min-width:0;border-radius:14px;padding:12px 14px}
+  .obr-form button{border-radius:14px;padding:0 18px}
+  .obr-balas{font-size:12px;color:#7a6a5c;display:flex;justify-content:space-between;align-items:center;padding:0 4px}
+  .obr-sheet{position:fixed;inset:0;background:rgba(20,10,30,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .obr-sheet.open{display:flex}
+  .obr-card{background:#fff;width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;max-height:80dvh;overflow:auto}
+  .obr-card h2{font-size:18px;margin:0 0 8px}
+  .obr-card ul{margin:0;padding-left:18px;line-height:1.7}
+  .obr-aksi{display:flex;flex-direction:column;gap:4px}
+  .obr-aksi button{text-align:left;background:none;border:0;padding:14px 6px;font-size:15px;border-radius:12px;color:#171923}
+  .obr-aksi button:active{background:#f5f0ea}
+  .obr-aksi .bahaya{color:#c0392b}
+  .obr-blok-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid #f2ebe3}
+  body.dark .obr-list{background:#1d2028;border-color:#2c3038}
+  body.dark .pesan{background:#262a33}
+  body.dark .pesan.saya{background:#33302a}
+  body.dark .pesan-nama{color:#c9ccd4}
+  body.dark .pesan-isi{color:#f5f5f7}
+  body.dark .obr-form{background:#15171d;border-color:#2c3038}
+  body.dark .obr-card{background:#1d2028;color:#f5f5f7}
+  body.dark .obr-aksi button{color:#f5f5f7}
+  body.dark .obr-blok-row{border-color:#2c3038}
+</style>
+</head>
+<body data-page="obrolan">
+<main class="obr-wrap">
+  <div class="obr-top">
+    <a class="btn small ghost" href="javascript:history.back()" aria-label="Kembali">← Kembali</a>
+    <h1>Obrolan Umum</h1>
+    <button class="btn small ghost" id="btnAturan" type="button">Aturan</button>
+    <button class="btn small ghost" id="btnDiblokir" type="button">Diblokir</button>
+  </div>
+  <div class="obr-balas" id="status" aria-live="polite"><span id="jumlahOnline">Memuat…</span><span id="infoBalas"></span></div>
+  <section class="obr-list" id="pesan" aria-label="Pesan obrolan"></section>
+</main>
+
+<form class="obr-form" id="kirimForm" autocomplete="off">
+  <input id="isi" maxlength="300" placeholder="Tulis pesan…" aria-label="Tulis pesan">
+  <button class="btn" id="btnKirim" type="submit">Kirim</button>
+</form>
+
+<div class="obr-sheet" id="sheetAksi" role="dialog" aria-label="Aksi pesan">
+  <div class="obr-card">
+    <h2>Pesan</h2>
+    <div class="obr-aksi" id="daftarAksi"></div>
+    <button class="btn ghost" id="tutupAksi" type="button" style="margin-top:10px;width:100%">Tutup</button>
+  </div>
+</div>
+
+<div class="obr-sheet" id="sheetAturan" role="dialog" aria-label="Aturan obrolan">
+  <div class="obr-card">
+    <h2>Aturan obrolan</h2>
+    <ul>
+      <li>Tidak ada judi atau promosi.</li>
+      <li>Tidak menghina orang lain, dan tidak menyinggung SARA.</li>
+      <li>Tidak ada konten dewasa.</li>
+      <li>Tidak mengirim spam.</li>
+      <li>Tidak membagikan data pribadi (ID, password, nomor HP).</li>
+    </ul>
+    <p class="muted" style="font-size:13px">Pesan yang melanggar aturan akan dihapus. Akun yang berulang kali melanggar bisa dinonaktifkan oleh pengurus.</p>
+    <button class="btn" id="tutupAturan" type="button" style="width:100%">Oke</button>
+  </div>
+</div>
+
+<div class="obr-sheet" id="sheetBlokir" role="dialog" aria-label="Akun yang diblokir">
+  <div class="obr-card">
+    <h2>Akun yang diblokir</h2>
+    <div id="daftarBlokir"></div>
+    <button class="btn ghost" id="tutupBlokir" type="button" style="margin-top:10px;width:100%">Tutup</button>
+  </div>
+</div>
+
+<script type="module" src="obrolan.js"></script>
+</body>
+</html>
