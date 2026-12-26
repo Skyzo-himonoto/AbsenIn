@@ -1,18 +1,11 @@
-/* AbsenIn 3.0.0 — tahap 1 modernisasi dashboard (CSS saja; tanpa perubahan JS/data).
-   Berlaku hanya di halaman dashboard (body dengan kelas dash-*). */
 body[class*="dash-"] { --r-kartu: 20px; --r-kontrol: 14px; --bayang: 0 1px 2px rgba(23,25,35,.04), 0 10px 26px -14px rgba(23,25,35,.18); --bayang-angkat: 0 2px 4px rgba(23,25,35,.05), 0 18px 36px -16px rgba(23,25,35,.26); --transisi: 180ms cubic-bezier(.2,.7,.2,1); }
-
-/* Kartu: sudut lebih lembut, bayangan bertingkat, angkat halus di perangkat dengan kursor */
 body[class*="dash-"] .card { border-radius: var(--r-kartu); box-shadow: var(--bayang); transition: transform var(--transisi), box-shadow var(--transisi); }
 @media (hover: hover) and (pointer: fine) {
   body[class*="dash-"] .card:hover { box-shadow: var(--bayang-angkat); transform: translateY(-1px); }
 }
 
-/* Judul bagian: tipografi konsisten */
 body[class*="dash-"] .section-head h2, body[class*="dash-"] .section-head h3 { letter-spacing: -.01em; }
 body[class*="dash-"] .eyebrow { letter-spacing: .14em; }
-
-/* Tombol: umpan balik tekan + fokus yang terlihat */
 body[class*="dash-"] .btn, body[class*="dash-"] .icon-btn, body[class*="dash-"] .bnav-btn, body[class*="dash-"] .pill {
   transition: transform var(--transisi), background-color var(--transisi), box-shadow var(--transisi), color var(--transisi);
 }
@@ -23,19 +16,13 @@ body[class*="dash-"] :is(button, a, input, select, textarea):focus-visible {
   outline: 2px solid var(--orange, #f59b22);
   outline-offset: 2px;
 }
-
-/* Input: fokus yang jelas dan halus */
 body[class*="dash-"] input:focus, body[class*="dash-"] select:focus, body[class*="dash-"] textarea:focus {
   border-color: var(--orange, #f59b22);
   box-shadow: 0 0 0 4px rgba(245,155,34,.16);
   outline: none;
 }
 body[class*="dash-"] input, body[class*="dash-"] select, body[class*="dash-"] textarea { transition: border-color var(--transisi), box-shadow var(--transisi); }
-
-/* Lembar bawah (sheet): transisi masuk yang lebih halus */
 body[class*="dash-"] .sheet-panel { border-radius: 24px 24px 0 0; }
-
-/* Hormati pengaturan "kurangi animasi" */
 @media (prefers-reduced-motion: reduce) {
   body[class*="dash-"] *, body[class*="dash-"] *::before, body[class*="dash-"] *::after { transition-duration: 1ms !important; animation-duration: 1ms !important; }
 }
