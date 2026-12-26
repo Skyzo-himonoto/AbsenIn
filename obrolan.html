@@ -67,11 +67,11 @@
   .ob-blok-row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:.5px solid var(--line);font-size:15px}
   .ob-blok-row button{border:0;background:none;color:var(--me);font-size:15px;cursor:pointer}
   /* context menu (gaya iPhone): pratinjau pesan + daftar aksi, latar diburamkan */
-  .ob-ctx{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;z-index:30}
+  .ob-ctx{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;z-index:30}
   .ob-ctx.on{display:flex}
-  .ob-ctx-prev{max-width:86%;pointer-events:none}
+  .ob-ctx-prev{position:fixed;max-width:78%;pointer-events:none}
   .ob-ctx-prev .ob-bub{box-shadow:0 8px 24px rgba(0,0,0,.25)}
-  .ob-ctx-menu{width:min(260px,80vw);background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .ob-ctx-menu{position:fixed;width:min(260px,80vw);background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
   .ob-ctx-menu .ob-item{padding:12px 16px;font-size:16px}
   .ob-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(10px);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:9px 16px;border-radius:18px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:40}
   .ob-toast.on{opacity:1;transform:translateX(-50%)}

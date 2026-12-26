@@ -109,13 +109,18 @@ function pasangTekan(el, p) {
 
 function bukaMenuPesan(p, bubbleEl) {
   const prev = $("ctxPrev");
-  prev.innerHTML = "";
-  const salinan = bubbleEl.cloneNode(true);
-  prev.appendChild(salinan);
   const menu = $("ctxMenu");
+  const r = bubbleEl.getBoundingClientRect();
+  const mine = p.user_id === (profil && profil.user_id);
+  // Pratinjau pesan tampil di posisi pesan aslinya: kanan untuk pesan kamu, kiri untuk yang lain.
+  prev.innerHTML = "";
+  prev.appendChild(bubbleEl.cloneNode(true));
+  prev.style.top = Math.max(12, r.top) + "px";
+  prev.style.left = mine ? "auto" : Math.max(12, r.left) + "px";
+  prev.style.right = mine ? Math.max(12, innerWidth - r.right) + "px" : "auto";
   menu.innerHTML = "";
   const aksi = [{ label: "Balas", fn: () => setBalas(p) }, { label: "Salin", fn: () => salin(p.text) }];
-  if (p.user_id !== (profil && profil.user_id)) {
+  if (!mine) {
     aksi.push({ label: "Laporkan", fn: () => lapor(p) });
     aksi.push({ label: "Blokir @" + p.user_id, fn: () => blokir(p.user_id), bahaya: true });
   }
@@ -129,6 +134,14 @@ function bukaMenuPesan(p, bubbleEl) {
     menu.appendChild(b);
   }
   $("ctx").classList.add("on");
+  // Menu diletakkan di bawah pratinjau, di sisi yang sama.
+  requestAnimationFrame(() => {
+    const pr = prev.getBoundingClientRect();
+    const atas = Math.min(pr.bottom + 10, innerHeight - menu.offsetHeight - 16);
+    menu.style.top = Math.max(12, atas) + "px";
+    menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
+    menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
+  });
 }
 function tutupCtx() { $("ctx").classList.remove("on"); }
 
@@ -185,7 +198,8 @@ function kecilkanFoto(file) {
 
 function setBalas(p) {
   balasKe = p;
-  $("infoBalas").textContent = "Membalas " + (p.nama || p.user_id);
+  const cuplikan = String(p.text || (p.image ? "Foto" : "")).slice(0, 40);
+  $("infoBalas").textContent = "Membalas " + (p.nama || p.user_id) + ": " + cuplikan;
   $("balasBar").classList.add("on");
   $("isi").focus();
 }
@@ -301,7 +315,9 @@ $("kirimForm").addEventListener("submit", async e => {
     $("btnKirim").classList.remove("ready");
     batalBalas();
   } catch (err) {
-    toast("Pesan gagal dikirim. Periksa koneksi.");
+    const kode = err && err.code ? err.code : (err && err.message ? err.message : "error");
+    toast("Pesan gagal dikirim (" + kode + ")");
+    console.error("Kirim obrolan gagal:", err);
   } finally {
     btn.disabled = false;
   }
