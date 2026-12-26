@@ -1,5 +1,3 @@
-// GET /api/cron/reminder — dipanggil Vercel Cron tiap hari. Mengingatkan semua anggota soal pengumuman/kegiatan BESOK.
-// Aman: wajib header Authorization: Bearer $CRON_SECRET (Vercel mengirimnya otomatis bila env CRON_SECRET diatur).
 const admin = require("firebase-admin");
 const { getAdminApp, collectTokens, sendPush } = require("../_push");
 
@@ -10,7 +8,6 @@ module.exports = async function handler(req, res) {
   if ((req.headers.authorization || "") !== `Bearer ${secret}`) return res.status(401).json({ ok: false, error: "Tidak diizinkan." });
   try {
     const app = getAdminApp(), db = app.firestore();
-    // Pengumuman terjadwal: kirim saat tanggal terbit tiba (publish_on <= hari ini) dan belum pernah dikirim.
     let terjadwal = 0;
     try {
       const today = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
