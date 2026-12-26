@@ -13,7 +13,6 @@ function tempPassword() {
   return Array.from(b, x => chars[x % chars.length]).join("");
 }
 
-// Hanya pengurus yang boleh membuka halaman ini
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "index.html"; return; }
   try {
@@ -59,7 +58,6 @@ $("#addForm").addEventListener("submit", async e => {
 
 $("#pwRand")?.addEventListener("click", () => { $("#pw").value = tempPassword(); });
 
-// Satu baris daftar: ID,NAMA,KELAS[,PERAN[,JABATAN]]. PERAN: SISWA (default) / PENGURUS / SEKRETARIS.
 const ROLES = ["SISWA", "PENGURUS", "SEKRETARIS"];
 function parseBulkRow(line) {
   const [idRaw = "", name = "", kelasRaw = "", peranRaw = "", jabatan = "", pwRaw = ""] = line.split(",").map(x => x.trim());
@@ -80,7 +78,6 @@ $("#bulkBtn").addEventListener("click", async () => {
     say(out, `Memproses ${i + 1}/${rows.length}...`);
     if (!ID_RE.test(userId) || !name) { results.push([idRaw, name, "", "FORMAT SALAH", peran]); continue; }
     if (!ROLES.includes(peran)) { results.push([userId, name, "", "PERAN HARUS SISWA/PENGURUS/SEKRETARIS", peran]); continue; }
-    // Password dari spreadsheet (kolom ke-6) dipakai jika diisi; kalau kosong, dibuat acak.
     if (pwRaw && pwRaw.length < 6) { results.push([userId, name, "", "PASSWORD MIN 6 KARAKTER", peran]); continue; }
     const password = pwRaw || tempPassword();
     try {
@@ -101,14 +98,13 @@ $("#bulkBtn").addEventListener("click", async () => {
   btn.disabled = false;
 });
 
-// Isi otomatis dari tombol "Buat akun" pada daftar permintaan akun.
 try {
   const q = new URLSearchParams(location.search);
   if (q.get("nama") && $("#nama")) $("#nama").value = q.get("nama").slice(0, 60);
   if (q.get("kelas") && $("#kelas")) $("#kelas").value = q.get("kelas").slice(0, 30);
 } catch {}
 
-// Upload file daftar anggota: CSV / TXT / Excel (.xlsx, .xls). Isinya dimasukkan ke kotak impor, lalu tekan "Buat akun dari daftar".
+// Upload file daftar anggota: CSV / TXT / Excel (.xlsx, .xls)
 (function uploadDaftar(){
   const kotak = document.getElementById("bulk");
   if (!kotak || document.getElementById("bulkFile")) return;
@@ -172,9 +168,6 @@ try {
   });
 })();
 
-
-// Membaca tabel dan paragraf dari file Word (.docx) langsung di browser, tanpa library tambahan.
-// Setiap baris tabel jadi satu baris CSV; paragraf biasa juga dipakai (format ID,NAMA,KELAS).
 async function docxKeCsv(buf) {
   const bytes = new Uint8Array(buf);
   const dv = new DataView(buf);
