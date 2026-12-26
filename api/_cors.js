@@ -1,5 +1,3 @@
-// CORS terpusat (awalan _ = bukan endpoint). Domain frontend yang diizinkan:
-// daftar bawaan di bawah + env ALLOWED_ORIGINS di Vercel (pisahkan dengan koma), jadi ganti domain tidak perlu mengubah kode.
 const DEFAULT = ["https://skyzo-himonoto.github.io", "https://abseninku.biz.id", "https://www.abseninku.biz.id", "https://absenin-one.vercel.app"];
 
 function allowedOrigins() {
