@@ -95,3 +95,64 @@ body[data-page="login"] .dl-apk{position:fixed!important;left:0;right:0;bottom:0
     text-align: center;
   }
 }
+
+/* ===== Layout login referensi: DESKTOP = form kiri, hero kanan ===== */
+@media (min-width: 900px) {
+  body[data-page="login"] { display: flex; flex-direction: column; min-height: 100dvh; }
+  body[data-page="login"] .login-wrap {
+    display: grid !important;
+    grid-template-columns: minmax(340px, 0.9fr) minmax(0, 1.1fr) !important;
+    align-items: center !important;
+    gap: 48px !important;
+    width: 100%; max-width: 1280px; margin: 0 auto !important;
+    padding: 40px 56px 16px !important;
+    box-sizing: border-box; flex: 1 1 auto; min-height: 0; height: auto !important;
+    justify-content: center !important; flex-direction: row !important;
+  }
+  body[data-page="login"] .login-form-wrap {
+    order: 1; width: 100% !important; max-width: 420px; justify-self: center;
+    padding: 0 !important; margin: 0 !important; flex: 0 0 auto !important;
+  }
+  body[data-page="login"] .login-art {
+    order: 2; display: flex !important; position: relative !important; inset: auto !important;
+    width: auto !important; height: auto !important; min-height: 560px;
+    flex-direction: column; justify-content: center;
+    border-radius: 32px !important; padding: 56px !important; margin: 0 !important;
+    background: linear-gradient(160deg, #fff1e0 0%, #ffdcab 100%) !important;
+  }
+  body[data-page="login"] .login-art > .brand { display: none !important; }
+  body[data-page="login"] .auth-art h1 { font-size: clamp(42px, 4.4vw, 62px); }
+  body[data-page="login"] .auth-art-illustration { height: 300px; }
+  body[data-page="login"] .dl-apk {
+    position: static !important; margin: 4px auto 28px !important;
+    padding: 8px 16px 0 !important; background: none !important; text-align: center;
+  }
+}
+
+/* ===== MOBILE (di bawah 900px): form di atas, hero ringkas di bawah, tanpa ruang kosong besar ===== */
+@media (max-width: 899px) {
+  body[data-page="login"] .login-wrap {
+    display: flex !important; flex-direction: column !important; gap: 0 !important;
+    padding: 0 !important; margin: 0 !important; height: auto !important; min-height: 0 !important;
+  }
+  body[data-page="login"] .login-form-wrap {
+    order: 1; width: 100% !important; padding: 28px 20px 8px !important; margin: 0 !important;
+    flex: 0 0 auto !important; box-sizing: border-box;
+  }
+  body[data-page="login"] .login-art {
+    order: 2; display: flex !important; flex-direction: column; position: relative !important;
+    inset: auto !important; width: 100% !important; height: auto !important; min-height: 0 !important;
+    border-radius: 0 !important; margin: 0 !important; padding: 24px 20px 28px !important;
+    box-sizing: border-box; background: linear-gradient(180deg, #fff3e3 0%, #ffe6c2 100%) !important;
+  }
+  body[data-page="login"] .login-art > .brand { display: none !important; }
+  body[data-page="login"] .auth-art h1 { font-size: 28px !important; margin: 10px 0 8px !important; }
+  body[data-page="login"] .auth-art-copy p { font-size: 14px; }
+  body[data-page="login"] .auth-art-illustration { height: 130px !important; margin-top: 16px !important; }
+  body[data-page="login"] .robot-card { width: 150px !important; height: 110px !important; }
+  body[data-page="login"] .footnote { display: none; }
+  body[data-page="login"] .dl-apk {
+    position: static !important; margin: 16px auto 24px !important;
+    padding: 0 16px !important; background: none !important; text-align: center;
+  }
+}
