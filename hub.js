@@ -92,7 +92,7 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
   // Geser ke bawah untuk menutup menu (HP saja). Menu mengikuti jari di seluruh layar.
   function pasangGeser(wrap){
     const sheet = wrap.querySelector(".hub-sheet");
-    const area = [wrap.querySelector(".hub-handle"), wrap.querySelector(".hub-head")].filter(Boolean);
+    const area = [sheet];
     let y0 = 0, t0 = 0, dy = 0, aktif = false;
     const atur = v => sheet.style.setProperty("transform", v, "important");
     const gerak = e => {
@@ -121,6 +121,7 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     };
     const mulai = e => {
       if (window.innerWidth >= 600) return;
+      if (sheet.scrollTop > 0) return; // daftar masih bisa digulir: biarkan scroll biasa
       const t = e.touches ? e.touches[0] : e;
       y0 = t.clientY; t0 = performance.now(); dy = 0; aktif = true;
       sheet.style.transition = "none";

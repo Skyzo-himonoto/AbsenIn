@@ -31,3 +31,8 @@ html body.dark #hubWrap .hub-title, html body.dark #hubWrap .hub-tx { color: #f5
 html.hub-open, html.hub-open body { overscroll-behavior-y: none !important; }
 html body #hubWrap .hub-sheet { touch-action: none; will-change: transform; }
 html body #hubWrap .hub-handle, html body #hubWrap .hub-head { touch-action: none; }
+
+/* Menu: geser dari mana saja di panel (saat daftar di paling atas) untuk menutup. Scroll daftar tidak meneruskan ke halaman di belakang, dan halaman dikunci selama menu terbuka. */
+html body #hubWrap .hub-sheet { overscroll-behavior: contain; }
+html body #hubWrap .hub-bg { touch-action: none; }
+html.hub-open, html.hub-open body { overflow: hidden !important; }
