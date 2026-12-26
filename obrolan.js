@@ -1,4 +1,4 @@
-// Obrolan umum AbsenIn: pesan publik untuk anggota aktif. Pesan dibaca dan dikirim langsung ke Firestore.
+// Obrolan umum AbsenIn: pesan publik untuk anggota aktif, dengan cache lokal agar pesan terakhir langsung tampil.
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
@@ -8,28 +8,62 @@ import {
 
 const $ = id => document.getElementById(id);
 const BATAS = 300;
-let profil = null, uid = null;
-let pesan = [], diblokir = new Set(), balasKe = null, pesanAktif = null;
+const KUNCI_CACHE = "absenin_obrolan_cache";
+const KUNCI_TEMA = "absenin_theme_obrolan";
+let profil = null, uid = null, pesan = [], diblokir = new Set(), balasKe = null;
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
-function jam(ts) {
-  if (!ts) return "";
-  const d = ts.toDate ? ts.toDate() : new Date(ts);
-  return d.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+function ms(v) {
+  if (!v) return 0;
+  if (typeof v === "number") return v;
+  if (v.toMillis) return v.toMillis();
+  return Date.parse(v) || 0;
+}
+function jam(v) {
+  const t = ms(v);
+  if (!t) return "";
+  return new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+}
+function inisial(nama) {
+  const k = String(nama || "?").trim().split(/\s+/);
+  return ((k[0] || "?")[0] + (k[1] ? k[1][0] : "")).toUpperCase();
+}
+function toast(teks) {
+  const t = $("obToast");
+  t.textContent = teks;
+  t.classList.add("on");
+  clearTimeout(toast._t);
+  toast._t = setTimeout(() => t.classList.remove("on"), 1300);
 }
 function bisaHapus(p) {
   return profil && (p.user_id === profil.user_id || ["PENGURUS", "SEKRETARIS"].includes(profil.role));
 }
 
-function inisial(nama) {
-  const t = String(nama || "?").trim().split(/\s+/);
-  return ((t[0] || "?")[0] + (t[1] ? t[1][0] : "")).toUpperCase();
+function simpanCache() {
+  try {
+    const kecil = pesan.slice(-50).map(p => ({
+      id: p.id, user_id: p.user_id, nama: p.nama, text: p.text,
+      t: ms(p.created_at), balas_ke: p.balas_ke || null, balas_teks: p.balas_teks || ""
+    }));
+    localStorage.setItem(KUNCI_CACHE, JSON.stringify(kecil));
+  } catch (e) { /* penyimpanan penuh: abaikan */ }
+}
+function muatCache() {
+  try {
+    const c = JSON.parse(localStorage.getItem(KUNCI_CACHE) || "[]");
+    if (c.length) {
+      pesan = c.map(p => ({ ...p, created_at: p.t }));
+      $("jumlahOnline").textContent = c.length + " pesan";
+      tampilPesan();
+    }
+  } catch (e) { /* cache rusak: abaikan */ }
 }
 
 function tampilPesan() {
   const box = $("pesan");
+  const saya = profil ? profil.user_id : null;
   const daftar = pesan.filter(p => !diblokir.has(p.user_id));
   box.innerHTML = "";
   if (!daftar.length) {
@@ -37,53 +71,79 @@ function tampilPesan() {
     return;
   }
   for (const p of daftar) {
-    const saya = p.user_id === profil.user_id;
+    const mine = p.user_id === saya;
     const row = document.createElement("div");
-    row.className = "ob-row" + (saya ? " saya" : "");
+    row.className = "ob-row" + (mine ? " saya" : "");
     row.innerHTML =
-      '<div class="ob-av">' + esc(inisial(p.nama || p.user_id)) + '</div>' +
-      '<div class="ob-bub">' +
-        (saya ? "" : '<div class="ob-nm">' + esc(p.nama || p.user_id) + '</div>') +
-        (p.balas_ke ? '<div class="ob-quote">' + esc(p.balas_teks || "") + '</div>' : "") +
-        '<div class="ob-txt">' + esc(p.text) + '</div>' +
-        '<div class="ob-tm">' + jam(p.created_at) + '</div>' +
-      '</div>';
-    let timer = null;
-    const mulai = () => { timer = setTimeout(() => bukaAksi(p), 500); };
-    const batal = () => clearTimeout(timer);
-    const bub = row.querySelector(".ob-bub");
-    bub.addEventListener("pointerdown", mulai);
-    bub.addEventListener("pointerup", batal);
-    bub.addEventListener("pointerleave", batal);
-    bub.addEventListener("pointercancel", batal);
-    bub.addEventListener("contextmenu", e => { e.preventDefault(); bukaAksi(p); });
+      (mine ? "" : '<div class="ob-av">' + esc(inisial(p.nama || p.user_id)) + "</div>") +
+      '<div class="ob-col">' +
+        (mine ? "" : '<div class="ob-nm">' + esc(p.nama || p.user_id) + "</div>") +
+        '<div class="ob-bub">' +
+          (p.balas_ke ? '<div class="ob-quote">' + esc(p.balas_teks || "") + "</div>" : "") +
+          esc(p.text) +
+        "</div>" +
+        '<div class="ob-tm">' + jam(p.created_at) + "</div>" +
+      "</div>";
+    pasangTekan(row.querySelector(".ob-bub"), p);
     box.appendChild(row);
   }
   box.scrollTop = box.scrollHeight;
 }
 
-function bukaAksi(p) {
-  pesanAktif = p;
+// Tekan lama (450 ms) membuka menu. Geser jari menggagalkan tekan agar scroll tetap lancar.
+function pasangTekan(el, p) {
+  let timer = null, x0 = 0, y0 = 0;
+  el.addEventListener("pointerdown", e => {
+    x0 = e.clientX; y0 = e.clientY;
+    timer = setTimeout(() => { timer = null; bukaMenuPesan(p, el); }, 450);
+  });
+  el.addEventListener("pointermove", e => {
+    if (timer && Math.hypot(e.clientX - x0, e.clientY - y0) > 8) { clearTimeout(timer); timer = null; }
+  });
+  const batal = () => { if (timer) { clearTimeout(timer); timer = null; } };
+  el.addEventListener("pointerup", batal);
+  el.addEventListener("pointerleave", batal);
+  el.addEventListener("pointercancel", batal);
+  el.addEventListener("contextmenu", e => { e.preventDefault(); bukaMenuPesan(p, el); });
+}
+
+function bukaMenuPesan(p, bubbleEl) {
+  const prev = $("ctxPrev");
+  prev.innerHTML = "";
+  const salinan = bubbleEl.cloneNode(true);
+  prev.appendChild(salinan);
+  const menu = $("ctxMenu");
+  menu.innerHTML = "";
   const aksi = [{ label: "Balas", fn: () => setBalas(p) }, { label: "Salin", fn: () => salin(p.text) }];
-  if (p.user_id !== profil.user_id) {
+  if (p.user_id !== (profil && profil.user_id)) {
     aksi.push({ label: "Laporkan", fn: () => lapor(p) });
     aksi.push({ label: "Blokir @" + p.user_id, fn: () => blokir(p.user_id), bahaya: true });
   }
   if (bisaHapus(p)) aksi.push({ label: "Hapus pesan", fn: () => hapusPesan(p), bahaya: true });
-  const wrap = $("daftarAksi");
-  wrap.innerHTML = "";
   for (const a of aksi) {
     const b = document.createElement("button");
     b.type = "button";
+    b.className = "ob-item" + (a.bahaya ? " danger" : "");
     b.textContent = a.label;
-    if (a.bahaya) b.className = "bahaya";
-    b.onclick = () => { tutupSheet("sheetAksi"); a.fn(); };
-    wrap.appendChild(b);
+    b.onclick = () => { tutupCtx(); a.fn(); };
+    menu.appendChild(b);
   }
-  $("sheetAksi").classList.add("open");
+  $("ctx").classList.add("on");
 }
+function tutupCtx() { $("ctx").classList.remove("on"); }
 
-function tutupSheet(id) { $(id).classList.remove("open"); }
+async function salin(teks) {
+  let ok = false;
+  try { await navigator.clipboard.writeText(teks); ok = true; }
+  catch (e) {
+    const t = document.createElement("textarea");
+    t.value = teks; t.setAttribute("readonly", ""); t.style.position = "fixed"; t.style.opacity = "0";
+    document.body.appendChild(t); t.select();
+    try { ok = document.execCommand("copy"); } catch (err) { ok = false; }
+    t.remove();
+  }
+  toast(ok ? "Tersalin" : "Gagal menyalin");
+}
 
 function setBalas(p) {
   balasKe = p;
@@ -97,50 +157,89 @@ function batalBalas() {
 }
 $("batalBalas").onclick = batalBalas;
 
-async function salin(teks) {
-  try { await navigator.clipboard.writeText(teks); } catch (e) { /* abaikan */ }
-}
-
 async function lapor(p) {
   try {
     await addDoc(collection(db, "laporan"), {
       pelapor: profil.user_id, pesan_id: p.id, pengirim: p.user_id,
       isi: String(p.text || "").slice(0, 300), created_at: serverTimestamp()
     });
-    $("status").querySelector("#jumlahOnline").textContent = "Pesan dilaporkan. Terima kasih.";
-  } catch (e) {
-    $("status").querySelector("#jumlahOnline").textContent = "Gagal melapor. Coba lagi.";
-  }
+    toast("Pesan dilaporkan. Terima kasih.");
+  } catch (e) { toast("Gagal melapor. Coba lagi."); }
 }
 
 async function blokir(targetId) {
   if (!confirm("Blokir @" + targetId + "? Pesannya tidak akan terlihat lagi di perangkatmu.")) return;
-  await setDoc(doc(db, "blokir", uid, "daftar", targetId), { dibuat: serverTimestamp() });
+  try { await setDoc(doc(db, "blokir", uid, "daftar", targetId), { dibuat: serverTimestamp() }); toast("Akun diblokir"); }
+  catch (e) { toast("Gagal memblokir"); }
 }
 
 async function hapusPesan(p) {
   if (!confirm("Hapus pesan ini?")) return;
-  try { await deleteDoc(doc(db, "obrolan", p.id)); }
-  catch (e) { alert("Pesan tidak bisa dihapus."); }
+  try { await deleteDoc(doc(db, "obrolan", p.id)); toast("Pesan dihapus"); }
+  catch (e) { toast("Pesan tidak bisa dihapus"); }
 }
 
 function tampilBlokir() {
   const box = $("daftarBlokir");
-  if (!diblokir.size) { box.innerHTML = '<p class="muted">Belum ada akun yang kamu blokir.</p>'; return; }
+  if (!diblokir.size) { box.innerHTML = '<p style="color:var(--mut);margin:8px 4px">Belum ada akun yang kamu blokir.</p>'; return; }
   box.innerHTML = "";
   for (const id of diblokir) {
     const row = document.createElement("div");
-    row.className = "obr-blok-row";
-    row.innerHTML = `<span>@${esc(id)}</span>`;
+    row.className = "ob-blok-row";
+    row.innerHTML = "<span>@" + esc(id) + "</span>";
     const btn = document.createElement("button");
-    btn.className = "btn small ghost";
     btn.type = "button";
     btn.textContent = "Buka blokir";
-    btn.onclick = () => deleteDoc(doc(db, "blokir", uid, "daftar", id));
+    btn.onclick = () => deleteDoc(doc(db, "blokir", uid, "daftar", id)).then(() => toast("Blokir dibuka"));
     row.appendChild(btn);
     box.appendChild(row);
   }
 }
+
+function tutupSheet(id) { $(id).classList.remove("on"); }
+function bukaSheet(id) { $(id).classList.add("on"); }
+
+function temaSekarang() { return document.body.classList.contains("dark") ? "dark" : "light"; }
+function gantiTema() {
+  document.body.classList.toggle("dark");
+  localStorage.setItem(KUNCI_TEMA, temaSekarang());
+  setTemaTombol();
+}
+function setTemaTombol() {
+  const gelap = temaSekarang() === "dark";
+  $("btnTemaTeks").textContent = gelap ? "Tema terang" : "Tema gelap";
+}
+
+function bukaMenu() {
+  const daftar = $("daftarMenu");
+  daftar.innerHTML = "";
+  const item = [
+    { label: "Aturan obrolan", fn: () => bukaSheet("sheetAturan") },
+    { label: "Akun yang diblokir", fn: () => { tampilBlokir(); bukaSheet("sheetBlokir"); } },
+    { label: temaSekarang() === "dark" ? "Tema terang" : "Tema gelap", fn: gantiTema, id: "btnTemaTeks" }
+  ];
+  for (const it of item) {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ob-item";
+    b.textContent = it.label;
+    if (it.id) b.id = it.id;
+    b.onclick = () => { tutupSheet("sheetMenu"); it.fn(); };
+    daftar.appendChild(b);
+  }
+  bukaSheet("sheetMenu");
+}
+
+// Kirim pesan: Enter kirim, Shift+Enter baris baru.
+$("isi").addEventListener("input", () => {
+  const isi = $("isi");
+  isi.style.height = "auto";
+  isi.style.height = Math.min(isi.scrollHeight, 120) + "px";
+  $("btnKirim").classList.toggle("ready", isi.value.trim().length > 0);
+});
+$("isi").addEventListener("keydown", e => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("kirimForm").requestSubmit(); }
+});
 
 $("kirimForm").addEventListener("submit", async e => {
   e.preventDefault();
@@ -156,25 +255,34 @@ $("kirimForm").addEventListener("submit", async e => {
     }
     await addDoc(collection(db, "obrolan"), data);
     $("isi").value = "";
+    $("isi").style.height = "auto";
+    $("btnKirim").classList.remove("ready");
     batalBalas();
   } catch (err) {
-    alert("Pesan gagal dikirim. Periksa koneksi.");
+    toast("Pesan gagal dikirim. Periksa koneksi.");
   } finally {
     btn.disabled = false;
   }
 });
 
 $("btnKembali").onclick = () => { if (history.length > 1) history.back(); else location.href = "index.html"; };
-$("btnTema").onclick = () => {
-  document.body.classList.toggle("dark");
-  localStorage.setItem("absenin_theme_obrolan", document.body.classList.contains("dark") ? "dark" : "light");
-};
-$("btnAturan").onclick = () => $("sheetAturan").classList.add("open");
+$("btnMenu").onclick = bukaMenu;
+$("tutupMenu").onclick = () => tutupSheet("sheetMenu");
 $("tutupAturan").onclick = () => tutupSheet("sheetAturan");
-$("btnDiblokir").onclick = () => { tampilBlokir(); $("sheetBlokir").classList.add("open"); };
 $("tutupBlokir").onclick = () => tutupSheet("sheetBlokir");
-$("tutupAksi").onclick = () => tutupSheet("sheetAksi");
-document.querySelectorAll(".obr-sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("open"); }));
+document.querySelectorAll(".ob-sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
+$("ctx").addEventListener("click", e => { if (e.target === $("ctx")) tutupCtx(); });
+
+// Tema tersimpan; jika belum ada, ikuti tema gelap bila sistem gelap.
+if (localStorage.getItem(KUNCI_TEMA) === "dark" || (!localStorage.getItem(KUNCI_TEMA) && matchMedia("(prefers-color-scheme: dark)").matches)) {
+  document.body.classList.add("dark");
+}
+muatCache();
+if (!localStorage.getItem("absenin_obrolan_hint")) {
+  $("hint").classList.add("on");
+  setTimeout(() => $("hint").classList.remove("on"), 3500);
+  localStorage.setItem("absenin_obrolan_hint", "1");
+}
 
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "index.html"; return; }
@@ -182,23 +290,24 @@ onAuthStateChanged(auth, async user => {
   const snap = await getDoc(doc(db, "users", uid));
   if (!snap.exists() || snap.data().status === "NONAKTIF") { location.href = "index.html"; return; }
   profil = { ...snap.data(), user_id: snap.data().user_id || "" };
-  if (localStorage.getItem("absenin_theme_obrolan") === "dark") document.body.classList.add("dark");
+  tampilPesan();
 
   onSnapshot(query(collection(db, "obrolan"), orderBy("created_at", "asc"), limit(200)), s => {
     pesan = s.docs.map(d => ({ id: d.id, ...d.data() }));
     $("jumlahOnline").textContent = pesan.length + " pesan";
     $("errBox").hidden = true;
+    simpanCache();
     tampilPesan();
   }, err => {
     $("jumlahOnline").textContent = "Pesan belum bisa dimuat";
     const box = $("errBox");
     box.hidden = false;
-    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error") + "). Kemungkinan aturan Firestore untuk obrolan belum dipublikasikan, atau akunmu belum punya data di sistem.";
+    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error") + "). Pastikan aturan Firestore untuk obrolan sudah dipublikasikan.";
   });
 
   onSnapshot(collection(db, "blokir", uid, "daftar"), s => {
     diblokir = new Set(s.docs.map(d => d.id));
     tampilPesan();
-    if ($("sheetBlokir").classList.contains("open")) tampilBlokir();
+    if ($("sheetBlokir").classList.contains("on")) tampilBlokir();
   });
 });

@@ -3,87 +3,106 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#fff7ea">
+<meta name="theme-color" content="#f2f2f7">
 <title>Obrolan Umum · AbsenIn</title>
 <link rel="stylesheet" href="styles.css">
 <link rel="stylesheet" href="ui-refresh.css">
 <link rel="stylesheet" href="ui-clean.css">
-<link rel="manifest" href="manifest.webmanifest">
 <style>
-  :root{--ob-bg:#fff7ea;--ob-panel:#ffffff;--ob-bub:#ffffff;--ob-bub-saya:#ffe9cc;--ob-txt:#171923;--ob-mut:#7a6a5c;--ob-line:#efe4da;--ob-acc:#f39a1e}
-  body.dark{--ob-bg:#111317;--ob-panel:#171a20;--ob-bub:#23272f;--ob-bub-saya:#3a2f22;--ob-txt:#f2f3f5;--ob-mut:#9aa0ab;--ob-line:#2a2e36;--ob-acc:#ffab3d}
+  :root{--bg:#f2f2f7;--bar:rgba(249,249,249,.94);--ink:#000;--mut:#8e8e93;--line:#d1d1d6;--them:#e9e9eb;--me:#0a84ff;--chip:#e5e5ea;--danger:#ff3b30}
+  body.dark{--bg:#000;--bar:rgba(28,28,30,.94);--ink:#fff;--mut:#8e8e93;--line:#38383a;--them:#262628;--me:#0a84ff;--chip:#1c1c1e;--danger:#ff453a}
   html,body{height:100%;margin:0}
-  body{background:var(--ob-bg);color:var(--ob-txt)}
-  .ob{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;background:var(--ob-bg)}
-  .ob-head{display:flex;align-items:center;gap:6px;padding:calc(8px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--ob-panel);border-bottom:1px solid var(--ob-line)}
-  .ob-ic{width:40px;height:40px;border-radius:50%;border:0;background:transparent;color:var(--ob-txt);font-size:20px;display:flex;align-items:center;justify-content:center;flex:0 0 40px;cursor:pointer}
-  .ob-ic:active{background:var(--ob-line)}
-  .ob-title{flex:1;text-align:center;min-width:0}
-  .ob-title b{display:block;font-size:16px}
-  .ob-title small{display:block;font-size:11px;color:var(--ob-mut)}
-  .ob-list{flex:1;overflow-y:auto;padding:14px 12px 10px;display:flex;flex-direction:column;gap:12px;-webkit-overflow-scrolling:touch}
-  .ob-row{display:flex;gap:8px;align-items:flex-end;max-width:86%}
-  .ob-row.saya{margin-left:auto;flex-direction:row-reverse}
-  .ob-av{width:32px;height:32px;border-radius:50%;background:#e9dccd;color:#6b5a4b;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;flex:0 0 32px}
-  .ob-bub{background:var(--ob-bub);border-radius:18px;padding:8px 12px 6px;min-width:0;box-shadow:0 1px 1px rgba(0,0,0,.04)}
-  .ob-row.saya .ob-bub{background:var(--ob-bub-saya);border-bottom-right-radius:6px}
-  .ob-row:not(.saya) .ob-bub{border-bottom-left-radius:6px}
-  .ob-nm{font-size:12px;font-weight:700;color:var(--ob-mut);margin-bottom:3px}
-  .ob-quote{background:rgba(0,0,0,.06);border-radius:10px;padding:6px 9px;font-size:12px;color:var(--ob-mut);margin-bottom:6px;border-left:3px solid var(--ob-acc);white-space:pre-wrap;word-break:break-word}
-  body.dark .ob-quote{background:rgba(255,255,255,.07)}
-  .ob-txt{font-size:15px;line-height:1.45;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none}
-  .ob-tm{font-size:10px;color:var(--ob-mut);text-align:right;margin-top:2px}
-  .ob-empty{margin:auto;text-align:center;color:var(--ob-mut);font-size:14px;padding:24px}
-  .ob-err{font-size:12px;color:#c0392b;padding:6px 14px;background:var(--ob-panel);border-bottom:1px solid var(--ob-line)}
-  .ob-balas{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;font-size:12px;color:var(--ob-mut);background:var(--ob-panel);border-top:1px solid var(--ob-line)}
+  body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+  .ob{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;position:relative}
+  .ob-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:.5px solid var(--line);position:sticky;top:0;z-index:4}
+  .ob-round{width:40px;height:40px;border-radius:50%;border:0;background:var(--chip);color:var(--ink);font-size:18px;display:flex;align-items:center;justify-content:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ob-round:active{opacity:.6}
+  .ob-title{text-align:center;min-width:0}
+  .ob-title b{display:block;font-size:17px;font-weight:600}
+  .ob-title small{display:block;font-size:12px;color:var(--mut)}
+  .ob-hint{position:absolute;top:110px;left:50%;transform:translateX(-50%);background:rgba(0,0,0,.72);color:#fff;font-size:12px;padding:7px 12px;border-radius:14px;white-space:nowrap;z-index:3;pointer-events:none;opacity:0;transition:opacity .3s}
+  .ob-hint.on{opacity:1}
+  .ob-list{flex:1;overflow-y:auto;padding:14px 12px 8px;display:flex;flex-direction:column;gap:2px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+  .ob-row{display:flex;gap:6px;align-items:flex-end;margin-top:6px}
+  .ob-row.saya{justify-content:flex-end}
+  .ob-av{width:30px;height:30px;border-radius:50%;background:#c7c7cc;color:#fff;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:600;flex:0 0 30px}
+  .ob-col{max-width:76%;min-width:0;display:flex;flex-direction:column}
+  .ob-row.saya .ob-col{align-items:flex-end}
+  .ob-nm{font-size:12px;color:var(--mut);margin:0 12px 2px}
+  .ob-bub{background:var(--them);color:var(--ink);border-radius:20px;padding:8px 13px;font-size:16px;line-height:1.35;white-space:pre-wrap;word-break:break-word;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;cursor:default}
+  .ob-row.saya .ob-bub{background:var(--me);color:#fff}
+  .ob-quote{background:rgba(127,127,127,.16);border-radius:12px;padding:6px 9px;font-size:13px;color:var(--mut);margin-bottom:5px;border-left:3px solid var(--me)}
+  .ob-row.saya .ob-quote{color:rgba(255,255,255,.85);background:rgba(255,255,255,.18);border-left-color:#fff}
+  .ob-tm{font-size:10px;color:var(--mut);margin:2px 12px 0}
+  .ob-empty{margin:auto;text-align:center;color:var(--mut);font-size:15px;padding:24px}
+  .ob-err{font-size:12px;color:#c0392b;padding:8px 14px;background:var(--bar);border-bottom:.5px solid var(--line)}
+  .ob-balas{display:none;align-items:center;justify-content:space-between;gap:8px;padding:8px 14px;font-size:13px;color:var(--mut);background:var(--bar);border-top:.5px solid var(--line)}
   .ob-balas.on{display:flex}
-  .ob-balas button{border:0;background:none;color:var(--ob-acc);font-size:12px;font-weight:700;cursor:pointer}
-  .ob-foot{display:flex;gap:8px;align-items:center;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--ob-panel);border-top:1px solid var(--ob-line)}
-  .ob-in{flex:1;min-width:0;border:1px solid var(--ob-line);background:var(--ob-bg);color:var(--ob-txt);border-radius:24px;padding:11px 16px;font-size:15px;outline:none;font-family:inherit}
-  .ob-in:focus{border-color:var(--ob-acc)}
-  .ob-send{width:46px;height:46px;border-radius:50%;border:0;background:var(--ob-acc);color:#fff;font-size:18px;flex:0 0 46px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .ob-balas button{border:0;background:none;color:var(--me);font-size:13px;font-weight:600;cursor:pointer}
+  .ob-foot{display:flex;gap:8px;align-items:flex-end;padding:8px 10px calc(10px + env(safe-area-inset-bottom,0px));background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-top:.5px solid var(--line)}
+  .ob-in{flex:1;min-width:0;border:.5px solid var(--line);background:var(--bg);color:var(--ink);border-radius:20px;padding:9px 14px;font-size:16px;outline:none;font-family:inherit;max-height:120px;resize:none}
+  .ob-send{width:34px;height:34px;border-radius:50%;border:0;background:var(--chip);color:var(--mut);font-size:17px;flex:0 0 34px;cursor:pointer;display:flex;align-items:center;justify-content:center;margin-bottom:2px;transition:background .2s,color .2s}
+  .ob-send.ready{background:var(--me);color:#fff}
   .ob-send:disabled{opacity:.5}
-  .obr-sheet{position:fixed;inset:0;background:rgba(20,10,30,.4);display:none;align-items:flex-end;justify-content:center;z-index:20}
-  .obr-sheet.open{display:flex}
-  .obr-card{background:var(--ob-panel);color:var(--ob-txt);width:100%;max-width:560px;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-sizing:border-box;max-height:80dvh;overflow:auto}
-  .obr-card h2{font-size:18px;margin:0 0 8px}
-  .obr-card ul{margin:0;padding-left:18px;line-height:1.7}
-  .obr-aksi{display:flex;flex-direction:column;gap:2px}
-  .obr-aksi button{text-align:left;background:none;border:0;padding:14px 6px;font-size:15px;border-radius:12px;color:var(--ob-txt);cursor:pointer}
-  .obr-aksi button:active{background:var(--ob-line)}
-  .obr-aksi .bahaya{color:#e0524a}
-  .obr-blok-row{display:flex;justify-content:space-between;align-items:center;padding:10px 0;border-bottom:1px solid var(--ob-line)}
-  .obr-card .btn{width:100%}
+  /* sheet menu & dialog */
+  .ob-sheet{position:fixed;inset:0;background:rgba(0,0,0,.35);display:none;align-items:flex-end;justify-content:center;z-index:20}
+  .ob-sheet.on{display:flex}
+  .ob-card{background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);color:var(--ink);width:100%;max-width:560px;border-radius:22px 22px 0 0;padding:10px 14px calc(14px + env(safe-area-inset-bottom,0px));box-sizing:border-box;max-height:80dvh;overflow:auto}
+  .ob-grip{width:38px;height:5px;border-radius:5px;background:var(--line);margin:4px auto 12px}
+  .ob-card h2{font-size:17px;margin:4px 4px 10px;font-weight:600}
+  .ob-card ul{margin:0 4px;padding-left:18px;line-height:1.6;font-size:15px}
+  .ob-list-menu{background:var(--chip);border-radius:14px;overflow:hidden}
+  .ob-item{display:flex;align-items:center;justify-content:space-between;width:100%;padding:14px 16px;border:0;background:none;color:var(--ink);font-size:16px;text-align:left;border-bottom:.5px solid var(--line);cursor:pointer}
+  .ob-item:last-child{border-bottom:0}
+  .ob-item:active{background:rgba(127,127,127,.2)}
+  .ob-item.danger{color:var(--danger)}
+  .ob-cancel{width:100%;margin-top:10px;padding:14px;border:0;border-radius:14px;background:var(--chip);color:var(--me);font-size:16px;font-weight:600;cursor:pointer}
+  .ob-blok-row{display:flex;justify-content:space-between;align-items:center;padding:12px 4px;border-bottom:.5px solid var(--line);font-size:15px}
+  .ob-blok-row button{border:0;background:none;color:var(--me);font-size:15px;cursor:pointer}
+  /* context menu (gaya iPhone): pratinjau pesan + daftar aksi, latar diburamkan */
+  .ob-ctx{position:fixed;inset:0;background:rgba(0,0,0,.28);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;padding:20px;z-index:30}
+  .ob-ctx.on{display:flex}
+  .ob-ctx-prev{max-width:86%;pointer-events:none}
+  .ob-ctx-prev .ob-bub{box-shadow:0 8px 24px rgba(0,0,0,.25)}
+  .ob-ctx-menu{width:min(260px,80vw);background:var(--bar);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px);border-radius:14px;overflow:hidden;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+  .ob-ctx-menu .ob-item{padding:12px 16px;font-size:16px}
+  .ob-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(10px);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:9px 16px;border-radius:18px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:40}
+  .ob-toast.on{opacity:1;transform:translateX(-50%)}
 </style>
 </head>
 <body data-page="obrolan">
 <div class="ob">
   <header class="ob-head">
-    <button class="ob-ic" type="button" id="btnKembali" aria-label="Kembali">←</button>
+    <button class="ob-round" type="button" id="btnKembali" aria-label="Kembali">‹</button>
     <div class="ob-title"><b>Obrolan Umum</b><small id="jumlahOnline">Memuat…</small></div>
-    <button class="ob-ic" type="button" id="btnTema" aria-label="Ganti tema">◐</button>
-    <button class="ob-ic" type="button" id="btnAturan" aria-label="Aturan obrolan">ⓘ</button>
-    <button class="ob-ic" type="button" id="btnDiblokir" aria-label="Akun yang diblokir">⊘</button>
+    <button class="ob-round" type="button" id="btnMenu" aria-label="Menu">•••</button>
   </header>
+  <div class="ob-hint" id="hint">Tahan pesan untuk menyalin, melaporkan, atau memblokir.</div>
   <div class="ob-err" id="errBox" hidden></div>
   <section class="ob-list" id="pesan" aria-label="Pesan obrolan"></section>
   <div class="ob-balas" id="balasBar"><span id="infoBalas"></span><button type="button" id="batalBalas">Batal</button></div>
   <form class="ob-foot" id="kirimForm" autocomplete="off">
-    <input class="ob-in" id="isi" maxlength="300" placeholder="Tulis pesan…" aria-label="Tulis pesan">
-    <button class="ob-send" id="btnKirim" type="submit" aria-label="Kirim">➤</button>
+    <textarea class="ob-in" id="isi" rows="1" maxlength="300" placeholder="Tulis pesan" aria-label="Tulis pesan"></textarea>
+    <button class="ob-send" id="btnKirim" type="submit" aria-label="Kirim">↑</button>
   </form>
 </div>
 
-<div class="obr-sheet" id="sheetAksi" role="dialog" aria-label="Aksi pesan">
-  <div class="obr-card">
-    <h2>Pesan</h2>
-    <div class="obr-aksi" id="daftarAksi"></div>
-    <button class="btn ghost" id="tutupAksi" type="button" style="margin-top:10px">Tutup</button>
+<div class="ob-ctx" id="ctx" role="dialog" aria-label="Aksi pesan">
+  <div class="ob-ctx-prev" id="ctxPrev"></div>
+  <div class="ob-ctx-menu" id="ctxMenu"></div>
+</div>
+
+<div class="ob-sheet" id="sheetMenu" role="dialog" aria-label="Menu obrolan">
+  <div class="ob-card">
+    <div class="ob-grip"></div>
+    <div class="ob-list-menu" id="daftarMenu"></div>
+    <button class="ob-cancel" id="tutupMenu" type="button">Batal</button>
   </div>
 </div>
 
-<div class="obr-sheet" id="sheetAturan" role="dialog" aria-label="Aturan obrolan">
-  <div class="obr-card">
+<div class="ob-sheet" id="sheetAturan" role="dialog" aria-label="Aturan obrolan">
+  <div class="ob-card">
+    <div class="ob-grip"></div>
     <h2>Aturan obrolan</h2>
     <ul>
       <li>Tidak ada judi atau promosi.</li>
@@ -92,18 +111,21 @@
       <li>Tidak mengirim spam.</li>
       <li>Tidak membagikan data pribadi (ID, password, nomor HP).</li>
     </ul>
-    <p style="font-size:13px;color:var(--ob-mut)">Pesan yang melanggar aturan akan dihapus. Akun yang berulang kali melanggar bisa dinonaktifkan oleh pengurus.</p>
-    <button class="btn" id="tutupAturan" type="button">Oke</button>
+    <p style="font-size:13px;color:var(--mut);margin:10px 4px">Pesan yang melanggar aturan akan dihapus. Akun yang berulang kali melanggar bisa dinonaktifkan oleh pengurus.</p>
+    <button class="ob-cancel" id="tutupAturan" type="button">Oke</button>
   </div>
 </div>
 
-<div class="obr-sheet" id="sheetBlokir" role="dialog" aria-label="Akun yang diblokir">
-  <div class="obr-card">
+<div class="ob-sheet" id="sheetBlokir" role="dialog" aria-label="Akun yang diblokir">
+  <div class="ob-card">
+    <div class="ob-grip"></div>
     <h2>Akun yang diblokir</h2>
     <div id="daftarBlokir"></div>
-    <button class="btn ghost" id="tutupBlokir" type="button" style="margin-top:10px">Tutup</button>
+    <button class="ob-cancel" id="tutupBlokir" type="button">Tutup</button>
   </div>
 </div>
+
+<div class="ob-toast" id="obToast" role="status" aria-live="polite"></div>
 
 <script type="module" src="obrolan.js"></script>
 </body>
