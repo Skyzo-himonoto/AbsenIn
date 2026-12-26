@@ -7,7 +7,6 @@ self.addEventListener('fetch', event => {
   if (event.request.method !== 'GET' || new URL(event.request.url).origin !== self.location.origin) return;
   event.respondWith(fetch(event.request).then(response => { const copy = response.clone(); caches.open(CACHE_NAME).then(cache => cache.put(event.request, copy)); return response; }).catch(() => caches.match(event.request).then(c => c || caches.match('./index.html'))));
 });
-/*PUSH-PARSE*/
 function parsePush(raw) {
   let p = {};
   try { p = raw ? JSON.parse(raw) : {}; } catch { p = { body: String(raw || '') }; }
@@ -15,7 +14,6 @@ function parsePush(raw) {
   const url = typeof d.url === 'string' && /^(\.\/)?[a-z-]+\.html(#[a-z]+)?$/.test(d.url) ? d.url : './dashboard-siswa.html';
   return { title: String(d.title || 'AbsenIn').slice(0, 80), body: String(d.body || 'Buka AbsenIn untuk melihat detailnya.').slice(0, 200), url, tag: String(d.tag || 'absenin-update') };
 }
-/*PUSH-PARSE-END*/
 self.addEventListener('push', event => {
   const data = parsePush(event.data ? event.data.text() : '');
   event.waitUntil(self.registration.showNotification(data.title, { body: data.body, icon: './icon-192.png', badge: './badge-96.png', data: { url: data.url }, tag: data.tag }));
