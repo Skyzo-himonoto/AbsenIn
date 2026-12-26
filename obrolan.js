@@ -1,5 +1,5 @@
-// Obrolan umum AbsenIn: pesan publik untuk anggota aktif, dengan cache lokal agar pesan terakhir langsung tampil.
-import { auth, db } from "./firebase.js";
+// Obrolan umum AbsenIn: teks dan lampiran. Lampiran diunggah ke Supabase lewat API, pesan di Firestore hanya menyimpan link.
+import { auth, db, API_BASE } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   collection, doc, getDoc, addDoc, deleteDoc, setDoc, query, orderBy, limit,
@@ -8,9 +8,11 @@ import {
 
 const $ = id => document.getElementById(id);
 const BATAS = 300;
+const MAKS_BYTE = 50 * 1024 * 1024;
 const KUNCI_CACHE = "absenin_obrolan_cache";
 const KUNCI_TEMA = "absenin_theme_obrolan";
 let profil = null, uid = null, pesan = [], diblokir = new Set(), balasKe = null;
+let fileDipilih = null, previewUrl = "";
 
 function esc(s) {
   return String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -23,19 +25,24 @@ function ms(v) {
 }
 function jam(v) {
   const t = ms(v);
-  if (!t) return "";
-  return new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" });
+  return t ? new Date(t).toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) : "";
 }
 function inisial(nama) {
   const k = String(nama || "?").trim().split(/\s+/);
   return ((k[0] || "?")[0] + (k[1] ? k[1][0] : "")).toUpperCase();
+}
+function ukuranTeks(b) {
+  const n = Number(b || 0);
+  if (n >= 1024 * 1024) return (n / (1024 * 1024)).toFixed(1) + " MB";
+  if (n >= 1024) return Math.round(n / 1024) + " KB";
+  return n + " B";
 }
 function toast(teks) {
   const t = $("obToast");
   t.textContent = teks;
   t.classList.add("on");
   clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove("on"), 1300);
+  toast._t = setTimeout(() => t.classList.remove("on"), 1600);
 }
 function bisaHapus(p) {
   return profil && (p.user_id === profil.user_id || ["PENGURUS", "SEKRETARIS"].includes(profil.role));
@@ -45,7 +52,8 @@ function simpanCache() {
   try {
     const kecil = pesan.slice(-50).map(p => ({
       id: p.id, user_id: p.user_id, nama: p.nama, text: p.text,
-      t: ms(p.created_at), balas_ke: p.balas_ke || null, balas_teks: p.balas_teks || "", fotoAda: !!p.image
+      t: ms(p.created_at), balas_ke: p.balas_ke || null, balas_teks: p.balas_teks || "",
+      adaFile: !!p.file
     }));
     localStorage.setItem(KUNCI_CACHE, JSON.stringify(kecil));
   } catch (e) { /* penyimpanan penuh: abaikan */ }
@@ -61,6 +69,15 @@ function muatCache() {
   } catch (e) { /* cache rusak: abaikan */ }
 }
 
+// Isi lampiran di dalam bubble: foto, video, atau kartu berkas.
+function bagianFile(f) {
+  if (!f || !f.url) return "";
+  const tipe = String(f.tipe || "");
+  if (tipe.startsWith("image/")) return '<img class="ob-img" alt="Foto" loading="lazy" src="' + esc(f.url) + '">';
+  if (tipe.startsWith("video/")) return '<video class="ob-vid" controls playsinline preload="metadata" src="' + esc(f.url) + '"></video>';
+  return '<a class="ob-doc" href="' + esc(f.url) + '" target="_blank" rel="noopener">📄 <span>' + esc(f.nama || "Berkas") + "</span><small>" + ukuranTeks(f.ukuran) + "</small></a>";
+}
+
 function tampilPesan() {
   const box = $("pesan");
   const saya = profil ? profil.user_id : null;
@@ -74,13 +91,14 @@ function tampilPesan() {
     const mine = p.user_id === saya;
     const row = document.createElement("div");
     row.className = "ob-row" + (mine ? " saya" : "");
+    const lampiran = p.file ? bagianFile(p.file) : (p.fotoAda ? '<div class="ob-quote">Lampiran</div>' : "");
     row.innerHTML =
       (mine ? "" : '<div class="ob-av">' + esc(inisial(p.nama || p.user_id)) + "</div>") +
       '<div class="ob-col">' +
         (mine ? "" : '<div class="ob-nm">' + esc(p.nama || p.user_id) + "</div>") +
         '<div class="ob-bub">' +
           (p.balas_ke ? '<div class="ob-quote">' + esc(p.balas_teks || "") + "</div>" : "") +
-          (p.image ? '<img class="ob-img" alt="Foto" src="' + p.image + '">' : (p.fotoAda ? '<div class="ob-quote">Foto</div>' : "")) +
+          lampiran +
           (p.text ? esc(p.text) : "") +
         "</div>" +
       "</div>";
@@ -112,14 +130,14 @@ function bukaMenuPesan(p, bubbleEl) {
   const menu = $("ctxMenu");
   const r = bubbleEl.getBoundingClientRect();
   const mine = p.user_id === (profil && profil.user_id);
-  // Pratinjau pesan tampil di posisi pesan aslinya: kanan untuk pesan kamu, kiri untuk yang lain.
   prev.innerHTML = "";
   prev.appendChild(bubbleEl.cloneNode(true));
   prev.style.top = Math.max(12, r.top) + "px";
   prev.style.left = mine ? "auto" : Math.max(12, r.left) + "px";
   prev.style.right = mine ? Math.max(12, innerWidth - r.right) + "px" : "auto";
   menu.innerHTML = "";
-  const aksi = [{ label: "Balas", fn: () => setBalas(p) }, { label: "Salin", fn: () => salin(p.text) }];
+  const aksi = [{ label: "Balas", fn: () => setBalas(p) }];
+  if (p.text) aksi.push({ label: "Salin", fn: () => salin(p.text) });
   if (!mine) {
     aksi.push({ label: "Laporkan", fn: () => lapor(p) });
     aksi.push({ label: "Blokir @" + p.user_id, fn: () => blokir(p.user_id), bahaya: true });
@@ -134,7 +152,6 @@ function bukaMenuPesan(p, bubbleEl) {
     menu.appendChild(b);
   }
   $("ctx").classList.add("on");
-  // Menu diletakkan di bawah pratinjau, di sisi yang sama.
   requestAnimationFrame(() => {
     const pr = prev.getBoundingClientRect();
     const atas = Math.min(pr.bottom + 10, innerHeight - menu.offsetHeight - 16);
@@ -158,47 +175,9 @@ async function salin(teks) {
   toast(ok ? "Tersalin" : "Gagal menyalin");
 }
 
-let fotoSiap = null;
-$("btnFoto").onclick = () => $("fileFoto").click();
-$("batalFoto").onclick = () => { fotoSiap = null; $("prevBox").classList.remove("on"); $("fileFoto").value = ""; };
-$("fileFoto").addEventListener("change", async e => {
-  const file = e.target.files && e.target.files[0];
-  if (!file) return;
-  if (!file.type.startsWith("image/")) { toast("Hanya foto yang bisa dikirim"); return; }
-  try {
-    fotoSiap = await kecilkanFoto(file);
-    $("prevImg").src = fotoSiap;
-    $("prevBox").classList.add("on");
-    $("isi").focus();
-  } catch (err) {
-    toast("Foto tidak bisa dibaca");
-  }
-});
-// Kecilkan foto di browser agar muat di Firestore (maks ~400 KB per foto).
-function kecilkanFoto(file) {
-  return new Promise((resolve, reject) => {
-    const img = new Image();
-    img.onload = () => {
-      const maks = 900;
-      let w = img.width, h = img.height;
-      const skala = Math.min(1, maks / Math.max(w, h));
-      w = Math.round(w * skala); h = Math.round(h * skala);
-      const c = document.createElement("canvas");
-      c.width = w; c.height = h;
-      c.getContext("2d").drawImage(img, 0, 0, w, h);
-      let kualitas = 0.7, hasil = c.toDataURL("image/jpeg", kualitas);
-      while (hasil.length > 400000 && kualitas > 0.3) { kualitas -= 0.1; hasil = c.toDataURL("image/jpeg", kualitas); }
-      if (hasil.length > 400000) reject(new Error("terlalu besar")); else resolve(hasil);
-      URL.revokeObjectURL(img.src);
-    };
-    img.onerror = reject;
-    img.src = URL.createObjectURL(file);
-  });
-}
-
 function setBalas(p) {
   balasKe = p;
-  const cuplikan = String(p.text || (p.image ? "Foto" : "")).slice(0, 40);
+  const cuplikan = String(p.text || (p.file ? "Lampiran" : "")).slice(0, 40);
   $("infoBalas").textContent = "Membalas " + (p.nama || p.user_id) + ": " + cuplikan;
   $("balasBar").classList.add("on");
   $("isi").focus();
@@ -255,11 +234,6 @@ function temaSekarang() { return document.body.classList.contains("dark") ? "dar
 function gantiTema() {
   document.body.classList.toggle("dark");
   localStorage.setItem(KUNCI_TEMA, temaSekarang());
-  setTemaTombol();
-}
-function setTemaTombol() {
-  const gelap = temaSekarang() === "dark";
-  $("btnTemaTeks").textContent = gelap ? "Tema terang" : "Tema gelap";
 }
 
 function bukaMenu() {
@@ -268,18 +242,63 @@ function bukaMenu() {
   const item = [
     { label: "Aturan obrolan", fn: () => bukaSheet("sheetAturan") },
     { label: "Akun yang diblokir", fn: () => { tampilBlokir(); bukaSheet("sheetBlokir"); } },
-    { label: temaSekarang() === "dark" ? "Tema terang" : "Tema gelap", fn: gantiTema, id: "btnTemaTeks" }
+    { label: temaSekarang() === "dark" ? "Tema terang" : "Tema gelap", fn: gantiTema }
   ];
   for (const it of item) {
     const b = document.createElement("button");
     b.type = "button";
     b.className = "ob-item";
     b.textContent = it.label;
-    if (it.id) b.id = it.id;
     b.onclick = () => { tutupSheet("sheetMenu"); it.fn(); };
     daftar.appendChild(b);
   }
   bukaSheet("sheetMenu");
+}
+
+// Lampiran: pilih file, lihat pratinjau, lalu dikirim bersama pesan.
+$("btnFoto").onclick = () => $("fileFoto").click();
+$("batalFoto").onclick = batalFile;
+function batalFile() {
+  fileDipilih = null;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = "";
+  $("prevBox").classList.remove("on");
+  $("fileFoto").value = "";
+  updateTombolKirim();
+}
+$("fileFoto").addEventListener("change", e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  if (f.size > MAKS_BYTE) { toast("File maksimal 50 MB"); e.target.value = ""; return; }
+  fileDipilih = f;
+  if (previewUrl) URL.revokeObjectURL(previewUrl);
+  previewUrl = f.type.startsWith("image/") ? URL.createObjectURL(f) : "";
+  $("prevImg").style.display = previewUrl ? "block" : "none";
+  $("prevImg").src = previewUrl;
+  $("prevNama").textContent = f.name + " · " + ukuranTeks(f.size);
+  $("prevBox").classList.add("on");
+  updateTombolKirim();
+  $("isi").focus();
+});
+
+// Unggah ke Supabase lewat API: minta link, unggah langsung, kembalikan info file.
+async function unggahFile(f) {
+  const token = await auth.currentUser.getIdToken();
+  const r = await fetch(API_BASE + "/api/admin/reset-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ action: "upload-url", nama: f.name, tipe: f.type, ukuran: f.size })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Gagal menyiapkan unggahan");
+  const up = await fetch(j.uploadUrl, { method: "PUT", headers: { "Content-Type": f.type }, body: f });
+  if (!up.ok) throw new Error("Unggah gagal (" + up.status + ")");
+  return { url: j.publicUrl, tipe: f.type, nama: f.name, ukuran: f.size };
+}
+
+function updateTombolKirim() {
+  const ada = $("isi").value.trim().length > 0 || !!fileDipilih;
+  $("btnKirim").classList.toggle("ready", ada);
 }
 
 // Kirim pesan: Enter kirim, Shift+Enter baris baru.
@@ -287,7 +306,7 @@ $("isi").addEventListener("input", () => {
   const isi = $("isi");
   isi.style.height = "auto";
   isi.style.height = Math.min(isi.scrollHeight, 120) + "px";
-  $("btnKirim").classList.toggle("ready", isi.value.trim().length > 0);
+  updateTombolKirim();
 });
 $("isi").addEventListener("keydown", e => {
   if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("kirimForm").requestSubmit(); }
@@ -296,30 +315,28 @@ $("isi").addEventListener("keydown", e => {
 $("kirimForm").addEventListener("submit", async e => {
   e.preventDefault();
   const teks = $("isi").value.trim();
-  if ((!teks && !fotoSiap) || teks.length > BATAS || !profil) return;
+  if ((!teks && !fileDipilih) || teks.length > BATAS || !profil) return;
   const btn = $("btnKirim");
   btn.disabled = true;
   try {
     const data = { user_id: profil.user_id, nama: profil.nama || profil.user_id, text: teks, created_at: serverTimestamp() };
-    if (fotoSiap) data.image = fotoSiap;
+    if (fileDipilih) data.file = await unggahFile(fileDipilih);
     if (balasKe) {
       data.balas_ke = balasKe.id;
-      data.balas_teks = (balasKe.nama || balasKe.user_id) + ": " + String(balasKe.text || "").slice(0, 80);
+      data.balas_teks = (balasKe.nama || balasKe.user_id) + ": " + String(balasKe.text || (balasKe.file ? "Lampiran" : "")).slice(0, 80);
     }
     await addDoc(collection(db, "obrolan"), data);
     $("isi").value = "";
     $("isi").style.height = "auto";
-    fotoSiap = null;
-    $("prevBox").classList.remove("on");
-    $("fileFoto").value = "";
-    $("btnKirim").classList.remove("ready");
+    batalFile();
     batalBalas();
   } catch (err) {
     const kode = err && err.code ? err.code : (err && err.message ? err.message : "error");
-    toast("Pesan gagal dikirim (" + kode + ")");
+    toast("Gagal mengirim (" + kode + ")");
     console.error("Kirim obrolan gagal:", err);
   } finally {
     btn.disabled = false;
+    updateTombolKirim();
   }
 });
 

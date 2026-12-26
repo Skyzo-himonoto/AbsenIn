@@ -49,6 +49,10 @@
   .ob-prev button{margin-left:auto;border:0;background:none;color:var(--me);font-size:13px;font-weight:600;cursor:pointer}
   .ob-img{display:block;max-width:240px;width:100%;border-radius:14px;margin-bottom:4px}
   .ob-row.saya .ob-img{margin-left:auto}
+  .ob-vid{display:block;max-width:260px;width:100%;border-radius:14px;margin-bottom:4px;background:#000}
+  .ob-doc{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit;font-size:14px;padding:2px 0 4px;max-width:240px}
+  .ob-doc span{font-weight:600;word-break:break-all}
+  .ob-doc small{color:var(--mut);font-size:12px}
   .ob-send.ready{background:var(--me);color:#fff}
   .ob-send:disabled{opacity:.5}
   /* sheet menu & dialog */
@@ -87,11 +91,11 @@
   <div class="ob-hint" id="hint">Tahan pesan untuk menyalin, melaporkan, atau memblokir.</div>
   <div class="ob-err" id="errBox" hidden></div>
   <section class="ob-list" id="pesan" aria-label="Pesan obrolan"></section>
-  <div class="ob-prev" id="prevBox"><img id="prevImg" alt=""><span>Foto siap dikirim</span><button type="button" id="batalFoto">Hapus</button></div>
+  <div class="ob-prev" id="prevBox"><img id="prevImg" alt=""><span id="prevNama"></span><button type="button" id="batalFoto">Hapus</button></div>
   <div class="ob-balas" id="balasBar"><span id="infoBalas"></span><button type="button" id="batalBalas">Batal</button></div>
   <form class="ob-foot" id="kirimForm" autocomplete="off">
     <button class="ob-attach" id="btnFoto" type="button" aria-label="Kirim foto">＋</button>
-    <input type="file" id="fileFoto" accept="image/*" hidden>
+    <input type="file" id="fileFoto" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" hidden>
     <textarea class="ob-in" id="isi" rows="1" maxlength="300" placeholder="Tulis pesan" aria-label="Tulis pesan"></textarea>
     <button class="ob-send" id="btnKirim" type="submit" aria-label="Kirim">↑</button>
   </form>

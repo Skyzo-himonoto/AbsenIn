@@ -1,0 +1,22 @@
+GANTI blok "match /obrolan/{id} { ... }" yang lama dengan blok ini (hanya blok obrolan),
+lalu tekan Publish di Firebase Console -> Firestore -> Rules.
+
+    // Obrolan umum: teks, foto/video/berkas (link Supabase), dan pesan balasan.
+    match /obrolan/{id} {
+      allow read: if signedIn() && profile().get("status", "") != "NONAKTIF";
+      allow create: if signedIn() && profile().get("status", "") != "NONAKTIF"
+        && request.resource.data.keys().hasAll(["user_id", "nama", "text", "created_at"])
+        && request.resource.data.user_id == profile().user_id
+        && request.resource.data.text is string
+        && request.resource.data.text.size() <= 300
+        && (request.resource.data.text.size() > 0 || request.resource.data.keys().hasAny(["file"]))
+        && (!("file" in request.resource.data) || (request.resource.data.file is map
+            && request.resource.data.file.url is string
+            && request.resource.data.file.url.startsWith("https://ngpmwqvbgxrklbjigakz.supabase.co/storage/v1/object/public/obrolan/")
+            && request.resource.data.file.tipe is string
+            && request.resource.data.file.nama is string
+            && request.resource.data.file.nama.size() <= 120
+            && request.resource.data.file.ukuran is number));
+      allow delete: if admin() || (signedIn() && resource.data.user_id == profile().user_id);
+      allow update: if false;
+    }
