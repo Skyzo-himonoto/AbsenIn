@@ -712,7 +712,6 @@ $("btnMenu").onclick = bukaMenu;
 $("tutupMenu").onclick = () => tutupSheet("sheetMenu");
 $("tutupAturan").onclick = () => tutupSheet("sheetAturan");
 $("tutupBlokir").onclick = () => tutupSheet("sheetBlokir");
-$("tutupProfil").onclick = () => { tutupEditor(); tutupSheet("sheetProfil"); };
 document.querySelectorAll(".ob-sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("ctx").addEventListener("click", e => { if (e.target === $("ctx")) tutupCtx(); });
 

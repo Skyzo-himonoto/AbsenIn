@@ -85,7 +85,6 @@ const PANES = {
     <h3 class="drw-h">Bingkai foto</h3><button type="button" class="color-btn" id="pfColorBtn" aria-expanded="false"><span class="color-dot" id="pfDot"></span>Warna bingkai</button><div class="palette hidden" id="pfPalette"></div>
     <h3 class="drw-h">Nama tampilan</h3><input class="input" id="pfDisplay" maxlength="40" placeholder="Nama yang tampil di sapaan" aria-label="Nama tampilan">
     <h3 class="drw-h">Bio singkat</h3><input class="input" id="pfBio" maxlength="80" placeholder="Contoh: Suka merakit robot line follower" aria-label="Bio singkat">
-    <label class="drw-check" style="display:flex;gap:10px;align-items:center;margin:10px 0;font-size:14px"><input type="checkbox" id="pfPrivat"> <span>Profil privat: anggota lain hanya melihat nama dan foto</span></label>
     <div class="info-rows" style="margin-top:14px"><div><span>ID</span><b id="pfId2">—</b></div><div><span>Peran</span><b id="pfRole2">—</b></div><div><span>Status</span><b style="color:var(--green)">Aktif</b></div></div>
     <div class="sheet-row" style="margin-top:16px"><button type="button" class="btn" id="pfSave" style="flex:1">Simpan profil</button><a id="toPengurus" class="btn ghost hidden" href="dashboard-pengurus.html" style="flex-basis:100%">← Dashboard pengurus</a></div><p class="muted" id="pfMsg" data-pfmsg style="font-size:13px;margin:10px 0 0" aria-live="polite"></p>`,
   tampilan: `<h3 class="drw-h" style="margin-top:0">Mode tampilan</h3><div class="seg" role="group" aria-label="Tema"><button type="button" data-mode="light">Terang</button><button type="button" data-mode="dark">Gelap</button></div>
@@ -125,7 +124,7 @@ const slot = '<div class="drw-slot"></div>';
 const live = CATS; // saring kategori kosong setelah kartu dipindahkan
 const el = document.createElement("div");
 el.id = "settings"; el.className = "drw"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Pengaturan");
-el.innerHTML = `<div class="drw-panel"><div class="drw-top"><button type="button" class="btn ghost small" id="drwBack" aria-label="Kembali ke daftar" hidden>Kembali</button><h2 id="drwTitle">Pengaturan</h2><button type="button" class="btn ghost small" id="drwClose" aria-label="Tutup pengaturan">Tutup</button></div>
+el.innerHTML = `<div class="drw-panel"><div class="drw-top"><button type="button" class="btn ghost small" id="drwBack" aria-label="Kembali ke daftar" hidden>Kembali</button><h2 id="drwTitle">Pengaturan</h2></div>
  <div class="drw-body"><div class="drw-page on" id="pane-home"><div class="pf-card"><div class="pf-cover" id="pfCoverBox"></div><div class="pf-row"><div id="pfPhoto" class="pfp"><div class="pfp-in">…</div></div><div style="min-width:0"><h2 id="pfName">—</h2><div class="muted" style="font-size:13px" id="pfSub">—</div><div class="muted" style="font-size:13px" id="pfBioView"></div></div></div></div>
  <div class="pf-quick">
   <div class="pf-group"><span class="pf-cap">Foto profil</span><p class="muted" style="font-size:12px;margin:4px 0 0">Ketuk bingkai foto untuk mengganti atau menghapus foto.</p><div class="pf-photo-actions" id="pfPhotoActions" hidden><button type="button" class="btn ghost small" id="pfChooseGallery">Pilih dari galeri</button><button type="button" class="btn ghost small" id="pfChooseSelfie">Ambil selfie</button><button type="button" class="btn ghost small danger" id="pfRemoveAction">Hapus foto</button></div><input id="pfGallery" type="file" accept="image/*" hidden><input id="pfSelfie" type="file" accept="image/*" capture="user" hidden><button type="button" id="pfRemove" hidden>Hapus foto</button></div>
@@ -188,9 +187,9 @@ function show(id) {
 }
 function open(pane) {
   opener = document.activeElement;
+  resetPanel();
   el.classList.add("on"); document.querySelector("main")?.setAttribute("inert", ""); document.body.style.overflow = "hidden";
   show(pane && $(`#pane-${pane}`) ? pane : "home");
-  $("#drwClose").focus({ preventScroll: true });
   if (!pane || pane === "home") setTimeout(() => { if (el.classList.contains("on")) window.maybeSettingsTour?.(); }, 450);
 }
 function close() {
@@ -201,9 +200,75 @@ function close() {
 window.openSettings = open;
 $("#setBtn")?.addEventListener("click", () => open("home"));
 $("#heroAvatar")?.addEventListener("click", () => open("profil"));
-$("#drwClose").addEventListener("click", close);
 $("#drwBack").addEventListener("click", () => show("home"));
 el.addEventListener("click", e => { if (e.target === el) close(); const g = e.target.closest("[data-go]"); if (g) show(g.dataset.go); });
+
+// Geser tutup: tarik panel ke kanan, panel ikut jari. Lepas di kanan separuh lebar: tutup. Di kiri: kembali dengan spring.
+const panelSet = el.querySelector(".drw-panel");
+panelSet.style.touchAction = "pan-y";
+let gSet = null;
+function letakPanel(dx) {
+  const w = panelSet.offsetWidth;
+  const p = Math.min(1, Math.max(0, dx / w));
+  panelSet.style.transform = "translate3d(" + dx + "px,0,0)";
+  el.style.background = "rgba(42,29,10," + (0.4 * (1 - p)) + ")";
+}
+function resetPanel() {
+  panelSet.style.transform = "";
+  panelSet.style.transition = "";
+  el.style.background = "";
+}
+function pegasPanel(dxAwal, target, selesai) {
+  let x = dxAwal, v = 0, last = performance.now();
+  const k = 320, c = 28;
+  const langkah = now => {
+    const dt = Math.min(0.032, (now - last) / 1000);
+    last = now;
+    const a = -k * (x - target) - c * v;
+    v += a * dt;
+    x += v * dt;
+    letakPanel(x);
+    if (Math.abs(x - target) < 0.5 && Math.abs(v) < 0.5) {
+      letakPanel(target);
+      if (selesai) selesai();
+      return;
+    }
+    requestAnimationFrame(langkah);
+  };
+  requestAnimationFrame(langkah);
+}
+panelSet.addEventListener("pointerdown", e => {
+  if (e.target.closest("input, textarea, select")) return;
+  gSet = { x0: e.clientX, y0: e.clientY, dx: 0, aktif: false, id: e.pointerId };
+});
+panelSet.addEventListener("pointermove", e => {
+  if (!gSet) return;
+  const mx = e.clientX - gSet.x0;
+  const my = e.clientY - gSet.y0;
+  if (!gSet.aktif) {
+    if (mx < -8 || (Math.abs(my) > 8 && Math.abs(my) > mx)) { gSet = null; return; }
+    if (mx < 8) return;
+    gSet.aktif = true;
+    panelSet.setPointerCapture(e.pointerId);
+    panelSet.style.transition = "none";
+  }
+  gSet.dx = Math.max(0, mx);
+  letakPanel(gSet.dx);
+});
+function lepasPanel() {
+  if (!gSet) return;
+  const g = gSet;
+  gSet = null;
+  if (!g.aktif) return;
+  const w = panelSet.offsetWidth;
+  if (g.dx > w * 0.5) {
+    pegasPanel(g.dx, w + 40, () => { close(); resetPanel(); });
+  } else {
+    pegasPanel(g.dx, 0, () => { resetPanel(); });
+  }
+}
+panelSet.addEventListener("pointerup", lepasPanel);
+panelSet.addEventListener("pointercancel", lepasPanel);
 document.addEventListener("keydown", e => {
   if (e.key !== "Escape" || !el.classList.contains("on") || document.querySelector(".ob-tip")) return;
   if ($("#drwBack").hidden) close(); else show("home");
