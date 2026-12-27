@@ -1,0 +1,13 @@
+TAMBAHKAN dua blok ini di Firestore Rules (letakkan sebelum "match /{document=**}"), lalu Publish:
+
+    // Profil publik: nama, foto, dan privasi. Hanya pemilik yang bisa menulis.
+    match /profil_publik/{id} {
+      allow read: if signedIn();
+      allow write: if signedIn() && profile().user_id == id;
+    }
+
+    // Sampul & bio lengkap: hanya pemilik dan pengurus/sekretaris yang bisa membaca.
+    match /profil_detail/{id} {
+      allow read: if signedIn() && (profile().user_id == id || admin());
+      allow write: if signedIn() && profile().user_id == id;
+    }

@@ -1,12 +1,13 @@
 import { pwProblem } from "./pwpolicy.js";
 import { auth, db } from "./firebase.js";
 import { onAuthStateChanged, updatePassword, reauthenticateWithCredential, EmailAuthProvider } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-import { doc, getDoc, updateDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+import { doc, getDoc, updateDoc, setDoc } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const $ = s => document.querySelector(s);
 const HEX = /^#[0-9a-f]{6}$/i;
 const LEGACY = { orange: "#f59b22", robotik: "#2b7de9", neon: "#00bcd4", emas: "#d4a017" };
 let uid = null, bio = "", photo = "", cover = "", frame = "none", name = "", display = "";
+let userIdSaya = "", privatNow = false;
 
 const say = t => document.querySelectorAll("[data-pfmsg]").forEach(el => { el.textContent = t; });
 const initials = n => (n || "?").trim().split(/\s+/).slice(0, 2).map(w => w[0]).join("").toUpperCase();
@@ -99,7 +100,7 @@ async function pickCover(e) {
 async function persist(patch, okMsg) {
   if (!uid) { say("Sesi belum siap. Coba lagi sebentar."); return false; }
   say("Menyimpan...");
-  try { await updateDoc(doc(db, "users", uid), patch); say(okMsg); return true; }
+  try { await updateDoc(doc(db, "users", uid), patch); sinkronPublik().catch(() => {}); say(okMsg); return true; }
   catch (e) { say(e.code === "permission-denied" ? "Ditolak Firestore. Rules terbaru belum di-publish di Firebase." : "Gagal menyimpan: " + (e.message || e)); return false; }
 }
 /*PERSIST-END*/
@@ -126,6 +127,9 @@ onAuthStateChanged(auth, async u => {
     const f = d.active_frame_id;
     frame = HEX.test(f || "") ? f : (LEGACY[f] || "none");
     display = d.display_name || "";
+    userIdSaya = d.user_id || "";
+    try { if (userIdSaya) privatNow = !!(await getDoc(doc(db, "profil_publik", userIdSaya))).data()?.privat; } catch (e) { privatNow = false; }
+    const pvb = $("#pfPrivat"); if (pvb) pvb.checked = privatNow;
     const rr = String(d.role || "SISWA").toUpperCase();
     const role = rr === "PENGURUS" ? "Pengurus" : rr === "SEKRETARIS" ? "Sekretaris" : "Siswa";
     $("#pfName").textContent = display || name || "Anggota";
@@ -182,7 +186,7 @@ $("#pfSave")?.addEventListener("click", async () => {
     { const f = (dn || name || "Anggota").split(" ")[0]; const a = $("#whoName"); if (a) a.textContent = f; const c = $("#staffFirst"); if (c) c.textContent = f; }
     bio = $("#pfBio").value.trim().slice(0, 80); $("#pfBioView").textContent = bio;
     if (dn) { const g = $("#userName"); if (g) g.textContent = dn.split(" ")[0] + "!"; }
-    say("Profil tersimpan.");
+    say("Profil tersimpan."); sinkronPublik().catch(() => {});
   } catch (e) {
     say(e.code === "permission-denied"
       ? "Ditolak Firestore. Rules terbaru belum di-publish di Firebase."
@@ -209,4 +213,32 @@ $("#pfPwBtn")?.addEventListener("click", async () => {
     out.textContent = /invalid-credential|wrong-password/.test(e.code || "") ? "Password lama salah." : "Gagal: " + (e.message || e);
   }
   btn.disabled = false;
+});
+
+
+// profil_publik: nama, foto, dan privasi (sampul & bio hanya jika publik).
+// profil_detail: sampul & bio selalu, hanya bisa dibaca pemilik dan pengurus/sekretaris.
+async function sinkronPublik() {
+  if (!uid || !userIdSaya) return;
+  const pv = $("#pfPrivat");
+  privatNow = pv ? pv.checked : privatNow;
+  await setDoc(doc(db, "profil_publik", userIdSaya), {
+    user_id: userIdSaya,
+    nama: name || "",
+    display_name: display || "",
+    avatar_url: photo || "",
+    cover_url: privatNow ? "" : (cover || ""),
+    bio: privatNow ? "" : (bio || ""),
+    privat: privatNow,
+    updated_at: Date.now()
+  });
+  await setDoc(doc(db, "profil_detail", userIdSaya), {
+    user_id: userIdSaya,
+    cover_url: cover || "",
+    bio: bio || "",
+    updated_at: Date.now()
+  });
+}
+$("#pfPrivat")?.addEventListener("change", () => {
+  sinkronPublik().then(() => say("Pengaturan privasi tersimpan.")).catch(() => say("Gagal menyimpan privasi."));
 });
