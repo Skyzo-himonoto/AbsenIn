@@ -34,7 +34,7 @@
   .ob-aksi-item[hidden]{display:none}
   .ob-aksi-btn{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
   .ob-aksi-btn svg{width:22px;height:22px}
-  #tutupProfil{display:block;width:min(88vw,340px);margin:16px auto 0;padding:14px;border:0;border-radius:999px;background:#2a2a2d;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .ob-prof-tutup{position:absolute;top:14px;right:14px;z-index:3;padding:8px 16px;border:0;border-radius:999px;background:rgba(0,0,0,.45);color:#fff;font-size:14px;font-weight:600;cursor:pointer}
   .ob-prof-edit{position:relative;z-index:1;padding:28px 20px 24px}
   .ob-prof-edit[hidden]{display:none}
   .ob-ed-foto-row{display:flex;gap:8px;margin-bottom:12px}
@@ -46,6 +46,13 @@
   .ob-ed-batal,.ob-ed-simpan{flex:1;padding:12px;border:0;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer}
   .ob-ed-batal{background:#2a2a2d;color:#fff}
   .ob-ed-simpan{background:#0a84ff;color:#fff}
+  .ob-pin{display:flex;align-items:center;gap:8px;padding:8px 12px;background:var(--bar);border-bottom:.5px solid var(--line);font-size:13px}
+  .ob-pin[hidden]{display:none}
+  #pinTeks{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  #pinLepas{border:0;background:none;color:var(--mut);font-size:18px;cursor:pointer}
+  .ob-lencana{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+  .ob-lencana[hidden]{display:none}
+  .ob-badge{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px}
   .ob-jump{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:84px;width:40px;height:40px;border-radius:50%;border:0;background:var(--me);color:#fff;font-size:18px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;z-index:5}
   .ob-jump.on{display:flex}
   .ob-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:.5px solid var(--line);position:sticky;top:0;z-index:4}
@@ -126,6 +133,7 @@
   </header>
   <div class="ob-hint" id="hint">Tahan pesan untuk menyalin, melaporkan, atau memblokir.</div>
   <div class="ob-err" id="errBox" hidden></div>
+  <div class="ob-pin" id="pinBar" hidden><span id="pinTeks"></span><button type="button" id="pinLepas" aria-label="Lepas sematan">×</button></div>
   <section class="ob-list" id="pesan" aria-label="Pesan obrolan"></section>
   <button class="ob-jump" id="btnTurun" type="button" aria-label="Lihat pesan baru">&#8595;</button>
   <div class="ob-prev" id="prevBox"><img id="prevImg" alt=""><span id="prevNama"></span><button type="button" id="batalFoto">Hapus</button></div>
@@ -179,6 +187,7 @@
 
 <div class="ob-sheet" id="sheetProfil" role="dialog" aria-label="Profil">
   <div class="ob-card ob-prof-card">
+    <button class="ob-prof-tutup" id="tutupProfil" type="button">Tutup</button>
     <div id="pfCover" class="ob-prof-cover"></div>
     <div class="ob-prof-edit" id="pfEdit" hidden>
       <div class="ob-ed-foto-row">
@@ -203,12 +212,12 @@
       <div id="pfId" class="ob-prof-id"></div>
       <p id="pfBioTxt" class="ob-prof-bio"></p>
       <div id="pfRiwayat" class="ob-prof-riwayat" hidden></div>
+      <div id="pfLencana" class="ob-lencana" hidden></div>
       <div class="ob-prof-aksi">
         <button type="button" class="ob-aksi-item" id="aksiEdit" hidden><span class="ob-aksi-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span>Edit</span></button>
         <button type="button" class="ob-aksi-item" id="aksiBagikan"><span class="ob-aksi-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><span>Bagikan</span></button>
         <button type="button" class="ob-aksi-item" id="aksiPengaturan" hidden><span class="ob-aksi-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1Z"/></svg></span><span>Pengaturan</span></button>
       </div>
-      <button class="ob-cancel" id="tutupProfil" type="button">Tutup</button>
     </div>
   </div>
 </div>

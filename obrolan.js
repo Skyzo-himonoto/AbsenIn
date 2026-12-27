@@ -139,6 +139,7 @@ async function muatRiwayat(userId) {
       }
     });
     box.innerHTML = "<b>Bulan ini</b>: " + hadir + " hadir · " + telat + " telat";
+    tampilLencana(hadir, telat);
   } catch (e) {
     box.textContent = "Riwayat belum bisa dimuat.";
   }
@@ -235,6 +236,50 @@ async function bagikan(userId, nama) {
   } catch (e) { /* dibatalkan atau gagal: abaikan */ }
 }
 
+// Notifikasi push ke anggota lain. Dijalankan di belakang layar; gagal pun pesan tetap terkirim.
+function notifObrolan(nama, teks) {
+  auth.currentUser.getIdToken().then(token => fetch(API_BASE + "/api/admin/reset-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ action: "notif-obrolan", nama, teks: String(teks).slice(0, 100) })
+  })).catch(() => {});
+}
+function isAdmin() { return !!profil && ["PENGURUS", "SEKRETARIS"].includes(profil.role); }
+
+// Lencana dari kehadiran bulan ini.
+function tampilLencana(hadir, telat) {
+  const box = $("pfLencana");
+  const b = [];
+  if (hadir >= 10) b.push("🏅 Rajin");
+  if (hadir >= 5 && telat === 0) b.push("⏱ Tepat waktu");
+  if (hadir >= 20) b.push("🔥 Konsisten");
+  box.innerHTML = b.map(x => '<span class="ob-badge">' + x + "</span>").join("");
+  box.hidden = !b.length;
+}
+
+// Pesan disematkan: hanya satu. Pengurus/sekretaris yang bisa menyematkan atau melepas.
+function renderPin() {
+  const p = pesan.filter(x => x.pinned && !diblokir.has(x.user_id)).pop();
+  const bar = $("pinBar");
+  if (!p) { bar.hidden = true; return; }
+  bar.hidden = false;
+  $("pinTeks").textContent = "📌 " + (p.nama || p.user_id) + ": " + String(p.text || (p.file ? "Lampiran" : "")).slice(0, 80);
+  $("pinLepas").hidden = !isAdmin();
+}
+async function sematkan(p) {
+  try {
+    if (p.pinned) {
+      await updateDoc(doc(db, "obrolan", p.id), { pinned: false });
+      toast("Sematan dilepas");
+      return;
+    }
+    for (const x of pesan.filter(y => y.pinned)) await updateDoc(doc(db, "obrolan", x.id), { pinned: false });
+    await updateDoc(doc(db, "obrolan", p.id), { pinned: true });
+    toast("Pesan disematkan");
+  } catch (e) { toast("Gagal menyematkan (" + (e.code || "error") + ")"); }
+}
+$("pinLepas").onclick = () => { const p = pesan.filter(x => x.pinned).pop(); if (p) sematkan(p); };
+
 // Kartu profil saat avatar ditekan. Background & bio: publik untuk semua, pengurus/sekretaris selalu bisa melihat.
 function bukaProfil(userId) {
   const pr = profilPublik[userId] || {};
@@ -309,6 +354,7 @@ function tampilPesan() {
     tampilTurun();
   }
   idTerakhir = idAkhir;
+  renderPin();
 }
 
 // Tekan lama (450 ms) membuka menu. Geser jari menggagalkan tekan agar scroll tetap lancar.
@@ -346,6 +392,7 @@ function bukaMenuPesan(p, bubbleEl) {
     aksi.push({ label: "Laporkan", fn: () => lapor(p) });
     aksi.push({ label: "Blokir @" + p.user_id, fn: () => blokir(p.user_id), bahaya: true });
   }
+  if (isAdmin()) aksi.push({ label: p.pinned ? "Lepas sematan" : "Sematkan", fn: () => sematkan(p) });
   if (bisaHapus(p)) aksi.push({ label: "Hapus pesan", fn: () => hapusPesan(p), bahaya: true });
   for (const a of aksi) {
     const b = document.createElement("button");
@@ -455,6 +502,7 @@ function bukaMenu() {
   const daftar = $("daftarMenu");
   daftar.innerHTML = "";
   const item = [
+    { label: "Profil saya", fn: () => bukaProfil(profil.user_id) },
     { label: "Aturan obrolan", fn: () => bukaSheet("sheetAturan") },
     { label: "Akun yang diblokir", fn: () => { tampilBlokir(); bukaSheet("sheetBlokir"); } },
     { label: temaSekarang() === "dark" ? "Tema terang" : "Tema gelap", fn: gantiTema }
@@ -576,6 +624,7 @@ $("kirimForm").addEventListener("submit", async e => {
       data.balas_teks = (balasKe.nama || balasKe.user_id) + ": " + String(balasKe.text || (balasKe.file ? "Lampiran" : "")).slice(0, 80);
     }
     await addDoc(collection(db, "obrolan"), data);
+    notifObrolan(data.nama, teks || (data.file ? "Lampiran" : ""));
     $("isi").value = "";
     $("isi").style.height = "auto";
     batalFile();
