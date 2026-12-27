@@ -130,6 +130,7 @@ onAuthStateChanged(auth, async u => {
     userIdSaya = d.user_id || "";
     try { if (userIdSaya) privatNow = !!(await getDoc(doc(db, "profil_publik", userIdSaya))).data()?.privat; } catch (e) { privatNow = false; }
     const pvb = $("#pfPrivat"); if (pvb) pvb.checked = privatNow;
+    try { if (userIdSaya && !(await getDoc(doc(db, "profil_publik", userIdSaya))).exists()) sinkronPublik().catch(() => {}); } catch (e) {}
     const rr = String(d.role || "SISWA").toUpperCase();
     const role = rr === "PENGURUS" ? "Pengurus" : rr === "SEKRETARIS" ? "Sekretaris" : "Siswa";
     $("#pfName").textContent = display || name || "Anggota";

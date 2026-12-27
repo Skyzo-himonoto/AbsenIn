@@ -232,7 +232,18 @@ async function blokir(targetId) {
 
 async function hapusPesan(p) {
   if (!confirm("Hapus pesan ini?")) return;
-  try { await deleteDoc(doc(db, "obrolan", p.id)); toast("Pesan dihapus"); }
+  try {
+    if (p.file && p.file.url) {
+      const token = await auth.currentUser.getIdToken();
+      await fetch(API_BASE + "/api/admin/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ action: "delete-file", url: p.file.url })
+      }).catch(() => {});
+    }
+    await deleteDoc(doc(db, "obrolan", p.id));
+    toast("Pesan dihapus");
+  }
   catch (e) { toast("Pesan tidak bisa dihapus"); }
 }
 
