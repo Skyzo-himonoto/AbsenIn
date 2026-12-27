@@ -144,6 +144,29 @@ async function muatRiwayat(userId) {
   }
 }
 
+// Tombol aksi di kartu profil. Edit & Pengaturan hanya untuk profil sendiri.
+function dashboardUrl() {
+  const r = profil && profil.role;
+  if (r === "PENGURUS") return "dashboard-pengurus.html";
+  if (r === "SEKRETARIS") return "dashboard-sekretaris.html";
+  return "dashboard-siswa.html";
+}
+function aksiUntuk(userId, nama) {
+  const sendiri = !!profil && profil.user_id === userId;
+  $("aksiEdit").hidden = !sendiri;
+  $("aksiPengaturan").hidden = !sendiri;
+  $("aksiEdit").onclick = () => { location.href = dashboardUrl(); };
+  $("aksiPengaturan").onclick = () => { location.href = dashboardUrl(); };
+  $("aksiBagikan").onclick = () => bagikan(userId, nama);
+}
+async function bagikan(userId, nama) {
+  const teks = nama + " (@" + userId + ") di AbsenIn";
+  try {
+    if (navigator.share) await navigator.share({ title: "Profil AbsenIn", text: teks, url: location.origin + "/obrolan.html" });
+    else { await navigator.clipboard.writeText(teks); toast("Tersalin"); }
+  } catch (e) { /* dibatalkan atau gagal: abaikan */ }
+}
+
 // Kartu profil saat avatar ditekan. Background & bio: publik untuk semua, pengurus/sekretaris selalu bisa melihat.
 function bukaProfil(userId) {
   const pr = profilPublik[userId] || {};
@@ -160,6 +183,7 @@ function bukaProfil(userId) {
   $("pfCover").style.backgroundImage = cover ? "url(" + JSON.stringify(cover) + ")" : "none";
   $("pfBioTxt").textContent = bolehDetail ? (bio || "Belum ada bio.") : "Profil ini privat.";
   muatRiwayat(userId);
+  aksiUntuk(userId, nama);
   bukaSheet("sheetProfil");
 }
 
