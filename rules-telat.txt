@@ -1,0 +1,13 @@
+Di Firestore Rules, TAMBAHKAN blok ini (letakkan sebelum "match /{document=**}"), lalu tekan Publish:
+
+    // Laporan telat dari anggota. Anggota hanya bisa menulis laporannya sendiri;
+    // yang bisa membaca: pemilik laporan dan pengurus/sekretaris.
+    match /laporan_telat/{id} {
+      allow read: if signedIn() && (admin() || resource.data.user_id == profile().user_id);
+      allow create: if signedIn()
+        && request.resource.data.user_id == profile().user_id
+        && request.resource.data.keys().hasOnly(["user_id", "nama", "date", "alasan", "created_at"])
+        && request.resource.data.alasan is string && request.resource.data.alasan.size() <= 120
+        && request.resource.data.date is string;
+      allow update, delete: if false;
+    }

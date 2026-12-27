@@ -22,7 +22,7 @@ const SLASH = [
   { cat: "Jadwal & kegiatan", items: [["jadwal","lihat jadwal"],["jadwalbesok","jadwal besok"],["buatkegiatan","buat kegiatan baru"],["ingatkan","pasang pengingat"]] },
   { cat: "Umum", items: [["pengumuman","buat pengumuman"],["poll","buat voting"],["pin","sematkan pesan"],["cari","cari pesan"],["bersihin","bersihkan obrolan"],["help","semua perintah"]] }
 ];
-const SLASH_AKTIF = new Set(["record", "help", "cari", "pin", "profil", "bersihin", "rekap", "rekapminggu", "list", "absen", "izin", "pengumuman"]);
+const SLASH_AKTIF = new Set(["record", "help", "cari", "pin", "profil", "bersihin", "rekap", "rekapminggu", "list", "absen", "izin", "pengumuman", "telat", "jadwal", "jadwalbesok"]);
 function semuaSlash() { return SLASH.flatMap(g => g.items.map(([nama, desk]) => ({ cat: g.cat, nama, desk }))); }
 
 // Popup perintah: muncul saat teks diawali "/". Mengetik huruf akan menyaring daftar.
@@ -82,11 +82,63 @@ function jalankanSlash(cmd, arg) {
     return;
   }
   if (cmd === "absen" || cmd === "izin") { location.href = dashboardUrl(); return; }
+  if (cmd === "telat") { laporTelat(arg); return; }
+  if (cmd === "jadwal") { tampilJadwal(false); return; }
+  if (cmd === "jadwalbesok") { tampilJadwal(true); return; }
   if (cmd === "pengumuman") {
     if (!isAdmin()) { toast("Hanya pengurus atau sekretaris"); return; }
     location.href = dashboardUrl();
     return;
   }
+}
+
+function tanggalWib(tambahHari) {
+  const d = new Date(Date.now() + 7 * 3600000);
+  if (tambahHari) d.setUTCDate(d.getUTCDate() + tambahHari);
+  return d.toISOString().slice(0, 10);
+}
+
+// /telat alasan: anggota melapor akan telat. Pengurus: /telat daftar untuk melihat laporan hari ini.
+async function laporTelat(arg) {
+  const tgl = tanggalWib(0);
+  if (arg === "daftar") {
+    if (!isAdmin()) { toast("Hanya pengurus atau sekretaris"); return; }
+    try {
+      const snap = await getDocs(query(collection(db, "laporan_telat"), where("date", "==", tgl), limit(50)));
+      const nama = snap.docs.map(d => d.data().nama || "-");
+      toast(nama.length ? "Telat hari ini (" + nama.length + "): " + nama.slice(0, 5).join(", ") : "Belum ada laporan telat hari ini");
+    } catch (e) { toast("Gagal memuat (" + (e.code || "error") + ")"); }
+    return;
+  }
+  if (!arg) { toast("Tulis alasannya, misal: /telat macet"); return; }
+  try {
+    await addDoc(collection(db, "laporan_telat"), {
+      user_id: profil.user_id,
+      nama: profil.nama || profil.user_id,
+      date: tgl,
+      alasan: arg.slice(0, 120),
+      created_at: serverTimestamp()
+    });
+    toast("Laporan telat tercatat");
+  } catch (e) { toast("Gagal melapor (" + (e.code || "error") + ")"); }
+}
+
+// /jadwal: hari kegiatan yang sudah tercatat. /jadwalbesok: cek apakah besok sudah tercatat.
+async function tampilJadwal(besok) {
+  try {
+    if (besok) {
+      const t = tanggalWib(1);
+      const ada = (await getDoc(doc(db, "activity_days", t))).exists();
+      toast(ada ? "Besok (" + t + ") sudah tercatat sebagai hari kegiatan" : "Besok (" + t + ") belum tercatat sebagai hari kegiatan");
+      return;
+    }
+    const snap = await getDocs(query(collection(db, "activity_days"), orderBy("date", "desc"), limit(7)));
+    const tgl = tanggalWib(0);
+    const daftar = snap.docs.map(d => d.data().date || d.id);
+    if (!daftar.length) { toast("Belum ada hari kegiatan yang tercatat"); return; }
+    const hariIni = daftar.includes(tgl) ? "Hari ini ada kegiatan. " : "Hari ini belum tercatat sebagai kegiatan. ";
+    toast(hariIni + "Terakhir: " + daftar.join(", "));
+  } catch (e) { toast("Gagal memuat jadwal (" + (e.code || "error") + ")"); }
 }
 
 // /cari kata: lompat ke pesan terakhir yang memuat kata itu.
