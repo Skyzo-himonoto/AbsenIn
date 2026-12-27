@@ -22,7 +22,7 @@ const SLASH = [
   { cat: "Jadwal & kegiatan", items: [["jadwal","lihat jadwal"],["jadwalbesok","jadwal besok"],["buatkegiatan","buat kegiatan baru"],["ingatkan","pasang pengingat"]] },
   { cat: "Umum", items: [["pengumuman","buat pengumuman"],["poll","buat voting"],["pin","sematkan pesan"],["cari","cari pesan"],["bersihin","bersihkan obrolan"],["help","semua perintah"]] }
 ];
-const SLASH_AKTIF = new Set(["record"]);
+const SLASH_AKTIF = new Set(["record", "help", "cari", "pin", "profil", "bersihin", "rekap", "rekapminggu", "list", "absen", "izin", "pengumuman"]);
 function semuaSlash() { return SLASH.flatMap(g => g.items.map(([nama, desk]) => ({ cat: g.cat, nama, desk }))); }
 
 // Popup perintah: muncul saat teks diawali "/". Mengetik huruf akan menyaring daftar.
@@ -58,6 +58,50 @@ function updateSlash() {
   box.hidden = false;
 }
 $("isi").addEventListener("input", updateSlash);
+
+// Menjalankan perintah "/" yang sudah aktif.
+function jalankanSlash(cmd, arg) {
+  if (cmd === "help") { $("isi").value = "/"; $("isi").focus(); updateSlash(); return; }
+  if (cmd === "cari") { cariPesan(arg); return; }
+  if (cmd === "pin") {
+    if (!isAdmin()) { toast("Hanya pengurus atau sekretaris"); return; }
+    const p = pesan.filter(x => !diblokir.has(x.user_id)).pop();
+    if (!p) { toast("Belum ada pesan"); return; }
+    sematkan(p);
+    return;
+  }
+  if (cmd === "profil") { bukaProfil(profil.user_id); return; }
+  if (cmd === "bersihin") {
+    try { localStorage.removeItem(KUNCI_CACHE); } catch (e) { /* abaikan */ }
+    toast("Cache obrolan dibersihkan");
+    return;
+  }
+  if (cmd === "rekap" || cmd === "rekapminggu" || cmd === "list") {
+    if (!isAdmin()) { toast("Hanya pengurus atau sekretaris"); return; }
+    location.href = "rekap.html";
+    return;
+  }
+  if (cmd === "absen" || cmd === "izin") { location.href = dashboardUrl(); return; }
+  if (cmd === "pengumuman") {
+    if (!isAdmin()) { toast("Hanya pengurus atau sekretaris"); return; }
+    location.href = dashboardUrl();
+    return;
+  }
+}
+
+// /cari kata: lompat ke pesan terakhir yang memuat kata itu.
+function cariPesan(kata) {
+  const q = String(kata || "").trim().toLowerCase();
+  if (!q) { toast("Contoh: /cari absen"); return; }
+  const hit = pesan.filter(p => !diblokir.has(p.user_id) && String(p.text || "").toLowerCase().includes(q)).pop();
+  if (!hit) { toast("Tidak ada pesan dengan kata itu"); return; }
+  const row = document.querySelector('#pesan [data-id="' + hit.id + '"]');
+  if (row) {
+    row.scrollIntoView({ block: "center", behavior: "smooth" });
+    row.classList.add("ob-hit");
+    setTimeout(() => row.classList.remove("ob-hit"), 1600);
+  }
+}
 const EMOJI = ["👍", "❤️", "😂", "😮", "😢"];
 let fileDipilih = null, previewUrl = "";
 
@@ -441,6 +485,7 @@ function tampilPesan() {
     const mine = p.user_id === saya;
     const row = document.createElement("div");
     row.className = "ob-row" + (mine ? " saya" : "");
+    row.dataset.id = p.id;
     const lampiran = p.file ? bagianFile(p.file) : (p.fotoAda ? '<div class="ob-quote">Lampiran</div>' : "");
     row.innerHTML =
       (mine ? "" : avatarHtml(p)) +
@@ -730,10 +775,11 @@ $("kirimForm").addEventListener("submit", async e => {
     const ada = semuaSlash().find(x => x.nama === cmd);
     $("slashBox").hidden = true;
     if (!ada) { toast("Perintah tidak dikenal. Ketik / untuk daftar."); return; }
-    if (!SLASH_AKTIF.has(cmd)) {
-      toast("Fitur /" + cmd + " belum aktif");
+    if (cmd !== "record") {
       $("isi").value = "";
       updateTombolKirim();
+      if (!SLASH_AKTIF.has(cmd)) { toast("Fitur /" + cmd + " belum aktif"); return; }
+      jalankanSlash(cmd, teks.slice(1 + cmd.length).trim());
       return;
     }
   }
