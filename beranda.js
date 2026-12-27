@@ -9,18 +9,6 @@ const fmtWaktu = ts => { const d = ts && ts.toDate ? ts.toDate() : null; return 
 function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 const reduce = () => (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || document.documentElement.classList.contains("lite");
 
-// Daftar absen di beranda: tiap baris diberi foto anggota jika ada.
-let absenTerakhir = [], fotoMap = {}, kAktivitasRef = null;
-function renderAktivitas() {
-  if (!kAktivitasRef) return;
-  const baris = absenTerakhir.slice(0, 5).map(a => ({
-    teks: `${a.nama || a.user_id || "-"} · ${a.status || "-"} · ${a.date || ""} ${a.time || ""}`,
-    foto: fotoMap[a.user_id] || ""
-  }));
-  kAktivitasRef.querySelectorAll(".bh-list").forEach(x => x.remove());
-  kAktivitasRef.append(listDaftar(baris, "Belum ada absen."));
-}
-
 function kartu(judul, i) {
   const c = el("section", "card bh-card");
   c.style.setProperty("--i", String(i));
@@ -52,13 +40,26 @@ function tampilSetiapKartu(wrap) {
   });
 }
 
+// Titik bulat per hari: ukuran mengikuti jumlah hadir. Bisa digulir ke samping kalau harinya banyak.
+(function pasangGrafikBulat() {
+  if (document.getElementById("bhBulatCss")) return;
+  const st = document.createElement("style");
+  st.id = "bhBulatCss";
+  st.textContent = ".bh-bars{gap:4px!important;overflow-x:auto;align-items:flex-end;padding-bottom:2px}" +
+    ".bh-col{flex:0 0 auto!important;min-width:22px}" +
+    ".bh-bar{max-width:none!important;flex:0 0 auto;border-radius:50%!important}" +
+    ".bh-lbl{font-size:10px;white-space:nowrap}";
+  document.head.appendChild(st);
+})();
 function barGrafik(items) {
   const maks = Math.max(1, ...items.map(x => x.n));
   const bars = el("div", "bh-bars");
   items.forEach(it => {
     const col = el("div", "bh-col");
     const b = el("div", "bh-bar");
-    b.style.height = Math.max(4, Math.round((it.n / maks) * 100)) + "%";
+    const d = it.n > 0 ? Math.round(8 + (it.n / maks) * 16) : 8;
+    b.style.width = d + "px";
+    b.style.height = d + "px";
     b.title = `${it.n} hadir`;
     col.append(b, el("div", "bh-lbl", it.label));
     bars.append(col);
@@ -69,23 +70,7 @@ function barGrafik(items) {
 function listDaftar(items, kosong) {
   const box = el("div", "bh-list");
   if (!items.length) box.append(el("div", "bh-row muted", kosong));
-  items.forEach(t => {
-    const row = el("div", "bh-row");
-    if (t && typeof t === "object") {
-      row.style.cssText = "display:flex;align-items:center;gap:8px";
-      if (t.foto) {
-        const img = document.createElement("img");
-        img.alt = "";
-        img.src = t.foto;
-        img.style.cssText = "width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px";
-        row.append(img);
-      }
-      row.append(el("span", "", t.teks));
-    } else {
-      row.textContent = t;
-    }
-    box.append(row);
-  });
+  items.forEach(t => box.append(el("div", "bh-row", t)));
   return box;
 }
 
@@ -121,16 +106,9 @@ async function mulai(u) {
       kGrafik.querySelectorAll(".bh-bars,.bh-empty").forEach(x => x.remove());
       kGrafik.append(data.length ? barGrafik(hari) : el("div", "bh-empty muted", "Belum ada data kehadiran."));
     }
-    absenTerakhir = data;
-    kAktivitasRef = kAktivitas;
-    renderAktivitas();
-  }, () => {});
-
-  // Foto anggota (dari profil publik), dipakai di daftar absen.
-  onSnapshot(collection(db, "profil_publik"), snap => {
-    fotoMap = {};
-    snap.docs.forEach(d => { const x = d.data(); if (x.avatar_url) fotoMap[d.id] = x.avatar_url; });
-    renderAktivitas();
+    const baris = data.slice(0, 5).map(a => `${a.nama || a.user_id || "-"} · ${a.status || "-"} · ${a.date || ""} ${a.time || ""}`);
+    kAktivitas.querySelectorAll(".bh-list").forEach(x => x.remove());
+    kAktivitas.append(listDaftar(baris, "Belum ada absen."));
   }, () => {});
 
   // Pengumuman (real-time)
