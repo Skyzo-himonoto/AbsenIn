@@ -124,23 +124,22 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
   }
   function attachGeserHub(sh) {
     if (!sh) return;
-    sh.querySelectorAll(".hub-handle, .hub-head").forEach(el => { el.style.touchAction = "none"; });
-    sh.addEventListener("pointerdown", e => {
-      if (e.target.closest("input")) return;
-      const dariKepala = !!e.target.closest(".hub-handle, .hub-head");
-      // Di isi yang bisa digulir, geser hanya dari kepala menu supaya gulir tetap normal.
-      if (!dariKepala && sh.scrollHeight > sh.clientHeight + 1) return;
-      hg = { x0: e.clientX, y0: e.clientY, dy: 0, aktif: false };
+    // Gesture HANYA dari kepala menu (handle & judul). Isi menu tidak ikut, jadi scroll dan tap tetap normal.
+    sh.querySelectorAll(".hub-handle, .hub-head").forEach(el => {
+      el.style.touchAction = "none";
+      el.addEventListener("pointerdown", e => {
+        hg = { el, x0: e.clientX, y0: e.clientY, dy: 0, aktif: false, id: e.pointerId };
+      });
     });
     sh.addEventListener("pointermove", e => {
       if (!hg) return;
       const mentah = e.clientY - hg.y0;
       if (!hg.aktif) {
-        if (Math.abs(e.clientX - hg.x0) > 8 && Math.abs(e.clientX - hg.x0) > mentah) { hg = null; return; }
         if (mentah < 8) return;
         hg.aktif = true;
-        sh.setPointerCapture(e.pointerId);
+        hg.el.setPointerCapture(hg.id);
         sh.style.transition = "none";
+        sh.style.userSelect = "none";
       }
       hg.dy = Math.max(0, mentah);
       letakHub(sh, hg.dy, Math.min(1, hg.dy / (sh.offsetHeight * 0.6)));
@@ -149,6 +148,7 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
       if (!hg) return;
       const g = hg;
       hg = null;
+      sh.style.userSelect = "";
       if (!g.aktif) return;
       const tepiAtas = sh.getBoundingClientRect().top;
       if (tepiAtas > innerHeight * 0.5) {
