@@ -81,7 +81,8 @@ function jalankanSlash(cmd, arg) {
     location.href = "rekap.html";
     return;
   }
-  if (cmd === "absen" || cmd === "izin") { location.href = dashboardUrl(); return; }
+  if (cmd === "absen") { location.href = dashboardUrl(); return; }
+  if (cmd === "izin") { ajukanIzin(arg); return; }
   if (cmd === "telat") { laporTelat(arg); return; }
   if (cmd === "jadwal") { tampilJadwal(false); return; }
   if (cmd === "jadwalbesok") { tampilJadwal(true); return; }
@@ -96,6 +97,23 @@ function tanggalWib(tambahHari) {
   const d = new Date(Date.now() + 7 * 3600000);
   if (tambahHari) d.setUTCDate(d.getUTCDate() + tambahHari);
   return d.toISOString().slice(0, 10);
+}
+
+// /izin alasan: mengajukan izin ke data izin (leave_requests). Muncul di "Verifikasi izin" pengurus.
+async function ajukanIzin(arg) {
+  if (!arg) { toast("Tulis alasannya, misal: /izin sakit"); return; }
+  try {
+    await addDoc(collection(db, "leave_requests"), {
+      user_id: profil.user_id,
+      nama: profil.nama || profil.user_id,
+      date: tanggalWib(0),
+      reason: arg.slice(0, 60),
+      detail: arg.slice(0, 500),
+      status: "Menunggu",
+      created_at: serverTimestamp()
+    });
+    toast("Izin diajukan. Menunggu verifikasi pengurus.");
+  } catch (e) { toast("Gagal mengajukan izin (" + (e.code || "error") + ")"); }
 }
 
 // /telat alasan: anggota melapor akan telat. Pengurus: /telat daftar untuk melihat laporan hari ini.
