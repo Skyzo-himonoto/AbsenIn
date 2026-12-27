@@ -93,13 +93,13 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
   // Lepas dengan tepi atas di bawah tengah layar: menu tutup. Di atas tengah: kembali dengan spring.
   let hg = null;
   function letakHub(sh, dy, p) {
-    sh.style.transform = "translateY(" + dy + "px) scale(" + (1 - 0.08 * p) + ")";
+    sh.style.setProperty("transform", "translateY(" + dy + "px) scale(" + (1 - 0.08 * p) + ")", "important");
     sh.style.borderRadius = (24 + 8 * p) + "px";
   }
   function resetHubSheet() {
     const sh = document.querySelector("#hubWrap .hub-sheet");
     if (!sh) return;
-    sh.style.transform = "";
+    sh.style.removeProperty("transform");
     sh.style.borderRadius = "";
     sh.style.transition = "";
   }
@@ -129,16 +129,17 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     sh.querySelectorAll(".hub-handle, .hub-head").forEach(el => {
       el.style.touchAction = "none";
       el.addEventListener("pointerdown", e => {
+        // Sentuh di kepala: langsung tangkap pointer dan matikan transisi, supaya jari dan sheet selalu sinkron.
         hg = { x0: e.clientX, y0: e.clientY, dy: 0, aktif: false, id: e.pointerId };
+        sh.style.transition = "none";
+        try { el.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
       });
       el.addEventListener("pointermove", e => {
         if (!hg || hg.id !== e.pointerId) return;
         const mentah = e.clientY - hg.y0;
         if (!hg.aktif) {
-          if (mentah < 8) return;
+          if (mentah < 4) return;
           hg.aktif = true;
-          el.setPointerCapture(e.pointerId);
-          sh.style.transition = "none";
           sh.style.userSelect = "none";
         }
         hg.dy = Math.max(0, mentah);
