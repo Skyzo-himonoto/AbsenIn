@@ -43,7 +43,7 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     const wrap = document.createElement("div");
     wrap.id = "hubWrap"; wrap.hidden = true;
     wrap.innerHTML = `<div class="hub-bg"></div>
-      <div class="hub-sheet" role="dialog" aria-label="Menu">
+      <div class="hub-sheet" role="dialog" aria-label="Menu"><button class="hub-slash" type="button" aria-label="Tutup menu" style="position:absolute;top:12px;right:14px;background:none;border:0;padding:6px;margin:0;cursor:pointer;color:#111;line-height:0;z-index:2;box-shadow:none"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#111" stroke-width="2.2" stroke-linecap="round"><path d="M5 19 10 5"/><path d="M10 19 15 5"/><path d="M15 19 20 5"/></svg></button>
         <div class="hub-handle"></div>
         <div class="hub-head">
           <div><div class="hub-title">Menu</div><div class="hub-sub">Semua halaman dan pengaturan</div></div>
@@ -59,7 +59,7 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     wrap.querySelector(".hub-bg").onclick = closeHub;
     wrap.querySelector("#hubFull").onclick = () => runNative(() => navSet && navSet.click());
     wrap.querySelector("#hubSearch").oninput = e => render(e.target.value);
-    attachGeserHub(wrap.querySelector(".hub-sheet"));
+    wrap.querySelector(".hub-slash").onclick = closeHub;
     return wrap;
   }
 
@@ -89,83 +89,11 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     document.querySelectorAll(".hub-sec").forEach((h,i) => { h.hidden = (i===0 && !nav.length) || (i===1 && !kat.length); });
   }
 
-  // ===== Geser menu: tarik ke bawah, menu mengecil mengikuti jari =====
-  // Lepas dengan tepi atas di bawah tengah layar: menu tutup. Di atas tengah: kembali dengan spring.
-  let hg = null;
-  function letakHub(sh, dy, p) {
-    sh.style.setProperty("transform", "translateY(" + dy + "px) scale(" + (1 - 0.08 * p) + ")", "important");
-    sh.style.borderRadius = (24 + 8 * p) + "px";
-  }
-  function resetHubSheet() {
-    const sh = document.querySelector("#hubWrap .hub-sheet");
-    if (!sh) return;
-    sh.style.removeProperty("transform");
-    sh.style.borderRadius = "";
-    sh.style.transition = "";
-  }
-  function pegasHub(sh, dyAwal, target, selesai) {
-    let x = dyAwal, v = 0, last = performance.now();
-    const k = 320, c = 28;
-    const langkah = now => {
-      const dt = Math.min(0.032, (now - last) / 1000);
-      last = now;
-      const a = -k * (x - target) - c * v;
-      v += a * dt;
-      x += v * dt;
-      letakHub(sh, x, Math.min(1, Math.max(0, x / (sh.offsetHeight * 0.6))));
-      if (Math.abs(x - target) < 0.5 && Math.abs(v) < 0.5) {
-        letakHub(sh, target, target > 0 ? 1 : 0);
-        if (selesai) selesai();
-        return;
-      }
-      requestAnimationFrame(langkah);
-    };
-    requestAnimationFrame(langkah);
-  }
-  function attachGeserHub(sh) {
-    if (!sh || sh.dataset.geser === "1") return;
-    sh.dataset.geser = "1";
-    // Gesture hanya dipasang di kepala menu (handle & judul). Isi menu tidak disentuh: scroll dan tap normal.
-    sh.querySelectorAll(".hub-handle, .hub-head").forEach(el => {
-      el.style.touchAction = "none";
-      el.addEventListener("pointerdown", e => {
-        // Sentuh di kepala: langsung tangkap pointer dan matikan transisi, supaya jari dan sheet selalu sinkron.
-        hg = { x0: e.clientX, y0: e.clientY, dy: 0, aktif: false, id: e.pointerId };
-        sh.style.transition = "none";
-        try { el.setPointerCapture(e.pointerId); } catch (err) { /* abaikan */ }
-      });
-      el.addEventListener("pointermove", e => {
-        if (!hg || hg.id !== e.pointerId) return;
-        const mentah = e.clientY - hg.y0;
-        if (!hg.aktif) {
-          if (mentah < 4) return;
-          hg.aktif = true;
-          sh.style.userSelect = "none";
-        }
-        hg.dy = Math.max(0, mentah);
-        letakHub(sh, hg.dy, Math.min(1, hg.dy / (sh.offsetHeight * 0.6)));
-      });
-      const lepas = e => {
-        if (!hg || hg.id !== e.pointerId) return;
-        const g = hg;
-        hg = null;
-        sh.style.userSelect = "";
-        if (!g.aktif) return;
-        if (sh.getBoundingClientRect().top > innerHeight * 0.5) {
-          pegasHub(sh, g.dy, sh.offsetHeight + 80, () => closeHub());
-        } else {
-          pegasHub(sh, g.dy, 0, () => { sh.style.transition = ""; });
-        }
-      };
-      el.addEventListener("pointerup", lepas);
-      el.addEventListener("pointercancel", lepas);
-    });
-  }
-
   function openHub(){
     const wrap = document.getElementById("hubWrap") || buildHub();
     wrap.hidden = false;
-    resetHubSheet();
+    const shSlash = wrap.querySelector(".hub-sheet");
+    if (shSlash && getComputedStyle(shSlash).position === "static") shSlash.style.position = "relative";
     document.getElementById("hubSearch").value = "";
     render("");
     requestAnimationFrame(() => wrap.classList.add("open"));
