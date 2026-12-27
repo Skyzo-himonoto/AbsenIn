@@ -68,10 +68,20 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     if (it.key === "notifikasi") return "#E74C3C";
     return PALET_HUB[idx % PALET_HUB.length];
   }
+  // Aturan warna ditulis sekali dan diprioritaskan di atas CSS bawaan menu.
+  (function pasangWarnaHub() {
+    if (document.getElementById("hubWarnaCss")) return;
+    const st = document.createElement("style");
+    st.id = "hubWarnaCss";
+    st.textContent = ".hub-item .hub-ic{background:var(--wb)!important;color:var(--w)!important}" +
+      ".hub-item .hub-ic svg{stroke:var(--w)!important}" +
+      ".hub-item{border-left:4px solid var(--w)!important}";
+    document.head.appendChild(st);
+  })();
   function cardHTML(it, idx, kind){
     const w = warnaHub(it, idx);
-    return `<button class="hub-item" type="button" data-kind="${kind}" data-i="${idx}">
-      <span class="hub-ic" style="background:${w}22;color:${w}">${it.ic}</span>
+    return `<button class="hub-item" type="button" data-kind="${kind}" data-i="${idx}" style="--w:${w};--wb:${w}22">
+      <span class="hub-ic">${it.ic}</span>
       <span class="hub-tx"><b>${it.t}</b><small>${it.s}</small></span>
       <span class="hub-ch">›</span></button>`;
   }
