@@ -14,6 +14,16 @@
   html,body{height:100%;margin:0}
   body{background:var(--bg);color:var(--ink);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
   .ob{display:flex;flex-direction:column;height:100dvh;max-width:760px;margin:0 auto;position:relative}
+  .ob-prof-card{padding:0;overflow:hidden;position:relative;min-height:72vh;display:flex;flex-direction:column;justify-content:flex-end;color:#fff;background:#111}
+  .ob-prof-cover{position:absolute;inset:0;background:#222 center/cover no-repeat}
+  .ob-prof-cover::after{content:"";position:absolute;inset:0;background:linear-gradient(to bottom,rgba(0,0,0,.2),rgba(0,0,0,.88))}
+  .ob-prof-isi{position:relative;z-index:1;text-align:center;padding:24px 20px 22px}
+  .ob-prof-nama{margin:14px 0 2px;font-size:20px;color:#fff}
+  .ob-prof-id{color:rgba(255,255,255,.7);font-size:13px}
+  .ob-prof-bio{margin:12px 6px 0;font-size:15px;color:#fff}
+  .ob-prof-riwayat{margin:16px auto 0;background:rgba(255,255,255,.16);border-radius:14px;padding:10px 16px;font-size:14px;color:#fff;display:inline-block}
+  .ob-prof-riwayat[hidden]{display:none}
+  .ob-prof-isi .ob-cancel{margin-top:18px}
   .ob-jump{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:84px;width:40px;height:40px;border-radius:50%;border:0;background:var(--me);color:#fff;font-size:18px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;z-index:5}
   .ob-jump.on{display:flex}
   .ob-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:.5px solid var(--line);position:sticky;top:0;z-index:4}
@@ -146,14 +156,15 @@
 </div>
 
 <div class="ob-sheet" id="sheetProfil" role="dialog" aria-label="Profil">
-  <div class="ob-card" style="padding:0;overflow:hidden">
-    <div id="pfCover" style="height:110px;background:linear-gradient(135deg,#ffd9a8,#ffb36b) center/cover no-repeat"></div>
-    <div style="padding:0 18px 18px;margin-top:-42px;text-align:center">
+  <div class="ob-card ob-prof-card">
+    <div id="pfCover" class="ob-prof-cover"></div>
+    <div class="ob-prof-isi">
       <div id="pfFoto" class="ob-prof-foto"></div>
-      <h2 id="pfNama" style="margin:10px 0 2px;font-size:18px"></h2>
-      <div id="pfId" style="color:var(--mut);font-size:13px"></div>
-      <p id="pfBioTxt" style="margin:12px 4px 0;font-size:14px"></p>
-      <button class="ob-cancel" id="tutupProfil" type="button" style="margin-top:14px">Tutup</button>
+      <h2 id="pfNama" class="ob-prof-nama"></h2>
+      <div id="pfId" class="ob-prof-id"></div>
+      <p id="pfBioTxt" class="ob-prof-bio"></p>
+      <div id="pfRiwayat" class="ob-prof-riwayat" hidden></div>
+      <button class="ob-cancel" id="tutupProfil" type="button">Tutup</button>
     </div>
   </div>
 </div>

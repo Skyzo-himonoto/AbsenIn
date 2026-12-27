@@ -3,7 +3,7 @@ import { auth, db, API_BASE } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   collection, doc, getDoc, addDoc, deleteDoc, setDoc, query, orderBy, limit,
-  onSnapshot, serverTimestamp
+  onSnapshot, serverTimestamp, getDocs, where
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -88,6 +88,30 @@ function avatarHtml(p) {
   if (pr && pr.avatar_url) return '<div class="ob-av ob-av-foto"><img alt="" src="' + esc(pr.avatar_url) + '"></div>';
   return '<div class="ob-av">' + esc(inisial((pr && (pr.display_name || pr.nama)) || p.nama || p.user_id)) + "</div>";
 }
+// Riwayat kehadiran bulan ini: hanya pemilik akun dan pengurus (sesuai aturan Firestore).
+async function muatRiwayat(userId) {
+  const box = $("pfRiwayat");
+  const boleh = !!profil && (profil.user_id === userId || ["PENGURUS", "SEKRETARIS"].includes(profil.role));
+  box.hidden = !boleh;
+  if (!boleh) return;
+  box.textContent = "Memuat riwayat…";
+  try {
+    const ym = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 7);
+    const s = await getDocs(query(collection(db, "attendances"), where("user_id", "==", userId), limit(400)));
+    let hadir = 0, telat = 0;
+    s.docs.forEach(d => {
+      const a = d.data();
+      if (String(a.date || "").startsWith(ym)) {
+        if (a.status === "Hadir") hadir++;
+        else if (a.status === "Telat") telat++;
+      }
+    });
+    box.innerHTML = "<b>Bulan ini</b>: " + hadir + " hadir · " + telat + " telat";
+  } catch (e) {
+    box.textContent = "Riwayat belum bisa dimuat.";
+  }
+}
+
 // Kartu profil saat avatar ditekan. Background & bio: publik untuk semua, pengurus/sekretaris selalu bisa melihat.
 function bukaProfil(userId) {
   const pr = profilPublik[userId] || {};
@@ -103,6 +127,7 @@ function bukaProfil(userId) {
   const bio = bolehDetail ? (dt.bio || pr.bio || "") : "";
   $("pfCover").style.backgroundImage = cover ? "url(" + JSON.stringify(cover) + ")" : "none";
   $("pfBioTxt").textContent = bolehDetail ? (bio || "Belum ada bio.") : "Profil ini privat.";
+  muatRiwayat(userId);
   bukaSheet("sheetProfil");
 }
 
@@ -456,10 +481,21 @@ if (!localStorage.getItem("absenin_obrolan_hint")) {
   localStorage.setItem("absenin_obrolan_hint", "1");
 }
 
+// Kalau halaman belum siap dalam 8 detik, tampilkan pesan, jangan diam "Memuat...".
+function tampilGagal(teks) {
+  $("jumlahOnline").textContent = "Gagal memuat";
+  const box = $("errBox");
+  box.hidden = false;
+  box.textContent = teks + " Coba muat ulang, atau pastikan obrolan.html dan obrolan.js sudah versi terbaru.";
+}
+setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung."); }, 8000);
+
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "index.html"; return; }
   uid = user.uid;
-  const snap = await getDoc(doc(db, "users", uid));
+  let snap;
+  try { snap = await getDoc(doc(db, "users", uid)); }
+  catch (err) { tampilGagal("Gagal membaca akun (" + (err && (err.code || err.message) || "error") + ")."); return; }
   if (!snap.exists() || snap.data().status === "NONAKTIF") { location.href = "index.html"; return; }
   profil = { ...snap.data(), user_id: snap.data().user_id || "" };
   tampilPesan();
