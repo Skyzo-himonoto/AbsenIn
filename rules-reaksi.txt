@@ -1,0 +1,7 @@
+Di Firestore Rules, pada blok "match /obrolan/{id}", GANTI baris:
+      allow update: if false;
+dengan:
+      allow update: if signedIn() && profile().get("status", "") != "NONAKTIF"
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(["reaksi"])
+        && request.resource.data.reaksi is map;
+Lalu Publish.

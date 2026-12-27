@@ -3,7 +3,7 @@ import { auth, db, API_BASE } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
   collection, doc, getDoc, addDoc, deleteDoc, setDoc, query, orderBy, limit,
-  onSnapshot, serverTimestamp, getDocs, where
+  onSnapshot, serverTimestamp, getDocs, where, updateDoc
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
@@ -14,6 +14,7 @@ const KUNCI_TEMA = "absenin_theme_obrolan";
 let profil = null, uid = null, pesan = [], diblokir = new Set(), balasKe = null;
 let profilPublik = {}, profilDetail = {};
 let idTerakhir = null;
+const EMOJI = ["👍", "❤️", "😂", "😮", "😢"];
 let fileDipilih = null, previewUrl = "";
 
 function esc(s) {
@@ -82,6 +83,37 @@ function bagianFile(f) {
   return '<a class="ob-doc" href="' + esc(unduh) + '" target="_blank" rel="noopener">📄 <span>' + esc(f.nama || "Berkas") + "</span><small>" + ukuranTeks(f.ukuran) + "</small></a>";
 }
 
+// Reaksi emoji di bawah pesan. Setiap reaksi menyimpan UID yang menekannya.
+function reaksiHtml(p) {
+  const r = p.reaksi || {};
+  const chips = EMOJI.filter(e => (r[e] || []).length).map(e =>
+    '<button type="button" class="ob-chip' + ((r[e] || []).includes(uid) ? " me" : "") + '" data-emo="' + e + '" data-id="' + esc(p.id) + '">' + e + " " + (r[e] || []).length + "</button>"
+  ).join("");
+  return chips ? '<div class="ob-reaksi">' + chips + "</div>" : "";
+}
+async function toggleReaksi(id, emo) {
+  const p = pesan.find(x => x.id === id);
+  if (!p) return;
+  const r = JSON.parse(JSON.stringify(p.reaksi || {}));
+  const daftar = r[emo] || [];
+  r[emo] = daftar.includes(uid) ? daftar.filter(x => x !== uid) : [...daftar, uid];
+  if (!r[emo].length) delete r[emo];
+  try { await updateDoc(doc(db, "obrolan", id), { reaksi: r }); }
+  catch (e) { toast("Reaksi gagal (" + (e.code || "error") + ")"); }
+}
+function barReaksi(p) {
+  const bar = document.createElement("div");
+  bar.className = "ob-reaksi-bar";
+  EMOJI.forEach(e => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = e;
+    b.onclick = () => { tutupCtx(); toggleReaksi(p.id, e); };
+    bar.appendChild(b);
+  });
+  return bar;
+}
+
 // Foto anggota di avatar; kalau belum ada, tampilkan inisial.
 function avatarHtml(p) {
   const pr = profilPublik[p.user_id];
@@ -138,6 +170,10 @@ function dekatBawah() {
 }
 function tutupTurun() { $("btnTurun").classList.remove("on"); }
 function tampilTurun() { $("btnTurun").classList.add("on"); }
+$("pesan").addEventListener("click", e => {
+  const b = e.target.closest(".ob-chip");
+  if (b) toggleReaksi(b.dataset.id, b.dataset.emo);
+});
 $("btnTurun").onclick = () => { const b = $("pesan"); b.scrollTop = b.scrollHeight; tutupTurun(); };
 $("pesan").addEventListener("scroll", () => { if (dekatBawah()) tutupTurun(); }, { passive: true });
 
@@ -165,7 +201,7 @@ function tampilPesan() {
           (p.balas_ke ? '<div class="ob-quote">' + esc(p.balas_teks || "") + "</div>" : "") +
           lampiran +
           (p.text ? esc(p.text) : "") +
-        "</div>" +
+        "</div>" + reaksiHtml(p) +
       "</div>";
     pasangTekan(row.querySelector(".ob-bub"), p);
     const av = row.querySelector(".ob-av"); if (av) av.onclick = () => bukaProfil(p.user_id);
@@ -211,6 +247,7 @@ function bukaMenuPesan(p, bubbleEl) {
   prev.style.left = mine ? "auto" : Math.max(12, r.left) + "px";
   prev.style.right = mine ? Math.max(12, innerWidth - r.right) + "px" : "auto";
   menu.innerHTML = "";
+  menu.appendChild(barReaksi(p));
   const aksi = [{ label: "Balas", fn: () => setBalas(p) }];
   if (p.text) aksi.push({ label: "Salin", fn: () => salin(p.text) });
   if (!mine) {
