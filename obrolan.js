@@ -14,6 +14,50 @@ const KUNCI_TEMA = "absenin_theme_obrolan";
 let profil = null, uid = null, pesan = [], diblokir = new Set(), balasKe = null;
 let profilPublik = {}, profilDetail = {};
 let idTerakhir = null;
+
+// Daftar perintah "/" per kategori. Hanya yang sudah punya aksi di SLASH_AKTIF; sisanya belum aktif.
+const SLASH = [
+  { cat: "Absensi", items: [["record","catat kegiatan"],["absen","isi absen hari ini"],["rekap","rekap bulan ini"],["rekapminggu","rekap minggu ini"],["izin","ajukan izin"],["telat","lapor telat"]] },
+  { cat: "Anggota", items: [["tambah","tambah pengurus"],["hapus","hapus anggota"],["list","daftar anggota"],["profil","lihat profil anggota"],["jabatan","atur jabatan"]] },
+  { cat: "Jadwal & kegiatan", items: [["jadwal","lihat jadwal"],["jadwalbesok","jadwal besok"],["buatkegiatan","buat kegiatan baru"],["ingatkan","pasang pengingat"]] },
+  { cat: "Umum", items: [["pengumuman","buat pengumuman"],["poll","buat voting"],["pin","sematkan pesan"],["cari","cari pesan"],["bersihin","bersihkan obrolan"],["help","semua perintah"]] }
+];
+const SLASH_AKTIF = new Set(["record"]);
+function semuaSlash() { return SLASH.flatMap(g => g.items.map(([nama, desk]) => ({ cat: g.cat, nama, desk }))); }
+
+// Popup perintah: muncul saat teks diawali "/". Mengetik huruf akan menyaring daftar.
+function updateSlash() {
+  const teks = $("isi").value;
+  const box = $("slashBox");
+  if (!teks.startsWith("/") || /\s/.test(teks)) { box.hidden = true; return; }
+  const q = teks.slice(1).toLowerCase();
+  const hasil = semuaSlash().filter(x => !q || x.nama.startsWith(q));
+  box.innerHTML = "";
+  if (!hasil.length) { box.hidden = true; return; }
+  let kategori = "";
+  hasil.forEach(x => {
+    if (!q && x.cat !== kategori) {
+      kategori = x.cat;
+      const h = document.createElement("div");
+      h.className = "ob-slash-cat";
+      h.textContent = x.cat;
+      box.append(h);
+    }
+    const b = document.createElement("button");
+    b.type = "button";
+    b.className = "ob-slash-item";
+    b.innerHTML = "<b>/" + esc(x.nama) + "</b> <span>— " + esc(x.desk) + (SLASH_AKTIF.has(x.nama) ? "" : " (belum aktif)") + "</span>";
+    b.onclick = () => {
+      $("isi").value = "/" + x.nama + " ";
+      $("isi").focus();
+      box.hidden = true;
+      updateTombolKirim();
+    };
+    box.append(b);
+  });
+  box.hidden = false;
+}
+$("isi").addEventListener("input", updateSlash);
 const EMOJI = ["👍", "❤️", "😂", "😮", "😢"];
 let fileDipilih = null, previewUrl = "";
 
@@ -681,6 +725,18 @@ $("isi").addEventListener("keydown", e => {
 $("kirimForm").addEventListener("submit", async e => {
   e.preventDefault();
   const teks = $("isi").value.trim();
+  if (teks.startsWith("/")) {
+    const cmd = teks.slice(1).split(/\s+/)[0].toLowerCase();
+    const ada = semuaSlash().find(x => x.nama === cmd);
+    $("slashBox").hidden = true;
+    if (!ada) { toast("Perintah tidak dikenal. Ketik / untuk daftar."); return; }
+    if (!SLASH_AKTIF.has(cmd)) {
+      toast("Fitur /" + cmd + " belum aktif");
+      $("isi").value = "";
+      updateTombolKirim();
+      return;
+    }
+  }
   if ((!teks && !fileDipilih) || teks.length > BATAS || !profil) return;
   const btn = $("btnKirim");
   btn.disabled = true;

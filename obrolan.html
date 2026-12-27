@@ -54,6 +54,12 @@
   .ob-lencana[hidden]{display:none}
   .ob-badge{background:rgba(255,255,255,.16);color:#fff;border-radius:999px;padding:4px 10px;font-size:12px}
   .ob-prof-card{touch-action:none;will-change:transform;transform-origin:50% 100%}
+  .ob-slash{position:absolute;left:12px;right:12px;bottom:72px;max-height:50vh;overflow-y:auto;background:var(--bar);border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.25);padding:6px 0;z-index:6;border:.5px solid var(--line)}
+  .ob-slash[hidden]{display:none}
+  .ob-slash-cat{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:8px 14px 4px}
+  .ob-slash-item{display:block;width:100%;text-align:left;background:none;border:0;padding:9px 14px;font-size:14px;color:var(--ink);cursor:pointer}
+  .ob-slash-item b{font-weight:600}
+  .ob-slash-item span{color:var(--mut)}
   .ob-jump{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:84px;width:40px;height:40px;border-radius:50%;border:0;background:var(--me);color:#fff;font-size:18px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;z-index:5}
   .ob-jump.on{display:flex}
   .ob-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:.5px solid var(--line);position:sticky;top:0;z-index:4}
@@ -139,6 +145,7 @@
   <button class="ob-jump" id="btnTurun" type="button" aria-label="Lihat pesan baru">&#8595;</button>
   <div class="ob-prev" id="prevBox"><img id="prevImg" alt=""><span id="prevNama"></span><button type="button" id="batalFoto">Hapus</button></div>
   <div class="ob-balas" id="balasBar"><span id="infoBalas"></span><button type="button" id="batalBalas">Batal</button></div>
+  <div class="ob-slash" id="slashBox" hidden></div>
   <form class="ob-foot" id="kirimForm" autocomplete="off">
     <button class="ob-attach" id="btnFoto" type="button" aria-label="Kirim foto">＋</button>
     <input type="file" id="fileFoto" accept="image/*,video/*,.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.txt,.zip" hidden>
