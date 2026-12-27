@@ -123,42 +123,42 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     requestAnimationFrame(langkah);
   }
   function attachGeserHub(sh) {
-    if (!sh) return;
-    // Gesture HANYA dari kepala menu (handle & judul). Isi menu tidak ikut, jadi scroll dan tap tetap normal.
+    if (!sh || sh.dataset.geser === "1") return;
+    sh.dataset.geser = "1";
+    // Gesture hanya dipasang di kepala menu (handle & judul). Isi menu tidak disentuh: scroll dan tap normal.
     sh.querySelectorAll(".hub-handle, .hub-head").forEach(el => {
       el.style.touchAction = "none";
       el.addEventListener("pointerdown", e => {
-        hg = { el, x0: e.clientX, y0: e.clientY, dy: 0, aktif: false, id: e.pointerId };
+        hg = { x0: e.clientX, y0: e.clientY, dy: 0, aktif: false, id: e.pointerId };
       });
+      el.addEventListener("pointermove", e => {
+        if (!hg || hg.id !== e.pointerId) return;
+        const mentah = e.clientY - hg.y0;
+        if (!hg.aktif) {
+          if (mentah < 8) return;
+          hg.aktif = true;
+          el.setPointerCapture(e.pointerId);
+          sh.style.transition = "none";
+          sh.style.userSelect = "none";
+        }
+        hg.dy = Math.max(0, mentah);
+        letakHub(sh, hg.dy, Math.min(1, hg.dy / (sh.offsetHeight * 0.6)));
+      });
+      const lepas = e => {
+        if (!hg || hg.id !== e.pointerId) return;
+        const g = hg;
+        hg = null;
+        sh.style.userSelect = "";
+        if (!g.aktif) return;
+        if (sh.getBoundingClientRect().top > innerHeight * 0.5) {
+          pegasHub(sh, g.dy, sh.offsetHeight + 80, () => closeHub());
+        } else {
+          pegasHub(sh, g.dy, 0, () => { sh.style.transition = ""; });
+        }
+      };
+      el.addEventListener("pointerup", lepas);
+      el.addEventListener("pointercancel", lepas);
     });
-    sh.addEventListener("pointermove", e => {
-      if (!hg) return;
-      const mentah = e.clientY - hg.y0;
-      if (!hg.aktif) {
-        if (mentah < 8) return;
-        hg.aktif = true;
-        hg.el.setPointerCapture(hg.id);
-        sh.style.transition = "none";
-        sh.style.userSelect = "none";
-      }
-      hg.dy = Math.max(0, mentah);
-      letakHub(sh, hg.dy, Math.min(1, hg.dy / (sh.offsetHeight * 0.6)));
-    });
-    const lepas = () => {
-      if (!hg) return;
-      const g = hg;
-      hg = null;
-      sh.style.userSelect = "";
-      if (!g.aktif) return;
-      const tepiAtas = sh.getBoundingClientRect().top;
-      if (tepiAtas > innerHeight * 0.5) {
-        pegasHub(sh, g.dy, sh.offsetHeight + 80, () => closeHub());
-      } else {
-        pegasHub(sh, g.dy, 0, () => { sh.style.transition = ""; });
-      }
-    };
-    sh.addEventListener("pointerup", lepas);
-    sh.addEventListener("pointercancel", lepas);
   }
 
   function openHub(){
