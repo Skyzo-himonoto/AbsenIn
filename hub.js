@@ -57,9 +57,9 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
       </div>`;
     document.body.appendChild(wrap);
     wrap.querySelector(".hub-bg").onclick = closeHub;
-    pasangGeser(wrap);
     wrap.querySelector("#hubFull").onclick = () => runNative(() => navSet && navSet.click());
     wrap.querySelector("#hubSearch").oninput = e => render(e.target.value);
+    attachGeserHub(wrap.querySelector(".hub-sheet"));
     return wrap;
   }
 
@@ -89,52 +89,82 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     document.querySelectorAll(".hub-sec").forEach((h,i) => { h.hidden = (i===0 && !nav.length) || (i===1 && !kat.length); });
   }
 
-  // Geser ke bawah untuk menutup menu (HP saja). Menu mengikuti jari di seluruh layar.
-  function pasangGeser(wrap){
-    const sheet = wrap.querySelector(".hub-sheet");
-    const area = [sheet];
-    let y0 = 0, t0 = 0, dy = 0, aktif = false;
-    const atur = v => sheet.style.setProperty("transform", v, "important");
-    const gerak = e => {
-      if (!aktif) return;
-      const t = e.touches ? e.touches[0] : e;
-      dy = Math.max(0, t.clientY - y0);
-      if (dy > 0 && e.cancelable) e.preventDefault();
-      atur("translate3d(0," + dy + "px,0)");
+  // ===== Geser menu: tarik ke bawah, menu mengecil mengikuti jari =====
+  // Lepas dengan tepi atas di bawah tengah layar: menu tutup. Di atas tengah: kembali dengan spring.
+  let hg = null;
+  function letakHub(sh, dy, p) {
+    sh.style.transform = "translateY(" + dy + "px) scale(" + (1 - 0.08 * p) + ")";
+    sh.style.borderRadius = (24 + 8 * p) + "px";
+  }
+  function resetHubSheet() {
+    const sh = document.querySelector("#hubWrap .hub-sheet");
+    if (!sh) return;
+    sh.style.transform = "";
+    sh.style.borderRadius = "";
+    sh.style.transition = "";
+  }
+  function pegasHub(sh, dyAwal, target, selesai) {
+    let x = dyAwal, v = 0, last = performance.now();
+    const k = 320, c = 28;
+    const langkah = now => {
+      const dt = Math.min(0.032, (now - last) / 1000);
+      last = now;
+      const a = -k * (x - target) - c * v;
+      v += a * dt;
+      x += v * dt;
+      letakHub(sh, x, Math.min(1, Math.max(0, x / (sh.offsetHeight * 0.6))));
+      if (Math.abs(x - target) < 0.5 && Math.abs(v) < 0.5) {
+        letakHub(sh, target, target > 0 ? 1 : 0);
+        if (selesai) selesai();
+        return;
+      }
+      requestAnimationFrame(langkah);
     };
-    const selesai = () => {
-      if (!aktif) return;
-      aktif = false;
-      document.removeEventListener("touchmove", gerak);
-      document.removeEventListener("touchend", selesai);
-      document.removeEventListener("touchcancel", selesai);
-      const kecepatan = dy / Math.max(1, performance.now() - t0);
-      if (dy > 35 || kecepatan > 0.2) {
-        sheet.style.transition = "transform .22s ease";
-        atur("translate3d(0,100%,0)");
-        setTimeout(() => { closeHub(); sheet.style.removeProperty("transform"); sheet.style.transition = ""; }, 220);
+    requestAnimationFrame(langkah);
+  }
+  function attachGeserHub(sh) {
+    if (!sh) return;
+    sh.querySelectorAll(".hub-handle, .hub-head").forEach(el => { el.style.touchAction = "none"; });
+    sh.addEventListener("pointerdown", e => {
+      if (e.target.closest("input")) return;
+      const dariKepala = !!e.target.closest(".hub-handle, .hub-head");
+      // Di isi yang bisa digulir, geser hanya dari kepala menu supaya gulir tetap normal.
+      if (!dariKepala && sh.scrollHeight > sh.clientHeight + 1) return;
+      hg = { x0: e.clientX, y0: e.clientY, dy: 0, aktif: false };
+    });
+    sh.addEventListener("pointermove", e => {
+      if (!hg) return;
+      const mentah = e.clientY - hg.y0;
+      if (!hg.aktif) {
+        if (Math.abs(e.clientX - hg.x0) > 8 && Math.abs(e.clientX - hg.x0) > mentah) { hg = null; return; }
+        if (mentah < 8) return;
+        hg.aktif = true;
+        sh.setPointerCapture(e.pointerId);
+        sh.style.transition = "none";
+      }
+      hg.dy = Math.max(0, mentah);
+      letakHub(sh, hg.dy, Math.min(1, hg.dy / (sh.offsetHeight * 0.6)));
+    });
+    const lepas = () => {
+      if (!hg) return;
+      const g = hg;
+      hg = null;
+      if (!g.aktif) return;
+      const tepiAtas = sh.getBoundingClientRect().top;
+      if (tepiAtas > innerHeight * 0.5) {
+        pegasHub(sh, g.dy, sh.offsetHeight + 80, () => closeHub());
       } else {
-        sheet.style.transition = "transform .18s ease";
-        atur("translate3d(0,0,0)");
-        setTimeout(() => { sheet.style.removeProperty("transform"); sheet.style.transition = ""; }, 200);
+        pegasHub(sh, g.dy, 0, () => { sh.style.transition = ""; });
       }
     };
-    const mulai = e => {
-      if (window.innerWidth >= 600) return;
-      if (sheet.scrollTop > 0) return; // daftar masih bisa digulir: biarkan scroll biasa
-      const t = e.touches ? e.touches[0] : e;
-      y0 = t.clientY; t0 = performance.now(); dy = 0; aktif = true;
-      sheet.style.transition = "none";
-      document.addEventListener("touchmove", gerak, { passive: false });
-      document.addEventListener("touchend", selesai);
-      document.addEventListener("touchcancel", selesai);
-    };
-    area.forEach(el => el.addEventListener("touchstart", mulai, { passive: true }));
+    sh.addEventListener("pointerup", lepas);
+    sh.addEventListener("pointercancel", lepas);
   }
+
   function openHub(){
     const wrap = document.getElementById("hubWrap") || buildHub();
     wrap.hidden = false;
-    document.documentElement.classList.add("hub-open");
+    resetHubSheet();
     document.getElementById("hubSearch").value = "";
     render("");
     requestAnimationFrame(() => wrap.classList.add("open"));
@@ -143,7 +173,6 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     const wrap = document.getElementById("hubWrap");
     if (!wrap) return;
     wrap.classList.remove("open");
-    document.documentElement.classList.remove("hub-open");
     setTimeout(() => { wrap.hidden = true; }, 280);
   }
   function runNav(it){
