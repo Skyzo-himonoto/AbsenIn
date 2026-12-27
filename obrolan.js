@@ -280,6 +280,74 @@ async function sematkan(p) {
 }
 $("pinLepas").onclick = () => { const p = pesan.filter(x => x.pinned).pop(); if (p) sematkan(p); };
 
+// Kartu profil bisa ditarik ke bawah (bottom sheet). Gerak mengikuti jari.
+// Lepas di bawah 50% tinggi kartu: kembali ke atas dengan spring. Di atas 50%: tutup.
+const kartuProfil = document.querySelector("#sheetProfil .ob-prof-card");
+let geser = null;
+function letakKartu(dy, p) {
+  kartuProfil.style.transform = "translateY(" + dy + "px) scale(" + (1 - 0.08 * p) + ")";
+  kartuProfil.style.borderRadius = (20 + 8 * p) + "px";
+  $("sheetProfil").style.background = "rgba(0,0,0," + (0.4 + 0.35 * p) + ")";
+}
+function resetKartu() {
+  kartuProfil.style.transform = "";
+  kartuProfil.style.borderRadius = "";
+  kartuProfil.style.transition = "";
+  $("sheetProfil").style.background = "";
+}
+// Spring sederhana (massa-pegas-redam) sampai kartu berhenti di targetDy.
+function pegasKartu(dyAwal, targetDy, selesai) {
+  let x = dyAwal, v = 0, last = performance.now();
+  const k = 320, c = 28;
+  const langkah = now => {
+    const dt = Math.min(0.032, (now - last) / 1000);
+    last = now;
+    const a = -k * (x - targetDy) - c * v;
+    v += a * dt;
+    x += v * dt;
+    const p = Math.min(1, Math.max(0, x / (kartuProfil.offsetHeight * 0.6)));
+    letakKartu(x, p);
+    if (Math.abs(x - targetDy) < 0.5 && Math.abs(v) < 0.5) {
+      letakKartu(targetDy, targetDy > 0 ? 1 : 0);
+      if (selesai) selesai();
+      return;
+    }
+    requestAnimationFrame(langkah);
+  };
+  requestAnimationFrame(langkah);
+}
+kartuProfil.addEventListener("pointerdown", e => {
+  if (e.target.closest("input, textarea, button, label, select")) return;
+  geser = { x0: e.clientX, y0: e.clientY, dy: 0, aktif: false, id: e.pointerId };
+});
+kartuProfil.addEventListener("pointermove", e => {
+  if (!geser) return;
+  const mentah = e.clientY - geser.y0;
+  if (!geser.aktif) {
+    if (Math.abs(e.clientX - geser.x0) > 8 && Math.abs(e.clientX - geser.x0) > mentah) { geser = null; return; }
+    if (mentah < 8) return;
+    geser.aktif = true;
+    kartuProfil.setPointerCapture(e.pointerId);
+    kartuProfil.style.transition = "none";
+  }
+  geser.dy = Math.max(0, mentah);
+  letakKartu(geser.dy, Math.min(1, geser.dy / (kartuProfil.offsetHeight * 0.6)));
+});
+function lepasKartu() {
+  if (!geser) return;
+  const g = geser;
+  geser = null;
+  if (!g.aktif) return;
+  const tinggi = kartuProfil.offsetHeight;
+  if (g.dy > tinggi * 0.5) {
+    pegasKartu(g.dy, tinggi + 60, () => { tutupEditor(); tutupSheet("sheetProfil"); });
+  } else {
+    pegasKartu(g.dy, 0, () => { kartuProfil.style.transition = ""; });
+  }
+}
+kartuProfil.addEventListener("pointerup", lepasKartu);
+kartuProfil.addEventListener("pointercancel", lepasKartu);
+
 // Kartu profil saat avatar ditekan. Background & bio: publik untuk semua, pengurus/sekretaris selalu bisa melihat.
 function bukaProfil(userId) {
   const pr = profilPublik[userId] || {};
@@ -489,8 +557,8 @@ function tampilBlokir() {
   }
 }
 
-function tutupSheet(id) { $(id).classList.remove("on"); }
-function bukaSheet(id) { $(id).classList.add("on"); }
+function tutupSheet(id) { $(id).classList.remove("on"); if (id === "sheetProfil") resetKartu(); }
+function bukaSheet(id) { if (id === "sheetProfil") resetKartu(); $(id).classList.add("on"); }
 
 function temaSekarang() { return document.body.classList.contains("dark") ? "dark" : "light"; }
 function gantiTema() {
