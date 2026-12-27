@@ -124,7 +124,7 @@ const slot = '<div class="drw-slot"></div>';
 const live = CATS; // saring kategori kosong setelah kartu dipindahkan
 const el = document.createElement("div");
 el.id = "settings"; el.className = "drw"; el.setAttribute("role", "dialog"); el.setAttribute("aria-modal", "true"); el.setAttribute("aria-label", "Pengaturan");
-el.innerHTML = `<div class="drw-panel"><div class="drw-top"><button type="button" class="btn ghost small" id="drwBack" aria-label="Kembali ke daftar" hidden>Kembali</button><h2 id="drwTitle">Pengaturan</h2></div>
+el.innerHTML = `<div class="drw-panel"><div class="drw-top"><button type="button" class="btn ghost small" id="drwBack" aria-label="Kembali ke daftar" hidden>Kembali</button><h2 id="drwTitle">Pengaturan</h2><button type="button" class="btn ghost small" id="drwClose" aria-label="Tutup pengaturan">Tutup</button></div>
  <div class="drw-body"><div class="drw-page on" id="pane-home"><div class="pf-card"><div class="pf-cover" id="pfCoverBox"></div><div class="pf-row"><div id="pfPhoto" class="pfp"><div class="pfp-in">…</div></div><div style="min-width:0"><h2 id="pfName">—</h2><div class="muted" style="font-size:13px" id="pfSub">—</div><div class="muted" style="font-size:13px" id="pfBioView"></div></div></div></div>
  <div class="pf-quick">
   <div class="pf-group"><span class="pf-cap">Foto profil</span><p class="muted" style="font-size:12px;margin:4px 0 0">Ketuk bingkai foto untuk mengganti atau menghapus foto.</p><div class="pf-photo-actions" id="pfPhotoActions" hidden><button type="button" class="btn ghost small" id="pfChooseGallery">Pilih dari galeri</button><button type="button" class="btn ghost small" id="pfChooseSelfie">Ambil selfie</button><button type="button" class="btn ghost small danger" id="pfRemoveAction">Hapus foto</button></div><input id="pfGallery" type="file" accept="image/*" hidden><input id="pfSelfie" type="file" accept="image/*" capture="user" hidden><button type="button" id="pfRemove" hidden>Hapus foto</button></div>
@@ -190,6 +190,7 @@ function open(pane) {
   resetPanel();
   el.classList.add("on"); document.querySelector("main")?.setAttribute("inert", ""); document.body.style.overflow = "hidden";
   show(pane && $(`#pane-${pane}`) ? pane : "home");
+  $("#drwClose").focus({ preventScroll: true });
   if (!pane || pane === "home") setTimeout(() => { if (el.classList.contains("on")) window.maybeSettingsTour?.(); }, 450);
 }
 function close() {
@@ -201,6 +202,7 @@ window.openSettings = open;
 $("#setBtn")?.addEventListener("click", () => open("home"));
 $("#heroAvatar")?.addEventListener("click", () => open("profil"));
 $("#drwBack").addEventListener("click", () => show("home"));
+$("#drwClose").addEventListener("click", close);
 el.addEventListener("click", e => { if (e.target === el) close(); const g = e.target.closest("[data-go]"); if (g) show(g.dataset.go); });
 
 // Geser tutup: tarik panel ke kanan, panel ikut jari. Lepas di kanan separuh lebar: tutup. Di kiri: kembali dengan spring.
