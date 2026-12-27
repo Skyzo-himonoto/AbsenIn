@@ -9,6 +9,18 @@ const fmtWaktu = ts => { const d = ts && ts.toDate ? ts.toDate() : null; return 
 function el(t,c,x){const n=document.createElement(t);if(c)n.className=c;if(x!=null)n.textContent=x;return n;}
 const reduce = () => (matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) || document.documentElement.classList.contains("lite");
 
+// Daftar absen di beranda: tiap baris diberi foto anggota jika ada.
+let absenTerakhir = [], fotoMap = {}, kAktivitasRef = null;
+function renderAktivitas() {
+  if (!kAktivitasRef) return;
+  const baris = absenTerakhir.slice(0, 5).map(a => ({
+    teks: `${a.nama || a.user_id || "-"} · ${a.status || "-"} · ${a.date || ""} ${a.time || ""}`,
+    foto: fotoMap[a.user_id] || ""
+  }));
+  kAktivitasRef.querySelectorAll(".bh-list").forEach(x => x.remove());
+  kAktivitasRef.append(listDaftar(baris, "Belum ada absen."));
+}
+
 function kartu(judul, i) {
   const c = el("section", "card bh-card");
   c.style.setProperty("--i", String(i));
@@ -57,7 +69,23 @@ function barGrafik(items) {
 function listDaftar(items, kosong) {
   const box = el("div", "bh-list");
   if (!items.length) box.append(el("div", "bh-row muted", kosong));
-  items.forEach(t => box.append(el("div", "bh-row", t)));
+  items.forEach(t => {
+    const row = el("div", "bh-row");
+    if (t && typeof t === "object") {
+      row.style.cssText = "display:flex;align-items:center;gap:8px";
+      if (t.foto) {
+        const img = document.createElement("img");
+        img.alt = "";
+        img.src = t.foto;
+        img.style.cssText = "width:28px;height:28px;border-radius:50%;object-fit:cover;flex:0 0 28px";
+        row.append(img);
+      }
+      row.append(el("span", "", t.teks));
+    } else {
+      row.textContent = t;
+    }
+    box.append(row);
+  });
   return box;
 }
 
@@ -93,9 +121,16 @@ async function mulai(u) {
       kGrafik.querySelectorAll(".bh-bars,.bh-empty").forEach(x => x.remove());
       kGrafik.append(data.length ? barGrafik(hari) : el("div", "bh-empty muted", "Belum ada data kehadiran."));
     }
-    const baris = data.slice(0, 5).map(a => `${a.nama || a.user_id || "-"} · ${a.status || "-"} · ${a.date || ""} ${a.time || ""}`);
-    kAktivitas.querySelectorAll(".bh-list").forEach(x => x.remove());
-    kAktivitas.append(listDaftar(baris, "Belum ada absen."));
+    absenTerakhir = data;
+    kAktivitasRef = kAktivitas;
+    renderAktivitas();
+  }, () => {});
+
+  // Foto anggota (dari profil publik), dipakai di daftar absen.
+  onSnapshot(collection(db, "profil_publik"), snap => {
+    fotoMap = {};
+    snap.docs.forEach(d => { const x = d.data(); if (x.avatar_url) fotoMap[d.id] = x.avatar_url; });
+    renderAktivitas();
   }, () => {});
 
   // Pengumuman (real-time)
