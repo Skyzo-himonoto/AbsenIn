@@ -7,11 +7,13 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
-const BATAS = 300;
+const BATAS = 500;
 const MAKS_BYTE = 50 * 1024 * 1024;
 const KUNCI_CACHE = "absenin_obrolan_cache";
 const KUNCI_TEMA = "absenin_theme_obrolan";
 let profil = null, uid = null, pesan = [], diblokir = new Set(), balasKe = null;
+let profilPublik = {}, profilDetail = {};
+let idTerakhir = null;
 let fileDipilih = null, previewUrl = "";
 
 function esc(s) {
@@ -75,25 +77,63 @@ function bagianFile(f) {
   const tipe = String(f.tipe || "");
   if (tipe.startsWith("image/")) return '<img class="ob-img" alt="Foto" loading="lazy" src="' + esc(f.url) + '">';
   if (tipe.startsWith("video/")) return '<video class="ob-vid" controls playsinline preload="metadata" src="' + esc(f.url) + '"></video>';
-  return '<a class="ob-doc" href="' + esc(f.url) + '" target="_blank" rel="noopener">📄 <span>' + esc(f.nama || "Berkas") + "</span><small>" + ukuranTeks(f.ukuran) + "</small></a>";
+  // Parameter download membuat nama file saat diunduh sama dengan nama asli, bukan kode acak di alamat.
+  const unduh = f.url + (f.url.includes("?") ? "&" : "?") + "download=" + encodeURIComponent(f.nama || "berkas");
+  return '<a class="ob-doc" href="' + esc(unduh) + '" target="_blank" rel="noopener">📄 <span>' + esc(f.nama || "Berkas") + "</span><small>" + ukuranTeks(f.ukuran) + "</small></a>";
 }
+
+// Foto anggota di avatar; kalau belum ada, tampilkan inisial.
+function avatarHtml(p) {
+  const pr = profilPublik[p.user_id];
+  if (pr && pr.avatar_url) return '<div class="ob-av ob-av-foto"><img alt="" src="' + esc(pr.avatar_url) + '"></div>';
+  return '<div class="ob-av">' + esc(inisial((pr && (pr.display_name || pr.nama)) || p.nama || p.user_id)) + "</div>";
+}
+// Kartu profil saat avatar ditekan. Background & bio: publik untuk semua, pengurus/sekretaris selalu bisa melihat.
+function bukaProfil(userId) {
+  const pr = profilPublik[userId] || {};
+  const dt = profilDetail[userId] || {};
+  const admin = !!profil && ["PENGURUS", "SEKRETARIS"].includes(profil.role);
+  const nama = pr.display_name || pr.nama || userId;
+  const foto = $("pfFoto");
+  foto.innerHTML = pr.avatar_url ? '<img alt="" src="' + esc(pr.avatar_url) + '">' : esc(inisial(nama));
+  $("pfNama").textContent = nama;
+  $("pfId").textContent = "@" + userId;
+  const bolehDetail = !pr.privat || admin || (profil && profil.user_id === userId);
+  const cover = bolehDetail ? (dt.cover_url || pr.cover_url || "") : "";
+  const bio = bolehDetail ? (dt.bio || pr.bio || "") : "";
+  $("pfCover").style.backgroundImage = cover ? "url(" + JSON.stringify(cover) + ")" : "none";
+  $("pfBioTxt").textContent = bolehDetail ? (bio || "Belum ada bio.") : "Profil ini privat.";
+  bukaSheet("sheetProfil");
+}
+
+// Dekat bawah: di dalam 80 px dari akhir daftar.
+function dekatBawah() {
+  const b = $("pesan");
+  return b.scrollHeight - b.scrollTop - b.clientHeight < 80;
+}
+function tutupTurun() { $("btnTurun").classList.remove("on"); }
+function tampilTurun() { $("btnTurun").classList.add("on"); }
+$("btnTurun").onclick = () => { const b = $("pesan"); b.scrollTop = b.scrollHeight; tutupTurun(); };
+$("pesan").addEventListener("scroll", () => { if (dekatBawah()) tutupTurun(); }, { passive: true });
 
 function tampilPesan() {
   const box = $("pesan");
   const saya = profil ? profil.user_id : null;
   const daftar = pesan.filter(p => !diblokir.has(p.user_id));
+  const wasDekat = dekatBawah();
   box.innerHTML = "";
   if (!daftar.length) {
     box.innerHTML = '<div class="ob-empty">Belum ada pesan. Mulai obrolan!</div>';
     return;
   }
+  const akhir = daftar[daftar.length - 1];
   for (const p of daftar) {
     const mine = p.user_id === saya;
     const row = document.createElement("div");
     row.className = "ob-row" + (mine ? " saya" : "");
     const lampiran = p.file ? bagianFile(p.file) : (p.fotoAda ? '<div class="ob-quote">Lampiran</div>' : "");
     row.innerHTML =
-      (mine ? "" : '<div class="ob-av">' + esc(inisial(p.nama || p.user_id)) + "</div>") +
+      (mine ? "" : avatarHtml(p)) +
       '<div class="ob-col">' +
         (mine ? "" : '<div class="ob-nm">' + esc(p.nama || p.user_id) + "</div>") +
         '<div class="ob-bub">' +
@@ -103,9 +143,19 @@ function tampilPesan() {
         "</div>" +
       "</div>";
     pasangTekan(row.querySelector(".ob-bub"), p);
+    const av = row.querySelector(".ob-av"); if (av) av.onclick = () => bukaProfil(p.user_id);
     box.appendChild(row);
   }
-  box.scrollTop = box.scrollHeight;
+  // Pesan sendiri, atau kamu sudah di bawah, langsung ke bawah. Pesan baru saat di atas hanya memunculkan tombol.
+  const idAkhir = akhir.id;
+  const adaBaru = idTerakhir !== null && idAkhir !== idTerakhir;
+  if (idTerakhir === null || wasDekat || akhir.user_id === saya) {
+    box.scrollTop = box.scrollHeight;
+    tutupTurun();
+  } else if (adaBaru) {
+    tampilTurun();
+  }
+  idTerakhir = idAkhir;
 }
 
 // Tekan lama (450 ms) membuka menu. Geser jari menggagalkan tekan agar scroll tetap lancar.
@@ -206,7 +256,18 @@ async function blokir(targetId) {
 
 async function hapusPesan(p) {
   if (!confirm("Hapus pesan ini?")) return;
-  try { await deleteDoc(doc(db, "obrolan", p.id)); toast("Pesan dihapus"); }
+  try {
+    if (p.file && p.file.url) {
+      const token = await auth.currentUser.getIdToken();
+      await fetch(API_BASE + "/api/admin/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ action: "delete-file", url: p.file.url })
+      }).catch(() => {});
+    }
+    await deleteDoc(doc(db, "obrolan", p.id));
+    toast("Pesan dihapus");
+  }
   catch (e) { toast("Pesan tidak bisa dihapus"); }
 }
 
@@ -281,8 +342,43 @@ $("fileFoto").addEventListener("change", e => {
   $("isi").focus();
 });
 
-// Unggah ke Supabase lewat API: minta link, unggah langsung, kembalikan info file.
-async function unggahFile(f) {
+// Foto dikecilkan di HP saat dikirim saja. File asli di galeri tidak diubah.
+const BATAS_TANPA_KOMPRES = 700 * 1024;
+const BATAS_HASIL = 900 * 1024;
+function namaJpg(nama) {
+  return String(nama || "foto").replace(/\.[^.]+$/, "") + ".jpg";
+}
+function blobJpg(canvas, q) {
+  return new Promise(resolve => canvas.toBlob(resolve, "image/jpeg", q));
+}
+async function kompresGambar(file) {
+  if (file.type === "image/gif" || file.size <= BATAS_TANPA_KOMPRES) return file;
+  let bitmap;
+  try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+  catch (e) { return file; }
+  const skala = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+  const w = Math.round(bitmap.width * skala), h = Math.round(bitmap.height * skala);
+  const canvas = document.createElement("canvas");
+  canvas.width = w; canvas.height = h;
+  const ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#ffffff";
+  ctx.fillRect(0, 0, w, h);
+  ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(bitmap, 0, 0, w, h);
+  if (bitmap.close) bitmap.close();
+  let hasil = null;
+  for (const q of [0.88, 0.82, 0.76]) {
+    const blob = await blobJpg(canvas, q);
+    if (blob && blob.size <= BATAS_HASIL) { hasil = blob; break; }
+  }
+  if (!hasil) hasil = await blobJpg(canvas, 0.72);
+  if (!hasil || hasil.size >= file.size) return file;
+  return new File([hasil], namaJpg(file.name), { type: "image/jpeg" });
+}
+
+// Unggah ke Supabase lewat API: kecilkan foto dulu, minta link, unggah langsung, kembalikan info file.
+async function unggahFile(f0) {
+  const f = await kompresGambar(f0);
   const token = await auth.currentUser.getIdToken();
   const r = await fetch(API_BASE + "/api/admin/reset-password", {
     method: "POST",
@@ -345,6 +441,7 @@ $("btnMenu").onclick = bukaMenu;
 $("tutupMenu").onclick = () => tutupSheet("sheetMenu");
 $("tutupAturan").onclick = () => tutupSheet("sheetAturan");
 $("tutupBlokir").onclick = () => tutupSheet("sheetBlokir");
+$("tutupProfil").onclick = () => tutupSheet("sheetProfil");
 document.querySelectorAll(".ob-sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("ctx").addEventListener("click", e => { if (e.target === $("ctx")) tutupCtx(); });
 
@@ -379,6 +476,20 @@ onAuthStateChanged(auth, async user => {
     box.hidden = false;
     box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error") + "). Pastikan aturan Firestore untuk obrolan sudah dipublikasikan.";
   });
+
+  onSnapshot(collection(db, "profil_publik"), s => {
+    profilPublik = {};
+    s.docs.forEach(d => { profilPublik[d.id] = d.data(); });
+    tampilPesan();
+  }, () => {});
+
+  // Sampul & bio lengkap hanya untuk pengurus/sekretaris (rules membatasi aksesnya).
+  if (["PENGURUS", "SEKRETARIS"].includes(profil.role)) {
+    onSnapshot(collection(db, "profil_detail"), s => {
+      profilDetail = {};
+      s.docs.forEach(d => { profilDetail[d.id] = d.data(); });
+    }, () => {});
+  }
 
   onSnapshot(collection(db, "blokir", uid, "daftar"), s => {
     diblokir = new Set(s.docs.map(d => d.id));
