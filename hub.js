@@ -63,9 +63,15 @@ function ikonSvg(p){return '<svg viewBox="0 0 24 24" width="20" height="20" fill
     return wrap;
   }
 
+  const PALET_HUB = ["#E74C3C", "#3498DB", "#2ECC71", "#F39C12", "#9B59B6", "#16A085", "#E67E22", "#34495E", "#1ABC9C", "#C0392B"];
+  function warnaHub(it, idx) {
+    if (it.key === "notifikasi") return "#E74C3C";
+    return PALET_HUB[idx % PALET_HUB.length];
+  }
   function cardHTML(it, idx, kind){
+    const w = warnaHub(it, idx);
     return `<button class="hub-item" type="button" data-kind="${kind}" data-i="${idx}">
-      <span class="hub-ic">${it.ic}</span>
+      <span class="hub-ic" style="background:${w}22;color:${w}">${it.ic}</span>
       <span class="hub-tx"><b>${it.t}</b><small>${it.s}</small></span>
       <span class="hub-ch">›</span></button>`;
   }
