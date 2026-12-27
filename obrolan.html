@@ -35,6 +35,17 @@
   .ob-aksi-btn{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.18);display:flex;align-items:center;justify-content:center}
   .ob-aksi-btn svg{width:22px;height:22px}
   #tutupProfil{display:block;width:min(88vw,340px);margin:16px auto 0;padding:14px;border:0;border-radius:999px;background:#2a2a2d;color:#fff;font-size:16px;font-weight:600;cursor:pointer}
+  .ob-prof-edit{position:relative;z-index:1;padding:28px 20px 24px}
+  .ob-prof-edit[hidden]{display:none}
+  .ob-ed-foto-row{display:flex;gap:8px;margin-bottom:12px}
+  .ob-ed-btn{flex:1;padding:10px;border:0;border-radius:999px;background:rgba(255,255,255,.18);color:#fff;font-size:14px;cursor:pointer}
+  .ob-ed-label{display:block;font-size:13px;color:rgba(255,255,255,.8)}
+  .ob-ed-in{width:100%;box-sizing:border-box;padding:10px 12px;border-radius:12px;border:0;background:rgba(255,255,255,.14);color:#fff;font-size:15px;margin:4px 0 12px}
+  .ob-ed-cek{display:flex;gap:8px;align-items:center;font-size:14px;margin:4px 0 14px;color:#fff}
+  .ob-ed-aksi{display:flex;gap:10px}
+  .ob-ed-batal,.ob-ed-simpan{flex:1;padding:12px;border:0;border-radius:999px;font-size:15px;font-weight:600;cursor:pointer}
+  .ob-ed-batal{background:#2a2a2d;color:#fff}
+  .ob-ed-simpan{background:#0a84ff;color:#fff}
   .ob-jump{display:none;position:absolute;left:50%;transform:translateX(-50%);bottom:84px;width:40px;height:40px;border-radius:50%;border:0;background:var(--me);color:#fff;font-size:18px;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(0,0,0,.25);cursor:pointer;z-index:5}
   .ob-jump.on{display:flex}
   .ob-head{display:grid;grid-template-columns:44px 1fr 44px;align-items:center;gap:6px;padding:calc(10px + env(safe-area-inset-top,0px)) 10px 8px;background:var(--bar);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:.5px solid var(--line);position:sticky;top:0;z-index:4}
@@ -169,7 +180,24 @@
 <div class="ob-sheet" id="sheetProfil" role="dialog" aria-label="Profil">
   <div class="ob-card ob-prof-card">
     <div id="pfCover" class="ob-prof-cover"></div>
-    <div class="ob-prof-isi">
+    <div class="ob-prof-edit" id="pfEdit" hidden>
+      <div class="ob-ed-foto-row">
+        <button type="button" class="ob-ed-btn" id="btnEditFoto">Ganti foto</button>
+        <button type="button" class="ob-ed-btn" id="btnEditCover">Ganti sampul</button>
+      </div>
+      <input type="file" id="pfEditFoto" accept="image/*" hidden>
+      <input type="file" id="pfEditCover" accept="image/*" hidden>
+      <label class="ob-ed-label" for="pfEditNama">Nama tampilan</label>
+      <input class="ob-ed-in" id="pfEditNama" maxlength="40">
+      <label class="ob-ed-label" for="pfEditBio">Bio singkat</label>
+      <input class="ob-ed-in" id="pfEditBio" maxlength="80">
+      <label class="ob-ed-cek"><input type="checkbox" id="pfEditPrivat"> <span>Profil privat: anggota lain hanya melihat nama dan foto</span></label>
+      <div class="ob-ed-aksi">
+        <button type="button" class="ob-ed-batal" id="pfEditBatal">Batal</button>
+        <button type="button" class="ob-ed-simpan" id="pfEditSimpan">Simpan</button>
+      </div>
+    </div>
+    <div class="ob-prof-isi" id="pfView">
       <div id="pfFoto" class="ob-prof-foto"></div>
       <h2 id="pfNama" class="ob-prof-nama"></h2>
       <div id="pfId" class="ob-prof-id"></div>

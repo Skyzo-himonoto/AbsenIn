@@ -144,6 +144,74 @@ async function muatRiwayat(userId) {
   }
 }
 
+// Editor profil di kartu: foto, sampul, nama, bio, dan privasi. Disimpan ke users, profil_publik, dan profil_detail.
+let editFoto = null, editCover = null;
+function kecilkanKe(file, maks, batas, kualitas) {
+  return createImageBitmap(file, { imageOrientation: "from-image" }).then(bmp => {
+    const s = Math.min(1, maks / Math.max(bmp.width, bmp.height));
+    const c = document.createElement("canvas");
+    c.width = Math.round(bmp.width * s);
+    c.height = Math.round(bmp.height * s);
+    c.getContext("2d").drawImage(bmp, 0, 0, c.width, c.height);
+    if (bmp.close) bmp.close();
+    let q = kualitas;
+    let url = c.toDataURL("image/jpeg", q);
+    while (url.length > batas && q > 0.4) { q -= 0.1; url = c.toDataURL("image/jpeg", q); }
+    if (url.length > batas) throw new Error("terlalu besar");
+    return url;
+  });
+}
+async function bukaEditor() {
+  const d = ((await getDoc(doc(db, "users", uid))).data()) || {};
+  $("pfEditNama").value = d.display_name || "";
+  $("pfEditBio").value = d.bio || "";
+  $("pfEditPrivat").checked = !!(profilPublik[profil.user_id] || {}).privat;
+  editFoto = null;
+  editCover = null;
+  $("pfView").hidden = true;
+  $("pfEdit").hidden = false;
+}
+function tutupEditor() {
+  $("pfEdit").hidden = true;
+  $("pfView").hidden = false;
+}
+$("btnEditFoto").onclick = () => $("pfEditFoto").click();
+$("btnEditCover").onclick = () => $("pfEditCover").click();
+$("pfEditFoto").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try { editFoto = await kecilkanKe(f, 256, 79000, 0.8); toast("Foto dipilih, tekan Simpan"); }
+  catch (err) { toast("Foto tidak bisa dipakai"); }
+});
+$("pfEditCover").addEventListener("change", async e => {
+  const f = e.target.files && e.target.files[0];
+  if (!f) return;
+  try { editCover = await kecilkanKe(f, 640, 119000, 0.7); toast("Sampul dipilih, tekan Simpan"); }
+  catch (err) { toast("Sampul tidak bisa dipakai"); }
+});
+$("pfEditBatal").onclick = tutupEditor;
+$("pfEditSimpan").onclick = simpanEditor;
+async function simpanEditor() {
+  const nama = $("pfEditNama").value.trim().slice(0, 40);
+  const bio = $("pfEditBio").value.trim().slice(0, 80);
+  const privat = $("pfEditPrivat").checked;
+  const cur = ((await getDoc(doc(db, "users", uid))).data()) || {};
+  const avatar = editFoto || cur.avatar_url || "";
+  const cover = editCover || cur.cover_url || "";
+  const id = profil.user_id;
+  try {
+    await updateDoc(doc(db, "users", uid), { display_name: nama, bio, avatar_url: avatar, cover_url: cover });
+    await setDoc(doc(db, "profil_publik", id), {
+      user_id: id, nama: profil.nama || "", display_name: nama, avatar_url: avatar,
+      cover_url: privat ? "" : cover, bio: privat ? "" : bio, privat, updated_at: Date.now()
+    });
+    await setDoc(doc(db, "profil_detail", id), { user_id: id, cover_url: cover, bio, updated_at: Date.now() });
+    profil.display_name = nama;
+    toast("Profil tersimpan");
+    tutupEditor();
+  } catch (e) { toast("Gagal menyimpan (" + (e.code || "error") + ")"); }
+}
+
 // Tombol aksi di kartu profil. Edit & Pengaturan hanya untuk profil sendiri.
 function dashboardUrl() {
   const r = profil && profil.role;
@@ -155,8 +223,8 @@ function aksiUntuk(userId, nama) {
   const sendiri = !!profil && profil.user_id === userId;
   $("aksiEdit").hidden = !sendiri;
   $("aksiPengaturan").hidden = !sendiri;
-  $("aksiEdit").onclick = () => { location.href = dashboardUrl(); };
-  $("aksiPengaturan").onclick = () => { location.href = dashboardUrl(); };
+  $("aksiEdit").onclick = bukaEditor;
+  $("aksiPengaturan").onclick = bukaEditor;
   $("aksiBagikan").onclick = () => bagikan(userId, nama);
 }
 async function bagikan(userId, nama) {
@@ -527,7 +595,7 @@ $("btnMenu").onclick = bukaMenu;
 $("tutupMenu").onclick = () => tutupSheet("sheetMenu");
 $("tutupAturan").onclick = () => tutupSheet("sheetAturan");
 $("tutupBlokir").onclick = () => tutupSheet("sheetBlokir");
-$("tutupProfil").onclick = () => tutupSheet("sheetProfil");
+$("tutupProfil").onclick = () => { tutupEditor(); tutupSheet("sheetProfil"); };
 document.querySelectorAll(".ob-sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("ctx").addEventListener("click", e => { if (e.target === $("ctx")) tutupCtx(); });
 
