@@ -1,4 +1,3 @@
-// Obrolan umum AbsenIn: teks dan lampiran. Lampiran diunggah ke Supabase lewat API, pesan di Firestore hanya menyimpan link.
 import { auth, db, API_BASE } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
@@ -7,7 +6,7 @@ import {
 } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
 const $ = id => document.getElementById(id);
-const BATAS = 300;
+const BATAS = 500;
 const MAKS_BYTE = 50 * 1024 * 1024;
 const KUNCI_CACHE = "absenin_obrolan_cache";
 const KUNCI_TEMA = "absenin_theme_obrolan";
@@ -67,25 +66,24 @@ function muatCache() {
       $("jumlahOnline").textContent = c.length + " pesan";
       tampilPesan();
     }
-  } catch (e) { /* cache rusak: abaikan */ }
+  } catch (e) 
 }
 
-// Isi lampiran di dalam bubble: foto, video, atau kartu berkas.
 function bagianFile(f) {
   if (!f || !f.url) return "";
   const tipe = String(f.tipe || "");
   if (tipe.startsWith("image/")) return '<img class="ob-img" alt="Foto" loading="lazy" src="' + esc(f.url) + '">';
   if (tipe.startsWith("video/")) return '<video class="ob-vid" controls playsinline preload="metadata" src="' + esc(f.url) + '"></video>';
-  return '<a class="ob-doc" href="' + esc(f.url) + '" target="_blank" rel="noopener">📄 <span>' + esc(f.nama || "Berkas") + "</span><small>" + ukuranTeks(f.ukuran) + "</small></a>";
+  const unduh = f.url + (f.url.includes("?") ? "&" : "?") + "download=" + encodeURIComponent(f.nama || "berkas");
+  return '<a class="ob-doc" href="' + esc(unduh) + '" target="_blank" rel="noopener">📄 <span>' + esc(f.nama || "Berkas") + "</span><small>" + ukuranTeks(f.ukuran) + "</small></a>";
 }
 
-// Foto anggota di avatar; kalau belum ada, tampilkan inisial.
 function avatarHtml(p) {
   const pr = profilPublik[p.user_id];
   if (pr && pr.avatar_url) return '<div class="ob-av ob-av-foto"><img alt="" src="' + esc(pr.avatar_url) + '"></div>';
   return '<div class="ob-av">' + esc(inisial((pr && (pr.display_name || pr.nama)) || p.nama || p.user_id)) + "</div>";
 }
-// Kartu profil saat avatar ditekan. Background & bio: publik untuk semua, pengurus/sekretaris selalu bisa melihat.
+
 function bukaProfil(userId) {
   const pr = profilPublik[userId] || {};
   const dt = profilDetail[userId] || {};
@@ -134,7 +132,7 @@ function tampilPesan() {
   box.scrollTop = box.scrollHeight;
 }
 
-// Tekan lama (450 ms) membuka menu. Geser jari menggagalkan tekan agar scroll tetap lancar.
+
 function pasangTekan(el, p) {
   let timer = null, x0 = 0, y0 = 0;
   el.addEventListener("pointerdown", e => {
@@ -292,7 +290,6 @@ function bukaMenu() {
   bukaSheet("sheetMenu");
 }
 
-// Lampiran: pilih file, lihat pratinjau, lalu dikirim bersama pesan.
 $("btnFoto").onclick = () => $("fileFoto").click();
 $("batalFoto").onclick = batalFile;
 function batalFile() {
@@ -318,7 +315,6 @@ $("fileFoto").addEventListener("change", e => {
   $("isi").focus();
 });
 
-// Foto dikecilkan di HP saat dikirim saja. File asli di galeri tidak diubah.
 const BATAS_TANPA_KOMPRES = 700 * 1024;
 const BATAS_HASIL = 900 * 1024;
 function namaJpg(nama) {
@@ -352,7 +348,6 @@ async function kompresGambar(file) {
   return new File([hasil], namaJpg(file.name), { type: "image/jpeg" });
 }
 
-// Unggah ke Supabase lewat API: kecilkan foto dulu, minta link, unggah langsung, kembalikan info file.
 async function unggahFile(f0) {
   const f = await kompresGambar(f0);
   const token = await auth.currentUser.getIdToken();
@@ -373,7 +368,6 @@ function updateTombolKirim() {
   $("btnKirim").classList.toggle("ready", ada);
 }
 
-// Kirim pesan: Enter kirim, Shift+Enter baris baru.
 $("isi").addEventListener("input", () => {
   const isi = $("isi");
   isi.style.height = "auto";
@@ -421,7 +415,6 @@ $("tutupProfil").onclick = () => tutupSheet("sheetProfil");
 document.querySelectorAll(".ob-sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("ctx").addEventListener("click", e => { if (e.target === $("ctx")) tutupCtx(); });
 
-// Tema tersimpan; jika belum ada, ikuti tema gelap bila sistem gelap.
 if (localStorage.getItem(KUNCI_TEMA) === "dark" || (!localStorage.getItem(KUNCI_TEMA) && matchMedia("(prefers-color-scheme: dark)").matches)) {
   document.body.classList.add("dark");
 }
@@ -459,7 +452,6 @@ onAuthStateChanged(auth, async user => {
     tampilPesan();
   }, () => {});
 
-  // Sampul & bio lengkap hanya untuk pengurus/sekretaris (rules membatasi aksesnya).
   if (["PENGURUS", "SEKRETARIS"].includes(profil.role)) {
     onSnapshot(collection(db, "profil_detail"), s => {
       profilDetail = {};

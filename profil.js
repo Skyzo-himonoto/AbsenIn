@@ -26,7 +26,6 @@ function paint() {
   document.querySelectorAll("#pfPalette button").forEach(b => b.classList.toggle("on", b.dataset.c === frame));
 }
 
-// Palet 56 warna + tanpa + pilih sendiri
 function buildPalette() {
   const box = $("#pfPalette");
   if (!box) return;
@@ -41,7 +40,6 @@ function buildPalette() {
     `<label class="custom" title="Pilih sendiri"><input type="color" id="pfCustom" value="#f59b22"></label>`;
 }
 
-// Decode dengan ukuran kecil supaya hemat memori di HP kentang
 async function shrink(file) {
   const S = 256, c = document.createElement("canvas");
   c.width = c.height = S;
@@ -67,7 +65,6 @@ async function shrink(file) {
   return c.toDataURL("image/jpeg", 0.72);
 }
 
-// Background profil: dipotong 640x240 supaya ringan di HP kentang
 async function shrinkCover(file) {
   const W = 640, H = 240, c = document.createElement("canvas"); c.width = W; c.height = H;
   let src, close = () => {};
@@ -95,15 +92,13 @@ async function pickCover(e) {
   e.target.value = "";
 }
 
-/*PERSIST-START*/
-// Simpan langsung foto/background tanpa menunggu tombol Simpan; hanya kunci yang berubah yang ditulis
 async function persist(patch, okMsg) {
   if (!uid) { say("Sesi belum siap. Coba lagi sebentar."); return false; }
   say("Menyimpan...");
   try { await updateDoc(doc(db, "users", uid), patch); sinkronPublik().catch(() => {}); say(okMsg); return true; }
   catch (e) { say(e.code === "permission-denied" ? "Ditolak Firestore. Rules terbaru belum di-publish di Firebase." : "Gagal menyimpan: " + (e.message || e)); return false; }
 }
-/*PERSIST-END*/
+
 async function pick(e) {
   const f = e.target.files?.[0];
   if (!f) return;
@@ -161,7 +156,7 @@ $("#pfPalette")?.addEventListener("click", e => {
 $("#pfPalette")?.addEventListener("input", e => {
   if (e.target.id === "pfCustom") { frame = e.target.value; paint(); }
 });
-// Satu bingkai foto menjadi pintu masuk untuk semua aksi foto.
+
 $("#pfPhoto")?.addEventListener("click", () => { const box=$("#pfPhotoActions"); if(box) box.hidden=!box.hidden; });
 $("#pfPhoto")?.setAttribute("role","button");
 $("#pfPhoto")?.setAttribute("tabindex","0");
@@ -216,9 +211,6 @@ $("#pfPwBtn")?.addEventListener("click", async () => {
   btn.disabled = false;
 });
 
-
-// profil_publik: nama, foto, dan privasi (sampul & bio hanya jika publik).
-// profil_detail: sampul & bio selalu, hanya bisa dibaca pemilik dan pengurus/sekretaris.
 async function sinkronPublik() {
   if (!uid || !userIdSaya) return;
   const pv = $("#pfPrivat");
@@ -241,5 +233,5 @@ async function sinkronPublik() {
   });
 }
 $("#pfPrivat")?.addEventListener("change", () => {
-  sinkronPublik().then(() => say("Pengaturan privasi tersimpan.")).catch(() => say("Gagal menyimpan privasi."));
+  sinkronPublik().then(() => say("Pengaturan privasi tersimpan.")).catch(e => say("Gagal menyimpan privasi (" + (e && (e.code || e.message) || "error") + ")"));
 });
