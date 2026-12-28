@@ -14,7 +14,7 @@ function buildRow(d) {
   const reason = String(d.reason || ""), detail = String(d.detail || "");
   const jenis = reason === "Sakit" ? "Sakit" : "Izin";
   const alasan = `Untuk ${d.date}: ${reason}${detail ? " - " + detail : ""}`;
-  return [wibStamp(d.created_at), safeText(d.user_id), safeText(d.nama), jenis, safeText(alasan), "", String(d.status || "Menunggu")];
+  return [wibStamp(d.created_at), safeText(d.user_id), safeText(d.nama), jenis, safeText(alasan), safeText(d.bukti_url || ""), String(d.status || "Menunggu")];
 }
 
 module.exports = async function handler(req, res) {

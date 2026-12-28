@@ -59,7 +59,8 @@ service cloud.firestore {
         && request.resource.data.nama == profile().nama
         && request.resource.data.status == "Menunggu"
         && request.resource.data.keys().hasAll(["user_id", "nama", "date", "reason", "detail", "status", "created_at"])
-        && request.resource.data.keys().hasOnly(["user_id", "nama", "date", "reason", "detail", "status", "created_at"])
+        && request.resource.data.keys().hasOnly(["user_id", "nama", "date", "reason", "detail", "status", "created_at", "bukti_url"])
+        && (!("bukti_url" in request.resource.data) || (request.resource.data.bukti_url is string && request.resource.data.bukti_url.matches("^https://ngpmwqvbgxrklbjigakz[.]supabase[.]co/storage/v1/object/public/obrolan/.*")))
         && request.resource.data.date is string && request.resource.data.date.matches("^[0-9]{4}-[0-9]{2}-[0-9]{2}$")
         && request.resource.data.reason is string && request.resource.data.reason.size() <= 60
         && request.resource.data.detail is string && request.resource.data.detail.size() <= 500;

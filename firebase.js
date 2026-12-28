@@ -162,3 +162,19 @@ export async function syncKehadiran(docId) {
     });
   } catch (e) { console.warn("sync-kehadiran", e); }
 }
+
+
+// Unggah bukti izin ke Supabase lewat API (action upload-url). Mengembalikan { url } atau melempar error.
+export async function unggahBuktiIzin(file) {
+  const token = await auth.currentUser.getIdToken();
+  const r = await fetch(API_BASE + "/api/admin/reset-password", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+    body: JSON.stringify({ action: "upload-url", nama: file.name, tipe: file.type, ukuran: file.size })
+  });
+  const j = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(j.error || "Gagal menyiapkan unggahan bukti");
+  const up = await fetch(j.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+  if (!up.ok) throw new Error("Unggah bukti gagal (" + up.status + ")");
+  return { url: j.publicUrl };
+}

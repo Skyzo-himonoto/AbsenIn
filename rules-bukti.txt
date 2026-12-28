@@ -1,0 +1,7 @@
+Di Firebase Console → Firestore → Rules, pada blok "match /leave_requests/{id}" bagian "allow create",
+GANTI baris:
+        && request.resource.data.keys().hasOnly(["user_id", "nama", "date", "reason", "detail", "status", "created_at"])
+dengan dua baris ini:
+        && request.resource.data.keys().hasOnly(["user_id", "nama", "date", "reason", "detail", "status", "created_at", "bukti_url"])
+        && (!("bukti_url" in request.resource.data) || (request.resource.data.bukti_url is string && request.resource.data.bukti_url.matches("^https://ngpmwqvbgxrklbjigakz[.]supabase[.]co/storage/v1/object/public/obrolan/.*")))
+Lalu tekan Publish.
