@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Backfill Sheets · AbsenIn</title>
+<style>
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF8EC;color:#171923;padding:20px}
+  h1{font-size:20px;margin:0 0 8px}
+  p{color:#555;font-size:14px;line-height:1.5}
+  button{padding:12px 18px;border:0;border-radius:999px;background:#F59B22;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+  button:disabled{opacity:.5}
+  #info{margin-top:16px;padding:12px;border-radius:12px;background:#fff;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Backfill data lama ke Sheets</h1>
+<p>Memasukkan izin, kas, dan absen yang dibuat sebelum integrasi Sheets. Login dulu sebagai pengurus atau sekretaris. Proses berjalan bertahap; biarkan halaman terbuka sampai selesai.</p>
+<button id="mulai" disabled>Mulai backfill</button>
+<div id="info">Memuat…</div>
+<script type="module">
+  import { auth, API_BASE } from "./firebase.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  const $ = id => document.getElementById(id);
+  let jalan = false;
+  onAuthStateChanged(auth, u => {
+    if (!u) { $("info").textContent = "Login dulu sebagai pengurus atau sekretaris."; return; }
+    $("info").textContent = "Siap. Tekan Mulai untuk memasukkan data lama.";
+    $("mulai").disabled = false;
+  });
+  $("mulai").onclick = async () => {
+    if (jalan) return;
+    jalan = true;
+    $("mulai").disabled = true;
+    let total = 0;
+    try {
+      while (true) {
+        const token = await auth.currentUser.getIdToken();
+        const r = await fetch(API_BASE + "/api/admin/reset-password", {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+          body: JSON.stringify({ action: "backfill" })
+        });
+        const j = await r.json().catch(() => ({}));
+        if (!r.ok) { $("info").textContent = "Gagal: " + (j.error || r.status); break; }
+        total += j.berhasil || 0;
+        $("info").textContent = "Berhasil " + total + " data. Sisa " + j.sisa + ". Gagal di batch ini " + (j.gagal || 0) + ".";
+        if (j.sisa <= 0) { $("info").textContent += " Selesai."; break; }
+        if (j.diproses === 0) break;
+        if (j.berhasil === 0) { $("info").textContent += " Berhenti: batch ini gagal semua. Cek Vercel Logs (kata kunci: backfill)."; break; }
+      }
+    } catch (e) {
+      $("info").textContent = "Gagal: " + (e.message || e);
+    }
+    jalan = false;
+    $("mulai").disabled = false;
+  };
+</script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Setup Pengurus Pertama · AbsenIn</title>
+<style>
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF8EC;color:#171923;padding:20px}
+  h1{font-size:20px;margin:0 0 8px}
+  p{color:#555;font-size:14px;line-height:1.5}
+  label{display:block;font-size:13px;margin:12px 0 4px;color:#333}
+  input{width:100%;box-sizing:border-box;padding:12px;border:1px solid #d8c9b0;border-radius:12px;font-size:15px;background:#fff}
+  button{margin-top:16px;width:100%;padding:14px;border:0;border-radius:999px;background:#F59B22;color:#fff;font-weight:600;font-size:15px;cursor:pointer}
+  button:disabled{opacity:.5}
+  #info{margin-top:16px;padding:12px;border-radius:12px;background:#fff;font-size:14px}
+</style>
+</head>
+<body>
+<h1>Setup pengurus pertama</h1>
+<p>Halaman ini hanya bisa dipakai kalau belum ada pengurus sama sekali. Token setup ada di Vercel (variabel SETUP_TOKEN).</p>
+<form id="form" hidden>
+  <label for="token">Token setup</label>
+  <input id="token" type="password" required autocomplete="off">
+  <label for="userId">ID pengurus (huruf, angka, _ atau -)</label>
+  <input id="userId" required autocomplete="off">
+  <label for="nama">Nama lengkap</label>
+  <input id="nama" required>
+  <label for="password">Password (minimal 8 karakter)</label>
+  <input id="password" type="password" minlength="8" required autocomplete="new-password">
+  <button type="submit" id="kirim">Buat pengurus</button>
+</form>
+<div id="info">Memeriksa…</div>
+<script>
+  const API = "/api/admin/reset-password";
+  const info = document.getElementById("info");
+  const form = document.getElementById("form");
+  fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "setup-status" }) })
+    .then(r => r.json())
+    .then(j => {
+      if (j.perlu) { form.hidden = false; info.textContent = "Belum ada pengurus. Silakan isi form."; }
+      else { info.textContent = "Sudah ada pengurus. Halaman setup tidak dipakai lagi. Silakan login di halaman utama."; }
+    })
+    .catch(() => { info.textContent = "Tidak bisa menghubungi server. Periksa koneksi."; });
+  form.addEventListener("submit", async e => {
+    e.preventDefault();
+    const btn = document.getElementById("kirim");
+    btn.disabled = true;
+    info.textContent = "Membuat akun…";
+    try {
+      const r = await fetch(API, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "setup-buat",
+          token: document.getElementById("token").value,
+          userId: document.getElementById("userId").value,
+          nama: document.getElementById("nama").value,
+          password: document.getElementById("password").value
+        })
+      });
+      const j = await r.json().catch(() => ({}));
+      if (r.ok && j.ok) {
+        form.hidden = true;
+        info.innerHTML = "Pengurus berhasil dibuat. <a href=\"index.html\">Login di sini</a>. Setelah itu, hapus variabel SETUP_TOKEN di Vercel.";
+      } else {
+        info.textContent = "Gagal: " + (j.error || r.status);
+        btn.disabled = false;
+      }
+    } catch (err) {
+      info.textContent = "Gagal menghubungi server.";
+      btn.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
