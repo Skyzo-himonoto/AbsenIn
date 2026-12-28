@@ -76,3 +76,6 @@ const tabIzin = () => process.env.SHEET_TAB_IZIN || "leavesizin";
 const tabKas = () => process.env.SHEET_TAB_KAS || "kas";
 const appendAttendanceRow = row => appendRow(tabKehadiran(), row);
 module.exports = { appendRow, appendRowGetRow, readRange, writeRange, appendAttendanceRow, tabIzin, tabKas, tabKehadiran, safeText };
+
+// Diekspor untuk backup ke spreadsheet kedua (BACKUP_SPREADSHEET_ID), memakai token akun layanan yang sama.
+module.exports.getToken = getToken;
