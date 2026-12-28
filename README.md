@@ -166,8 +166,6 @@ Panduan pengujian manual ada di `TESTING.md`. Untuk perubahan UI, cek di lebar l
 Catatan setiap pembaruan ada di file `UPDATE_*.md`. Ringkasan fitur terbaru ada di bagian Fitur di atas.
 
 ## Lisensi
-Lisensi MIT
-
 # **INDONESIA**
 Hak Cipta (c) 2026 Skyzo-himonoto
 
@@ -190,11 +188,8 @@ PERBUATAN MELAWAN HUKUM, ATAU LAINNYA, YANG TIMBUL DARI, KELUAR DARI, ATAU
 BERHUBUNGAN DENGAN PERANGKAT LUNAK ATAU PENGGUNAAN ATAU TRANSAKSI LAINNYA
 DALAM PERANGKAT LUNAK.
 
-'''
 
 # **INGGRIS**
-MIT License
-
 Copyright (c) 2026 Skyzo-himonoto
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
