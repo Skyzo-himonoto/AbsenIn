@@ -149,3 +149,16 @@ export async function syncKas(id) {
     });
   } catch (e) { console.warn("sync-kas", e); }
 }
+
+
+// Kirim absen manual ke Google Sheets (tab kehadiran). Gagal pun absennya tetap tersimpan.
+export async function syncKehadiran(docId) {
+  try {
+    const token = await auth.currentUser.getIdToken();
+    await fetch(API_BASE + "/api/admin/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ action: "sync-kehadiran", docId })
+    });
+  } catch (e) { console.warn("sync-kehadiran", e); }
+}

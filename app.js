@@ -1,4 +1,4 @@
-import { auth, db, createMemberAccount, resetMemberPassword, submitAttendance, restoreBackup, sendNotification, setAccountStatus, syncIzin, syncKas } from "./firebase.js";
+import { auth, db, createMemberAccount, resetMemberPassword, submitAttendance, restoreBackup, sendNotification, setAccountStatus, syncIzin, syncKas, syncKehadiran } from "./firebase.js";
 import { signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import { doc, getDoc, collection, getDocs, query, where, serverTimestamp, runTransaction, setDoc, updateDoc, onSnapshot, Timestamp, addDoc, deleteDoc, orderBy, limit } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 const $=s=>document.querySelector(s), $$=s=>document.querySelectorAll(s);
@@ -744,7 +744,7 @@ function bindManual(getUsers){
       const docId=`${id}_${date}`.replace(/[^A-Za-z0-9_-]/g,'_');
       const w=new Date(Date.now()+7*3600000);
       const time=String(w.getUTCHours()).padStart(2,'0')+':'+String(w.getUTCMinutes()).padStart(2,'0');
-      await setDoc(doc(db,'attendances',docId),{user_id:id,nama:m.name,session_id:'manual',date,time,method:'Manual',status:st,note:($('#manNote')?.value||'').trim().slice(0,120),created_at:serverTimestamp()});audit('ABSEN_MANUAL',id,date+' · '+st);
+      await setDoc(doc(db,'attendances',docId),{user_id:id,nama:m.name,session_id:'manual',date,time,method:'Manual',status:st,note:($('#manNote')?.value||'').trim().slice(0,120),created_at:serverTimestamp()});syncKehadiran(docId);audit('ABSEN_MANUAL',id,date+' · '+st);
       toast('Absen manual disimpan.');setTimeout(()=>location.reload(),700);
     }catch(err){console.error(err);toast('Gagal menyimpan absen manual: '+(err.message||'Periksa Firestore Rules.'))}
     finally{if(btn)btn.disabled=false}

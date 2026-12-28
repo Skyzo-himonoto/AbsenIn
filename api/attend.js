@@ -13,6 +13,8 @@ function meters(a, b, c, d) {
 }
 const fail = (res, code, error) => res.status(code).json({ ok: false, error });
 
+const { syncKehadiranDoc } = require("../lib/admin/sync-kehadiran.js");
+
 module.exports = async function handler(req, res) {
   const allowed = ["https://skyzo-himonoto.github.io", "https://absenin-one.vercel.app"];
   const origin = req.headers.origin;
@@ -92,6 +94,7 @@ module.exports = async function handler(req, res) {
       return true;
     });
     if (deviceDup && created) await db.collection("system_logs").add({ user_id: userId, timestamp: admin.firestore.FieldValue.serverTimestamp(), action_type: "DEVICE_SHARED", device_id: deviceId }).catch(() => {});
+    if (created) { try { await syncKehadiranDoc(db, ref.id); } catch (e) { console.warn("sheets-kehadiran", e); } }
     return res.status(200).json({ ok: true, already: !created, status });
   } catch (err) {
     console.error("attend", err);

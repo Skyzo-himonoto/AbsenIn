@@ -8,7 +8,10 @@ const uploadUrl = require("../../lib/admin/upload-url.js");
 const deleteFile = require("../../lib/admin/delete-file.js");
 const notifObrolan = require("../../lib/admin/notif-obrolan.js");
 
+const syncKehadiran = require("../../lib/admin/sync-kehadiran.js");
+
 module.exports = async function handler(req, res) {
+  if (req.body && req.body.action === "sync-kehadiran") return syncKehadiran(req, res);
   const action = req.body && req.body.action;
   if (action === "update-member") return updateMember(req, res);
   if (action === "bulk-password") return bulkPassword(req, res);
