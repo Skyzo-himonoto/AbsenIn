@@ -13,7 +13,10 @@ const syncKehadiran = require("../../lib/admin/sync-kehadiran.js");
 const setupPengurus = require("../../lib/admin/setup-pengurus.js");
 const backfill = require("../../lib/admin/backfill.js");
 
+const rekonsiliasi = require("../../lib/admin/rekonsiliasi.js");
+
 module.exports = async function handler(req, res) {
+  if (req.body && req.body.action === "rekonsiliasi") return rekonsiliasi(req, res);
   if (req.body && (req.body.action === "setup-status" || req.body.action === "setup-buat")) return setupPengurus(req, res);
   if (req.body && req.body.action === "backfill") return backfill(req, res);
   if (req.body && req.body.action === "sync-kehadiran") return syncKehadiran(req, res);

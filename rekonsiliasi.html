@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Rekonsiliasi Sheets · AbsenIn</title>
+<style>
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF8EC;color:#171923;padding:20px}
+  h1{font-size:20px;margin:0 0 8px}
+  p{color:#555;font-size:14px;line-height:1.5}
+  .row{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+  button{padding:12px 16px;border:0;border-radius:999px;background:#F59B22;color:#fff;font-weight:600;font-size:14px;cursor:pointer}
+  button.alt{background:#16845B}
+  button:disabled{opacity:.5}
+  .card{background:#fff;border-radius:14px;padding:14px;margin:10px 0;font-size:14px;line-height:1.6}
+  .card b{font-size:15px}
+  .ok{color:#16845B}
+  .warn{color:#C33E3E}
+  #info{margin-top:8px;font-size:14px;color:#555}
+</style>
+</head>
+<body>
+<h1>Rekonsiliasi Google Sheets</h1>
+<p>Membandingkan data di aplikasi dengan isi spreadsheet. Login dulu sebagai pengurus atau sekretaris.</p>
+<div class="row">
+  <button id="cek" disabled>Cek sekarang</button>
+  <button id="perbaiki" class="alt" disabled>Perbaiki yang tertinggal</button>
+</div>
+<div id="info">Memuat…</div>
+<div id="hasil"></div>
+<script type="module">
+  import { auth, API_BASE } from "./firebase.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  const $ = id => document.getElementById(id);
+  let sibuk = false;
+
+  async function panggil(action) {
+    const token = await auth.currentUser.getIdToken();
+    const r = await fetch(API_BASE + "/api/admin/reset-password", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ action })
+    });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || ("HTTP " + r.status));
+    return j;
+  }
+
+  function kartu(judul, d) {
+    const cocok = d.catatan === "Cocok.";
+    const sheetTxt = d.sheet_baris === null ? "tidak bisa dibaca" : d.sheet_baris + " baris";
+    return `<div class="card"><b>${judul}</b><br>
+      Di aplikasi: ${d.aplikasi} · sudah terkirim: ${d.sudah_terkirim} · tertinggal: <span class="${d.tertinggal ? "warn" : "ok"}">${d.tertinggal}</span><br>
+      Di Sheets: ${sheetTxt}<br>
+      <span class="${cocok ? "ok" : "warn"}">${d.catatan}</span></div>`;
+  }
+
+  async function cek() {
+    $("info").textContent = "Membaca data…";
+    try {
+      const j = await panggil("rekonsiliasi");
+      $("hasil").innerHTML = kartu("Izin", j.izin) + kartu("Kas", j.kas) + kartu("Absen", j.kehadiran);
+      $("info").textContent = j.catatan_umum;
+    } catch (e) {
+      $("info").textContent = "Gagal: " + (e.message || e);
+    }
+  }
+
+  async function perbaiki() {
+    if (sibuk) return;
+    sibuk = true;
+    $("perbaiki").disabled = true;
+    let total = 0;
+    try {
+      while (true) {
+        const j = await panggil("backfill");
+        total += j.berhasil || 0;
+        $("info").textContent = "Memperbaiki… berhasil " + total + ", sisa " + j.sisa + ".";
+        if (j.sisa <= 0 || j.diproses === 0) break;
+        if (j.berhasil === 0) { $("info").textContent += " Berhenti: batch gagal semua. Cek Vercel Logs (backfill)."; break; }
+      }
+      await cek();
+    } catch (e) {
+      $("info").textContent = "Gagal: " + (e.message || e);
+    }
+    sibuk = false;
+    $("perbaiki").disabled = false;
+  }
+
+  onAuthStateChanged(auth, u => {
+    if (!u) { $("info").textContent = "Login dulu sebagai pengurus atau sekretaris."; return; }
+    $("cek").disabled = false;
+    $("perbaiki").disabled = false;
+    $("info").textContent = "Siap. Tekan Cek sekarang.";
+  });
+  $("cek").onclick = cek;
+  $("perbaiki").onclick = perbaiki;
+</script>
+</body>
+</html>
