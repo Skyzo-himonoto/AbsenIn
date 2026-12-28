@@ -49,10 +49,12 @@
   function kartu(judul, d) {
     const cocok = d.catatan === "Cocok.";
     const sheetTxt = d.sheet_baris === null ? "tidak bisa dibaca" : d.sheet_baris + " baris";
+    const daftar = (d.baris_tanpa_data || []).map(x => "<li>" + x.user_id + ": " + x.alasan + "</li>").join("");
+    const detail = daftar ? "<br><span class=\"warn\">Baris di Sheets yang tidak ada di data izin aplikasi:</span><ul>" + daftar + "</ul>" : "";
     return `<div class="card"><b>${judul}</b><br>
       Di aplikasi: ${d.aplikasi} · sudah terkirim: ${d.sudah_terkirim} · tertinggal: <span class="${d.tertinggal ? "warn" : "ok"}">${d.tertinggal}</span><br>
       Di Sheets: ${sheetTxt}<br>
-      <span class="${cocok ? "ok" : "warn"}">${d.catatan}</span></div>`;
+      <span class="${cocok ? "ok" : "warn"}">${d.catatan}</span>${detail}</div>`;
   }
 
   async function cek() {
