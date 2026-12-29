@@ -25,19 +25,38 @@
   .romansa{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.12);display:flex;align-items:center;justify-content:center;overflow:hidden}
   .romansa img{width:100%;height:100%;object-fit:cover}
   @media (max-width:768px){.view .phone{max-width:100%}}
+
+
+  .hdr-logo{border-radius:10px}
+  .hdr-rom{border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.12)}
+  .hdr-rom img{width:100%;height:100%;object-fit:cover;display:block}
+  /* header: HP compact (1 baris), layar sm+ sesuai ukuran desktop */
+  .hdr-logo{width:40px;height:40px}
+  .hdr-name{font-size:16px}
+  .hdr-rom{width:36px;height:36px}
+  .hdr-nav{font-size:12px}
+  @media (min-width:640px){
+    .hdr-logo{width:48px;height:48px}
+    .hdr-name{font-size:20px}
+    .hdr-rom{width:44px;height:44px}
+    .hdr-nav{font-size:14px}
+  }
 </style>
 </head>
 <body>
 <header class="sticky top-0 z-50 backdrop-blur bg-[#FFFBF5]/90 border-b border-orange-100">
-  <div class="max-w-[1200px] mx-auto px-3 md:px-5 h-16 md:h-20 flex items-center justify-between gap-2">
+  <div class="max-w-[1200px] mx-auto px-3 sm:px-5 h-16 sm:h-20 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 shrink-0">
       <a href="#beranda" class="flex items-center gap-2">
-        <img src="/logo-absenin.jpg" alt="AbsenIn" class="w-9 h-9 md:w-11 md:h-11 rounded-xl object-cover shadow">
-        <div class="hidden sm:block"><div class="font-extrabold text-lg leading-none">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div>
+        <img src="./logo-absenin.jpg" alt="AbsenIn" class="hdr-logo object-cover shadow">
+        <div class="flex flex-col">
+          <span class="hdr-name font-extrabold leading-none">Absen<span class="text-[#FF7A00]">In</span></span>
+          <span class="hidden sm:block text-[11px] text-gray-500 leading-tight">Your Team Space</span>
+        </div>
       </a>
-      <div class="romansa shrink-0" style="width:32px;height:32px"><img src="/romansa.jpg" alt="ROMANSA"></div>
+      <div class="hdr-rom shrink-0"><img src="./romansa.jpg" alt="ROMANSA"></div>
     </div>
-    <nav class="flex items-center gap-4 md:gap-10 font-semibold text-[13px] md:text-[15px]">
+    <nav class="hdr-nav flex items-center gap-2.5 sm:gap-4 font-semibold">
       <a href="#fitur" data-nav="fitur" class="nv">Fitur</a>
       <a href="#unduh" data-nav="unduh" class="nv">Unduh</a>
       <a href="#faq" data-nav="faq" class="nv">FAQ</a>
