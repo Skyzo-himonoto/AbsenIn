@@ -127,7 +127,16 @@
   .ab-card .btn.full,.ab-card .auth-submit{box-shadow:0 8px 25px rgba(249,115,22,.45)}
 .ab-top{display:flex!important;align-items:center;justify-content:space-between;gap:12px}
 .ab-top .ab-theme{position:static!important;top:auto!important;right:auto!important;bottom:auto!important;left:auto!important;width:40px!important;height:40px!important;min-width:40px;border-radius:50%!important;margin:0!important;padding:0!important;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0}
-</style></head>
+</style>
+
+
+<style id="fix-logo">
+.ab-logo,.ab-romansa{width:56px!important;height:56px!important;border-radius:50%!important;object-fit:cover!important}
+.auth-top,.ab-brand-txt{text-align:center!important}
+.auth-top h1::after{content:"";display:block;width:70px;height:5px;background:#FF7A00;border-radius:999px;margin:8px auto 0}
+.theme-toggle{position:fixed!important;top:16px;right:16px;z-index:99}
+</style>
+</head>
 <body data-page="login">
 <main class="login-wrap auth-v2 ab-page">
 <div class="pwa-banner" id="pwaBanner" hidden><span>Buka versi App biar lebih bersih</span><button type="button" id="btnBannerInstal">Install</button><button type="button" id="btnBannerTutup" aria-label="Tutup">×</button></div>
