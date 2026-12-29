@@ -166,46 +166,4 @@ Panduan pengujian manual ada di `TESTING.md`. Untuk perubahan UI, cek di lebar l
 Catatan setiap pembaruan ada di file `UPDATE_*.md`. Ringkasan fitur terbaru ada di bagian Fitur di atas.
 
 ## Lisensi
-# **INDONESIA**
-Hak Cipta (c) 2026 Skyzo-himonoto
-
-Dengan ini diberikan izin, tanpa biaya, kepada setiap orang yang memperoleh salinan
-perangkat lunak ini dan file dokumentasi terkait ("Perangkat Lunak"), untuk menggunakan
-Perangkat Lunak tanpa batasan, termasuk tanpa terbatas pada hak untuk menggunakan,
-menyalin, mengubah, menggabungkan, mempublikasikan, mendistribusikan, memberikan
-sublisensi, dan/atau menjual salinan Perangkat Lunak, dan untuk mengizinkan orang lain
-yang menerima Perangkat Lunak untuk melakukan hal yang sama, dengan ketentuan sebagai berikut:
-
-Pemberitahuan hak cipta di atas dan pemberitahuan izin ini harus dicantumkan dalam semua
-salinan atau bagian penting dari Perangkat Lunak.
-
-PERANGKAT LUNAK INI DISEDIAKAN "APA ADANYA", TANPA JAMINAN APA PUN, BAIK TERSURAT
-MAUPUN TERSIRAT, TERMASUK NAMUN TIDAK TERBATAS PADA JAMINAN KELAYAKAN UNTUK
-DIPERJUALBELIKAN, KESESUAIAN UNTUK TUJUAN TERTENTU, DAN TIDAK MELANGGAR HAK.
-DALAM KEADAAN APA PUN, PEMBUAT ATAU PEMEGANG HAK CIPTA TIDAK BERTANGGUNG JAWAB
-ATAS KLAIM, KERUSAKAN, ATAU TANGGUNG JAWAB LAINNYA, BAIK DALAM TINDAKAN KONTRAK,
-PERBUATAN MELAWAN HUKUM, ATAU LAINNYA, YANG TIMBUL DARI, KELUAR DARI, ATAU
-BERHUBUNGAN DENGAN PERANGKAT LUNAK ATAU PENGGUNAAN ATAU TRANSAKSI LAINNYA
-DALAM PERANGKAT LUNAK.
-
-
-# **INGGRIS**
-Copyright (c) 2026 Skyzo-himonoto
-
-Permission is hereby granted, free of charge, to any person obtaining a copy
-of this software and associated documentation files (the "Software"), to deal
-in the Software without restriction, including without limitation the rights
-to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
-copies of the Software, and to permit persons to whom the Software is
-furnished to do so, subject to the following conditions:
-
-The above copyright notice and this permission notice shall be included in all
-copies or substantial portions of the Software.
-
-THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
-IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
-FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
-AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
-LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
-OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
-SOFTWARE.
+untuk melihat licence pergi dan cari folder /licence 
