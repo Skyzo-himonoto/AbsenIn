@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FFF8EC">
+<title>Unduh AbsenIn</title>
+<style>
+  body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;background:#FFF8EC;color:#171923;padding:20px;line-height:1.5}
+  h1{font-size:22px;margin:0 0 6px}
+  h2{font-size:16px;margin:22px 0 6px}
+  p,li{font-size:14px;color:#444}
+  .btn{display:block;text-align:center;margin:12px 0;padding:14px;border-radius:999px;background:#F59B22;color:#fff;font-weight:600;text-decoration:none}
+  .btn.alt{background:#16845B}
+  .card{background:#fff;border-radius:14px;padding:14px;margin:12px 0;font-size:14px}
+  .muted{color:#777;font-size:13px}
+</style>
+</head>
+<body>
+<h1>Unduh AbsenIn</h1>
+<p>Pilih salah satu cara di bawah. Kalau unduhan gagal, coba cara kedua.</p>
+
+<div class="card">
+  <b>Cara 1: APK (Android)</b>
+  <p class="muted">Versi: <span id="versi">memuat…</span> · Ukuran sekitar 1,4 MB</p>
+  <a class="btn" href="downloads/AbsenIn.apk" download>Unduh APK</a>
+  <p>Setelah diunduh, buka filenya. Kalau diminta, izinkan pemasangan dari sumber ini. APK ini bisa menimpa versi lama tanpa perlu dihapus dulu.</p>
+</div>
+
+<div class="card">
+  <b>Cara 2: Install lewat Chrome (tanpa APK)</b>
+  <p>Buka <b>abseninku.biz.id</b> di Chrome, lalu:</p>
+  <ol>
+    <li>Tekan tombol <b>Install</b> di banner atau di tombol <b>Instal Aplikasi</b> di halaman login.</li>
+    <li>Kalau tidak muncul, tekan menu ⋮ lalu pilih <b>Tambahkan ke layar utama</b>.</li>
+  </ol>
+  <a class="btn alt" href="/">Buka AbsenIn di Chrome</a>
+</div>
+
+<div class="card">
+  <b>Kalau unduhan gagal</b>
+  <ul>
+    <li>Cek koneksi, lalu coba lagi.</li>
+    <li>Pastikan ruang penyimpanan HP masih cukup.</li>
+    <li>Pakai Cara 2, karena tidak perlu mengunduh file.</li>
+  </ul>
+</div>
+
+<script>
+  fetch("downloads/apk-version.json").then(r => r.json()).then(j => {
+    document.getElementById("versi").textContent = j.version || "-";
+  }).catch(() => {
+    document.getElementById("versi").textContent = "-";
+  });
+</script>
+</body>
+</html>
