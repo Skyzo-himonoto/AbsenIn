@@ -57,6 +57,16 @@
   .deck-dot{width:8px;height:8px;border-radius:999px;background:#E5DCCB;transition:all .3s}
   .deck-dot.on{background:#FF7A00;width:22px}
   .deck-caption{text-align:center;font-size:13px;color:#6B7280;margin-top:10px}
+  .hdr-burger{display:none;background:none;border:0;width:40px;height:40px;cursor:pointer;flex-direction:column;justify-content:center;align-items:center;gap:5px;padding:0}
+  .hdr-burger span{display:block;width:22px;height:2px;background:#111827;border-radius:2px}
+  @media (max-width:768px){
+  header, .hdr{position:relative}
+  .hdr-nav{display:none!important}
+  .hdr-nav.open{display:flex!important;position:absolute;top:100%;left:0;right:0;flex-direction:column;align-items:flex-start;background:#FFFBF5;padding:16px 20px;gap:14px;box-shadow:0 10px 24px rgba(0,0,0,.08);z-index:99}
+  .hdr-burger{display:flex}
+  .hero-img img, .hero-visual img{max-width:280px;margin:0 auto;display:block}
+  footer{padding-bottom:40px!important}
+}
 </style>
 </head>
 <body>
