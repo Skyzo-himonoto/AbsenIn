@@ -7,17 +7,18 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
+  html{background:#FFF3D6}
   body{font-family:Inter,Poppins,system-ui,sans-serif;background:linear-gradient(180deg,#FFFBF5,#FFF3D6);color:#111827;overflow-x:hidden}
   .blob{position:absolute;border-radius:50%;background:rgba(255,149,0,.16);filter:blur(38px);pointer-events:none;z-index:0}
   .card{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(17,24,39,.06)}
   .btn-orange{background:linear-gradient(135deg,#FF9500,#FF7A00);color:#fff;box-shadow:0 10px 24px rgba(255,122,0,.35)}
   .phone{background:#1f2430;border-radius:34px;padding:8px;box-shadow:0 20px 40px rgba(17,24,39,.25)}
-  .phone-screen{background:#FFF9F0;border-radius:27px;height:100%;overflow:hidden}
+  .phone-screen{color:#111827;background:#FFF9F0;border-radius:27px;height:100%;overflow:hidden}
   .romansa{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.12);display:flex;align-items:center;justify-content:center;overflow:hidden}
   .romansa img{width:100%;height:100%;object-fit:cover}
 </style>
 </head>
-<body class="relative">
+<body class="relative flex flex-col min-h-screen">
 <header class="sticky top-0 z-50 backdrop-blur bg-[#FFFBF5]/85 border-b border-orange-100">
   <div class="max-w-[1200px] mx-auto px-5 h-20 flex items-center justify-between gap-4">
     <div class="flex items-center gap-3">
@@ -27,7 +28,7 @@
     </div>
     <nav class="hidden md:flex items-center gap-10 font-semibold text-[15px]">
       <a href="fitur.html" class="text-gray-800 hover:text-[#FF7A00]">Fitur</a>
-      <a href="landing.html#unduh" class="text-gray-800 hover:text-[#FF7A00]">Unduh</a>
+      <a href="https://abseninku.biz.id/#unduh" class="text-gray-800 hover:text-[#FF7A00]">Unduh</a>
       <a href="faq.html" class="text-[#FF7A00] font-bold border-b-2 border-[#FF7A00] pb-1">FAQ</a>
     </nav>
     <div class="flex items-center gap-3">
@@ -36,7 +37,7 @@
     </div>
   </div>
 </header>
-<main class="relative z-10 max-w-[1200px] mx-auto px-5 pt-10 md:pt-16 pb-10 grid md:grid-cols-2 gap-10 items-start">
+<main class="relative z-10 flex-1 max-w-[1200px] mx-auto px-5 pt-10 md:pt-16 pb-10 grid md:grid-cols-2 gap-10 items-start">
   <div>
     <div class="text-[#FF7A00] text-xs font-bold tracking-[.25em]">PERTANYAAN UMUM</div>
     <h1 class="mt-3 font-extrabold text-3xl md:text-[36px] leading-tight">Pertanyaan yang Sering Diajukan.</h1>
@@ -131,10 +132,10 @@
     });
   });
 </script>
-<footer class="relative z-10 bg-[#FFF3D6] border-t border-orange-100 mt-20">
+<footer class="relative z-10 bg-[#FFF3D6] border-t border-orange-100 mt-auto">
   <div class="max-w-[1200px] mx-auto px-5 py-8 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
     <div class="flex items-center gap-2"><img src="logo-absenin.jpg" alt="" class="w-10 h-10 rounded-lg object-cover"><div><div class="font-extrabold">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div></div>
-    <div class="flex gap-8 text-sm font-semibold"><a href="fitur.html">Fitur</a><a href="landing.html#unduh">Unduh</a><a href="faq.html">FAQ</a></div>
+    <div class="flex gap-8 text-sm font-semibold"><a href="fitur.html">Fitur</a><a href="https://abseninku.biz.id/#unduh">Unduh</a><a href="faq.html">FAQ</a></div>
     <div class="text-xs text-gray-600">© 2026 AbsenIn • Dibuat untuk Tim Robotik</div>
   </div>
 </footer>
