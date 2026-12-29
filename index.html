@@ -58,76 +58,80 @@
     </form>
   </section>
 </main>
-<section id="unduh" class="ub-page" aria-label="Unduh AbsenIn">
+<section id="unduh" aria-label="Unduh AbsenIn">
 <style>
-  body.mode-unduh main{display:none}
-  .ub-page{display:none;background:#FFF8EC;color:#171923;min-height:100vh;padding:24px 18px 40px;box-sizing:border-box;font-family:-apple-system,"Segoe UI",Roboto,sans-serif}
-  body.mode-unduh .ub-page{display:block}
+  #unduh{display:none;position:relative;z-index:1;background:#FFF8EC;color:#171923;font-family:-apple-system,"Segoe UI",Roboto,sans-serif;box-sizing:border-box;min-height:100vh;padding:20px 18px calc(48px + env(safe-area-inset-bottom,0px))}
+  body.mode-unduh #unduh{display:block}
+  body.mode-unduh main,body.mode-unduh .pwa-banner{display:none!important}
+  body.mode-unduh > *:not(#unduh):not(script):not(style){display:none!important}
   .ub-wrap{max-width:460px;margin:0 auto}
-  .ub-nav{display:flex;align-items:center;gap:10px;font-weight:700}
-  .ub-nav img{width:34px;height:34px;border-radius:10px}
-  .ub-kicker{font-size:12px;letter-spacing:.14em;color:#8a5a12;margin:26px 0 6px;font-weight:600}
-  .ub-h1{font-size:40px;line-height:1.05;margin:0;font-weight:800}
+  .ub-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+  .ub-brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px}
+  .ub-brand img{width:34px;height:34px;border-radius:10px}
+  .ub-menu{display:flex;gap:14px;font-size:13px}
+  .ub-menu a{color:#444;text-decoration:none}
+  .ub-kicker{font-size:11px;letter-spacing:.14em;color:#8a5a12;margin:28px 0 8px;font-weight:700}
+  .ub-h1{font-size:34px;line-height:1.1;margin:0;font-weight:800}
   .ub-h1 span{color:#F59B22}
-  .ub-sub{font-size:15px;color:#555;margin:14px 0 0;line-height:1.5}
-  .ub-dark{background:#171923;color:#fff;border-radius:22px;padding:22px;margin-top:22px}
-  .ub-dark h2{font-size:22px;margin:0 0 6px}
-  .ub-dark p{margin:0;color:#c9ccd6;font-size:14px;line-height:1.5}
-  .ub-btn{display:block;text-align:center;padding:15px;border-radius:999px;background:#F59B22;color:#fff;font-weight:700;text-decoration:none;margin:16px 0 14px}
-  .ub-table{width:100%;border-collapse:collapse;font-size:13px}
+  .ub-sub{font-size:15px;color:#555;margin:12px 0 0;line-height:1.5}
+  .ub-btn{display:block;text-align:center;padding:16px;border-radius:999px;background:#F59B22;color:#fff;font-weight:700;text-decoration:none;margin:22px 0 0;font-size:16px}
+  .ub-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:28px}
+  .ub-card{background:#fff;border:1px solid #efe2c8;border-radius:18px;padding:16px}
+  .ub-card b{display:block;font-size:14px;margin-bottom:4px}
+  .ub-card span{font-size:12px;color:#666;line-height:1.45}
+  .ub-dark{background:#171923;color:#fff;border-radius:22px;padding:22px;margin-top:28px}
+  .ub-dark h2{font-size:20px;margin:0 0 4px}
+  .ub-dark p{margin:0;color:#c9ccd6;font-size:13px;line-height:1.5}
+  .ub-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:12px}
   .ub-table td{padding:9px 0;border-top:1px solid #2c2f3b;vertical-align:top}
   .ub-table td:first-child{color:#9aa0b0;width:38%;font-size:11px;letter-spacing:.08em;text-transform:uppercase}
-  .ub-light{background:#fff;border-radius:22px;padding:22px;margin-top:16px;border:1px solid #efe2c8}
-  .ub-light h2{font-size:18px;margin:0 0 6px}
-  .ub-light p,.ub-light li{font-size:14px;color:#555;line-height:1.5}
-  .ub-light ol{padding-left:18px;margin:8px 0 14px}
-  .ub-ghost{display:block;text-align:center;padding:13px;border-radius:999px;background:#16845B;color:#fff;font-weight:700;text-decoration:none}
-  .ub-faq{margin-top:28px}
-  .ub-faq h3{font-size:16px;margin:0 0 8px}
-  .ub-faq p{font-size:14px;color:#555;margin:0 0 16px;line-height:1.5}
-  .ub-foot{font-size:12px;color:#8a8f9c;text-align:center;margin-top:28px}
-  .ub-back{display:inline-block;margin-top:18px;font-size:14px;color:#8a5a12;text-decoration:none}
+  .ub-faq{margin-top:30px}
+  .ub-faq h3{font-size:15px;margin:16px 0 4px}
+  .ub-faq p{font-size:14px;color:#555;margin:0;line-height:1.5}
+  .ub-foot{margin-top:30px;font-size:13px}
+  .ub-foot a{color:#8a5a12;text-decoration:none}
+  .ub-copy{font-size:12px;color:#8a8f9c;text-align:center;margin-top:18px}
 </style>
 <div class="ub-wrap">
-  <div class="ub-nav"><img src="icon-192.png" alt="">AbsenIn</div>
-  <div class="ub-kicker">UNDUH</div>
-  <h1 class="ub-h1">Unduh<br><span>AbsenIn.</span></h1>
-  <p class="ub-sub">Absen digital untuk eskul robotik. Gratis dan dipakai anggota yang sudah punya ID.</p>
+  <div class="ub-top">
+    <div class="ub-brand"><img src="icon-192.png" alt="">AbsenIn</div>
+    <nav class="ub-menu"><a href="#ub-fitur">Fitur</a><a href="#ub-faq">FAQ</a></nav>
+  </div>
+
+  <div class="ub-kicker">ABSENSI EKSKUL ROBOTIK</div>
+  <h1 class="ub-h1">Absen cepat.<br><span>Lebih rapi.</span></h1>
+  <p class="ub-sub">Absen, izin, dan kas dalam satu aplikasi untuk anggota eskul robotik.</p>
+  <a class="ub-btn" href="downloads/AbsenIn.apk" download>Unduh untuk Android</a>
+
+  <div class="ub-grid" id="ub-fitur">
+    <div class="ub-card"><b>1. Absen QR &amp; GPS</b><span>Absen di lokasi sekolah dengan validasi otomatis.</span></div>
+    <div class="ub-card"><b>2. Izin &amp; sakit</b><span>Ajukan izin dan pantau statusnya dari HP.</span></div>
+    <div class="ub-card"><b>3. Obrolan umum</b><span>Ruang obrolan untuk semua anggota, dengan lampiran.</span></div>
+    <div class="ub-card"><b>4. Pengumuman</b><span>Info kegiatan dan sesi absen langsung ke HP.</span></div>
+  </div>
 
   <div class="ub-dark">
-    <h2>Unduh APK</h2>
-    <p>Pasang langsung di Android. Bisa menimpa versi lama tanpa hapus dulu.</p>
-    <a class="ub-btn" href="downloads/AbsenIn.apk" download>Unduh APK untuk Android ↓</a>
+    <h2>Unduh AbsenIn.</h2>
+    <p>Pasang APK di Android. Gratis, tanpa iklan.</p>
     <table class="ub-table">
-      <tr><td>Sistem</td><td>Android 8.0 atau lebih baru</td></tr>
-      <tr><td>Bahasa</td><td>Indonesia</td></tr>
-      <tr><td>Paket</td><td>id.abseninku.app</td></tr>
       <tr><td>Versi</td><td id="ubVersi">memuat…</td></tr>
       <tr><td>Ukuran</td><td>sekitar 1,4 MB</td></tr>
+      <tr><td>Android</td><td>8.0 atau lebih baru</td></tr>
+      <tr><td>Bahasa</td><td>Indonesia</td></tr>
     </table>
   </div>
 
-  <div class="ub-light">
-    <h2>Pakai lewat Chrome</h2>
-    <p>Tanpa APK, langsung dari browser. Hasilnya seperti aplikasi.</p>
-    <ol>
-      <li>Tekan tombol <b>Instal Aplikasi</b> di halaman login, atau</li>
-      <li>Tekan menu ⋮ lalu pilih <b>Tambahkan ke layar utama</b>.</li>
-    </ol>
-    <a class="ub-ghost" href="/">Buka AbsenIn</a>
-  </div>
-
-  <div class="ub-faq">
+  <div class="ub-faq" id="ub-faq">
     <h3>Kenapa ada dua cara?</h3>
-    <p>APK cocok kalau kamu ingin ikon dan pemasangan seperti aplikasi biasa. Chrome cocok kalau tidak mau mengunduh file.</p>
+    <p>APK cocok untuk pemasangan seperti aplikasi biasa. Lewat Chrome tidak perlu mengunduh file.</p>
     <h3>Login pakai apa?</h3>
-    <p>ID unik dan password dari pengurus. Belum punya? Minta akun anggota dari halaman login.</p>
+    <p>ID unik dan password dari pengurus.</p>
     <h3>Data aman?</h3>
-    <p>Data anggota hanya bisa diakses anggota yang berhak. Login dan absen tetap sama seperti biasa.</p>
+    <p>Data hanya bisa diakses anggota yang berhak.</p>
   </div>
 
-  <a class="ub-back" href="/">← Kembali ke halaman login</a>
-  <div class="ub-foot">AbsenIn · eskul robotik</div>
+  <div class="ub-foot"><a href="/">← Kembali ke halaman login</a></div>
+  <div class="ub-copy">AbsenIn · eskul robotik</div>
 </div>
 <script>
   fetch("downloads/apk-version.json").then(r => r.json()).then(j => {
@@ -138,6 +142,7 @@
   ubSinkron();
 </script>
 </section>
+
 
 <script type="module" src="app.js"></script>
 <script src="auth-ui.js" defer></script>
@@ -183,7 +188,5 @@
   });
 })();
 </script>
-<div class="dl-apk" id="dlApk"><a class="dl-btn" href="downloads/AbsenIn.apk" download>Unduh aplikasi</a><div class="dl-ver" id="dlVer"></div></div>
-<script>fetch("downloads/apk-version.json").then(r=>r.json()).then(j=>{var v=document.getElementById("dlVer");if(v&&j.version)v.textContent="Versi "+j.version;}).catch(function(){});</script>
 <script src="pwa-install.js" defer></script>
 </body></html>
