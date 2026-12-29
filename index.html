@@ -20,15 +20,17 @@
 #pwaHint{font-size:13px;color:#666;margin:-6px 0 12px}
 
   /* logo: AbsenIn kiri, teks tengah, ROMANSA kanan, ukuran sama */
-  .ab-top{width:100%}
-  .ab-logo-row{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
-  .ab-logo,.ab-romansa{width:64px!important;height:64px!important;flex-shrink:0}
-  .ab-brand-grp{display:flex;align-items:center;gap:12px;min-width:0}
-  .ab-brand-txt{flex:none;text-align:left;padding:0}
-  .ab-brand-txt b{display:block;font-size:26px;font-weight:900;line-height:1;color:var(--text)}
-  .ab-brand-txt b i{font-style:normal;color:#FF7A00}
-  .ab-brand-txt small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
-  @media (min-width:768px){ .ab-card .ab-logo,.ab-card .ab-romansa{width:76px!important;height:76px!important} .ab-brand-txt b{font-size:32px} }
+.ab-top{width:100%}
+.ab-logo-row{flex:1;display:flex;align-items:center;justify-content:space-between;gap:12px;min-width:0}
+.ab-brand-grp{display:flex;align-items:center;gap:12px;min-width:0}
+.ab-logo,.ab-romansa{width:60px!important;height:60px!important;flex-shrink:0;object-fit:cover}
+.ab-logo{border-radius:16px!important}
+.ab-romansa{border-radius:50%!important}
+.ab-brand-txt{flex:none;text-align:left;padding:0}
+.ab-brand-txt b{display:block;font-size:26px;font-weight:900;line-height:1;color:var(--text)}
+.ab-brand-txt b i{font-style:normal;color:#FF7A00}
+.ab-brand-txt small{display:block;font-size:11px;color:var(--muted);margin-top:2px}
+@media (min-width:768px){ .ab-card .ab-logo,.ab-card .ab-romansa{width:76px!important;height:76px!important} .ab-brand-txt b{font-size:32px} }
 </style>
 <style id="ab-login-ui">
   :root{--ab-or:#FF7A00;--ab-or2:#FF6B00;--ab-navy:#111827}
