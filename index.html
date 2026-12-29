@@ -19,35 +19,105 @@
 #btnInstalApp[hidden],#pwaHint[hidden]{display:none}
 #pwaHint{font-size:13px;color:#666;margin:-6px 0 12px}
 </style>
+<style id="ab-login-ui">
+  :root{--ab-or:#FF7A00;--ab-or2:#FF6B00;--ab-navy:#111827}
+  .ab-page{display:block;min-height:100vh;background:#FFFBF5;font-family:Inter,system-ui,sans-serif;color:#111827}
+  .ab-grid{display:block;min-height:100vh}
+  .ab-gerbang{height:34vh;min-height:240px;background:url('login-gerbang.jpg') center/cover;position:relative}
+  .ab-gerbang::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(6,58,36,.55),rgba(6,58,36,.78))}
+  .ab-card{position:relative;z-index:2;margin:-40px 0 0;background:#fff;border-radius:28px 28px 0 0;padding:28px 24px 32px;min-height:66vh}
+  .ab-logo-row{display:flex;align-items:center;gap:12px}
+  .ab-logo{width:64px;height:64px;border-radius:16px;background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.12);object-fit:cover}
+  .ab-sep{width:1px;height:48px;background:#E5E7EB}
+  .ab-romansa{width:68px;height:68px;border-radius:50%;border:2px solid #BFDBFE;object-fit:cover;background:#fff}
+  .ab-top{display:flex;align-items:center;justify-content:space-between}
+  .ab-pill{margin:18px auto 0;width:max-content;display:flex;align-items:center;gap:8px;background:#FFF3D6;border:1px solid #FED7AA;border-radius:999px;padding:6px 14px;font-size:13px;font-weight:600}
+  .ab-pill img{width:18px;height:18px;border-radius:4px}
+  .ab-title{margin:22px 0 0;text-align:center;font-size:32px;font-weight:900;line-height:1.1;position:relative;display:inline-block;width:100%}
+  .ab-title::after{content:"";display:block;width:56px;height:5px;border-radius:5px;background:#FF7A00;margin:10px auto 0}
+  .ab-sub{margin:10px 0 0;text-align:center;font-size:14px;color:#6B7280;line-height:1.5}
+  .ab-label{display:block;margin:18px 0 8px;font-size:14px;font-weight:700}
+  .ab-input{display:flex;align-items:center;gap:10px;background:#F3F4F6;border:1px solid #E5E7EB;border-radius:12px;padding:0 14px;color:#6B7280}
+  .ab-input:focus-within{border-color:#FF7A00;background:#fff}
+  .ab-input input{flex:1;border:0;background:transparent;padding:13px 0;font-size:14px;outline:none;color:#111827}
+  .ab-eye{background:none;border:0;color:#6B7280;padding:4px;cursor:pointer}
+  .ab-row{margin-top:14px;display:flex;align-items:center;justify-content:space-between;font-size:14px}
+  .ab-check{display:flex;align-items:center;gap:8px}
+  .ab-box{width:20px;height:20px;border-radius:5px;background:#FF7A00;color:#fff;font-size:12px;display:inline-flex;align-items:center;justify-content:center}
+  .ab-link{color:#FF7A00;font-weight:600;text-decoration:none}
+  .ab-submit{margin-top:22px;width:100%;border:0;border-radius:12px;padding:15px;font-size:16px;font-weight:700;color:#fff;background:linear-gradient(135deg,#FF9500,#FF6B00);box-shadow:0 10px 24px rgba(255,122,0,.35);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:10px}
+  .ab-submit:disabled{opacity:.6}
+  .ab-bantuan{margin:18px 0 0;text-align:center;font-size:14px}
+  .ab-text-link{background:none;border:0;color:#FF7A00;font-weight:700;text-decoration:underline;cursor:pointer;font-size:14px;padding:0}
+  .ab-foot{margin:22px 0 0;text-align:center;font-size:12px;color:#6B7280}
+  .ab-art{display:none}
+  @media (min-width:768px){
+    .ab-grid{display:grid;grid-template-columns:1fr 1fr}
+    .ab-gerbang{display:none}
+    .ab-card{margin:0;border-radius:0;min-height:100vh;padding:56px 64px}
+    .ab-card .ab-logo{width:76px;height:76px}
+    .ab-title{font-size:44px;text-align:left}.ab-title::after{margin-left:0}
+    .ab-sub{text-align:left}
+    .ab-pill{margin-left:0}
+    .ab-art{display:block;position:relative;overflow:hidden;background:linear-gradient(135deg,#FFF7EC 0%,#FFE3BF 45%,#FFB347 100%);padding:56px 56px 40px;min-height:100vh}
+    .ab-blob{position:absolute;left:-80px;top:-60px;width:320px;height:320px;border-radius:50%;background:rgba(255,179,71,.3);filter:blur(30px)}
+    .ab-art-title h2{font-size:48px;font-weight:900;line-height:1.05;margin:0}
+    .ab-art-title h2 span{color:#FF7A00}
+    .ab-art-title p{margin-top:18px;font-size:17px;color:#374151;max-width:440px}
+    .ab-art-stage{position:relative;height:330px;margin-top:40px}
+    .ab-phone{position:absolute;left:0;top:30px;width:210px;height:400px;background:#1f2430;border-radius:34px;padding:8px;transform:rotate(-6deg);box-shadow:0 20px 40px rgba(17,24,39,.25)}
+    .ab-screen{background:#fff;border-radius:27px;height:100%;padding:20px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+    .ab-screen img{width:64px;height:64px;border-radius:14px;object-fit:cover}
+    .ab-screen b{font-size:18px}.ab-screen b i{font-style:normal;color:#FF7A00}
+    .ab-ok{width:64px;height:64px;border-radius:50%;background:#22c55e;color:#fff;display:flex;align-items:center;justify-content:center;font-size:30px;margin-top:14px}
+    .ab-screen small{font-size:11px;color:#6B7280}
+    .ab-screen em{margin-top:14px;font-style:normal;background:linear-gradient(135deg,#FF9500,#FF6B00);color:#fff;border-radius:999px;padding:8px 16px;font-size:12px;font-weight:700}
+    .ab-dash{position:absolute;right:0;top:0;width:420px;height:250px;background:#fff;border-radius:16px;box-shadow:0 30px 60px rgba(17,24,39,.2);transform:rotate(3deg);display:flex;overflow:hidden}
+    .ab-side{width:96px;background:#1A2A4A;color:#fff;font-size:10px;padding:14px;display:flex;flex-direction:column;gap:10px}
+    .ab-side span.on{color:#FF9500}
+    .ab-main{flex:1;padding:14px;background:#fff;color:#111827}
+    .ab-main>b{font-size:14px}
+    .ab-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+    .ab-stats div{border:1px solid #E5E7EB;border-radius:10px;padding:8px}
+    .ab-stats strong{display:block;font-size:18px}.ab-stats small{font-size:10px;color:#6B7280}
+    .ab-chart{position:relative;margin-top:10px;height:110px;border-radius:10px;background:#FFF3E0}
+    .ab-chart svg{width:100%;height:100%}
+    .ab-chart span{position:absolute;right:10px;top:8px;background:#111827;color:#fff;font-size:10px;font-weight:700;padding:4px 10px;border-radius:999px}
+    .ab-badges{position:absolute;left:56px;right:56px;bottom:90px;display:flex;justify-content:space-around;background:rgba(255,255,255,.75);border-radius:999px;padding:16px 20px;box-shadow:0 10px 24px rgba(17,24,39,.1);font-size:14px;font-weight:600}
+    .ab-badges span{display:flex;align-items:center;gap:8px}.ab-badges i{font-style:normal;color:#FF7A00}
+    .ab-credit{position:absolute;right:56px;bottom:40px;font-size:12px;color:#4B5563}
+  }
+  @media (max-width:767px){ .ab-art{display:none} }
+</style>
 </head>
 <body data-page="login">
-<main class="login-wrap auth-v2">
+<main class="login-wrap auth-v2 ab-page">
 <div class="pwa-banner" id="pwaBanner" hidden><span>Buka versi App biar lebih bersih</span><button type="button" id="btnBannerInstal">Install</button><button type="button" id="btnBannerTutup" aria-label="Tutup">×</button></div>
-  <aside class="login-art auth-art">
-    <a class="brand" href="index.html"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>absensi siswa</small></div></a>
-    <div class="auth-art-copy"><div class="eyebrow">SEMANGAT.RAJIN.TANGGUH</div><h1>mulai dari kamu.<br><span>Mulai dari hadir.</span></h1><p>absensi pengajuan dalam satu platform.</p><div class="auth-art-illustration"><div class="orb orb-a"></div><div class="orb orb-b"></div><div class="robot-card"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><b>AbsenIn</b><small>YOUR TEAM SPACE</small><div class="mini-bars"><i></i><i></i><i></i><i></i><i></i><i></i></div></div></div></div>
-    <div class="footnote">AbsenIn · dashboard anggota</div>
-  </aside>
-  <section class="login-form-wrap auth-main">
-    <button type="button" id="btnInstalApp" hidden>Instal Aplikasi</button>
+<button type="button" id="btnInstalApp" hidden>Instal Aplikasi</button>
 <p id="pwaHint" hidden>Di Chrome: tekan menu ⋮ lalu pilih "Tambahkan ke layar utama" atau "Instal aplikasi".</p>
-<form class="login-form auth-form" id="loginForm" autocomplete="on">
-      <div class="auth-top">
-        <div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>ABSENSI ANGGOTA</small></div></div>
-        <button type="button" class="icon-btn" data-theme aria-label="Ganti tema"><svg class="ico-lampu" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg></button>
-      </div>
-      <h2 class="auth-kartu-judul">Masuk</h2>
-      <p class="muted auth-subtitle">Gunakan ID unik dari pengurus robotik.</p>
-      <label class="auth-label" for="idUnik">ID Unik Anggota <span class="required">*</span></label>
-      <div class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="idUnik" placeholder="Contoh: ROBOT_ID01" autocomplete="username" autocapitalize="characters" required></div>
-      <label class="auth-label" for="loginPassword">Password <span class="required">*</span></label>
-      <div class="auth-input"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="loginPassword" type="password" placeholder="Masukkan password" autocomplete="current-password" required><button type="button" class="auth-mata" id="togglePw" aria-label="Tampilkan password" aria-pressed="false"><svg class="mata-buka" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg><svg class="mata-tutup" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.9 17.9A10.5 10.5 0 0 1 12 19c-6.5 0-10-7-10-7a18 18 0 0 1 4.2-5.1M9.9 5.2A10.4 10.4 0 0 1 12 5c6.5 0 10 7 10 7a18 18 0 0 1-2.2 3.2M1 1l22 22"/></svg></button></div>
-      <button class="btn full auth-submit" type="submit">Masuk ke dashboard <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-      <p class="auth-bantuan">Belum punya ID? <button type="button" class="text-action" id="showSignup">Minta akun anggota</button></p>
-      <p class="footnote">Masuk menggunakan ID unik dan password yang diberikan pengurus.</p>
-    </form>
+<div class="ab-grid">
+<div class="ab-gerbang"></div>
+<section class="ab-card login-form-wrap auth-main">
+<form class="ab-form" id="loginForm" autocomplete="on">
+  <div class="ab-top">
+    <div class="ab-logo-row"><img class="ab-logo" src="login-logo-absenin.jpg" alt="AbsenIn"><span class="ab-sep"></span><img class="ab-romansa" src="login-romansa.jpg" alt="ROMANSA Robotik MAN 1 Bekasi"></div>
+    <button type="button" class="icon-btn ab-theme" data-theme aria-label="Ganti tema"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M9 18h6M10 22h4M12 2a7 7 0 0 0-4 12.7c.6.5 1 1.2 1 2V17h6v-.3c0-.8.4-1.5 1-2A7 7 0 0 0 12 2z"/></svg></button>
+  </div>
+  <div class="ab-pill"><img src="login-logo-absenin.jpg" alt="">AbsenIn - Robotik MAN 1 Bekasi</div>
+  <h2 class="ab-title">Selamat Datang!</h2>
+  <p class="ab-sub">Masuk untuk melanjutkan ke akun Anda dan nikmati kemudahan absensi digital.</p>
+  <label class="ab-label" for="idUnik">ID Unik</label>
+  <div class="ab-input"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg><input id="idUnik" placeholder="Masukkan ID unik Anda" autocomplete="username" autocapitalize="characters" required></div>
+  <label class="ab-label" for="loginPassword">Password</label>
+  <div class="ab-input"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg><input id="loginPassword" type="password" placeholder="Masukkan password Anda" autocomplete="current-password" required><button type="button" class="ab-eye" id="togglePw" aria-label="Tampilkan password" aria-pressed="false"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
+  <div class="ab-row"><label class="ab-check"><span class="ab-box">✓</span>Ingat saya</label><a href="#" class="ab-link">Lupa Password?</a></div>
+  <button class="ab-submit" type="submit">Masuk <span>→</span></button>
+  <p class="ab-bantuan">Belum punya ID? <button type="button" class="ab-text-link" id="showSignup">Minta akun anggota.</button></p>
+  <p class="ab-foot">Versi 3.0.0 - Unduh di abseninku.biz.id#unduh</p>
+</form>
+
     <form class="login-form auth-form hidden" id="signupForm">
-      <div class="auth-top"><div class="brand mobile-brand"><img class="brand-logo" src="absenin-logo.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>PERMINTAAN AKUN</small></div></div><button type="button" class="icon-btn" data-theme aria-label="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
+      <div class="auth-top"><div class="brand mobile-brand"><img class="brand-logo" src="logo-absenin.jpg" alt="Logo AbsenIn"><div>AbsenIn<small>PERMINTAAN AKUN</small></div></div><button type="button" class="icon-btn" data-theme aria-label="Ganti tema"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button></div>
       <div class="step-pill">LANGKAH 1 DARI 1</div><div class="eyebrow">BERGABUNG DENGAN TIM</div><h2>Ajukan akun</h2><p class="muted auth-subtitle">Isi data dasar. Pengurus akan memeriksa dan memberikan ID unik.</p>
       <label for="signupName">Nama lengkap <span class="required">*</span></label><div class="auth-input"><span class="auth-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg></span><input id="signupName" required placeholder="Masukkan nama lengkap" autocomplete="name"></div>
       <label for="signupClass">Kelas / jurusan <span class="required">*</span></label><div class="auth-input"><span class="auth-ico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><input id="signupClass" required placeholder="Contoh: XI.5"></div>
@@ -56,7 +126,21 @@
       <input id="signupWebsite" name="website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0"><button class="btn full auth-submit" type="submit" id="signupSubmit">Kirim permintaan <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button><button type="button" class="text-action" id="showLogin">← Kembali ke halaman masuk</button>
       <p class="footnote" id="signupMsg" aria-live="polite">Permintaanmu akan dicek pengurus. Kami menghubungi lewat WhatsApp setelah akun dibuat.</p>
     </form>
-  </section>
+  
+</section>
+<aside class="ab-art" aria-hidden="true">
+  <div class="ab-blob"></div>
+  <div class="ab-art-title"><h2>Absensi Jadi<br><span>Lebih Mudah!</span></h2><p>Kelola absensi sekolah dengan cepat, praktis, dan modern bersama AbsenIn.</p></div>
+  <div class="ab-art-stage">
+    <div class="ab-phone ab-phone-a"><div class="ab-screen"><img src="login-logo-absenin.jpg" alt=""><b>Absen<i>In</i></b><span class="ab-ok">✓</span><b>Absensi Berhasil</b><small>Terima kasih sudah Hadir</small><em>Lihat Detail</em></div></div>
+    <div class="ab-dash"><div class="ab-side"><b>AbsenIn</b><span class="on">Dashboard</span><span>Absensi</span><span>Izin</span><span>Laporan</span><span>Pengumuman</span></div>
+      <div class="ab-main"><b>Dashboard</b><div class="ab-stats"><div><strong>28</strong><small>Total Anggota</small></div><div><strong>24</strong><small>Hadir Hari Ini</small></div><div><strong>4</strong><small>Izin</small></div></div>
+      <div class="ab-chart"><svg viewBox="0 0 300 100" preserveAspectRatio="none"><polyline points="10,80 60,62 110,70 160,40 210,50 270,15" fill="none" stroke="#FF7A00" stroke-width="3"/></svg><span>Hadir 86%</span></div></div></div>
+  </div>
+  <div class="ab-badges"><span><i>⚡</i><b>Proses<br>Cepat</b></span><span><i>🛡</i><b>Aman &amp;<br>Terpercaya</b></span><span><i>📊</i><b>Laporan<br>Lengkap</b></span></div>
+  <div class="ab-credit">© 2025 AbsenIn. Dibangun untuk pendidikan yang lebih baik.</div>
+</aside>
+</div>
 </main>
 <section id="unduh" aria-label="Unduh AbsenIn">
 <style>
@@ -147,7 +231,7 @@
 <script type="module" src="app.js"></script>
 <script src="auth-ui.js" defer></script>
 <script src="update-apk.js" defer></script>
-<div class="lg-load on" id="lgLoad" aria-hidden="true"><div class="lg-card"><div class="lg-logo"><img src="absenin-logo.jpg" alt=""></div><div class="lg-dots"><i></i><i></i><i></i></div><div class="lg-bar"><b></b></div></div></div>
+<div class="lg-load on" id="lgLoad" aria-hidden="true"><div class="lg-card"><div class="lg-logo"><img src="logo-absenin.jpg" alt=""></div><div class="lg-dots"><i></i><i></i><i></i></div><div class="lg-bar"><b></b></div></div></div>
 <script>
 (function(){
   var f=document.getElementById('loginForm'), o=document.getElementById('lgLoad'), t=null, tRobek=null, robek=null;
