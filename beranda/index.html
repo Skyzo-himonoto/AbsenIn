@@ -31,6 +31,7 @@
   .hdr-rom{border-radius:10px;overflow:hidden;background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.12)}
   .hdr-rom img{width:100%;height:100%;object-fit:cover;display:block}
 
+  img.ab-logo{object-fit:cover}
   .ab-logo{display:flex;align-items:center;justify-content:center;background:#fff;border-radius:10px;box-shadow:0 6px 18px rgba(17,24,39,.12);flex-shrink:0}
   /* header: HP compact (1 baris), layar sm+ sesuai ukuran desktop */
   .hdr-logo{width:40px;height:40px}
@@ -65,7 +66,7 @@
   <div class="max-w-[1200px] mx-auto px-3 sm:px-5 h-16 sm:h-20 flex items-center justify-between gap-2">
     <div class="flex items-center gap-2 shrink-0">
       <a href="#beranda" class="flex items-center gap-2">
-        <span class="ab-logo hdr-logo  shadow" role="img" aria-label="AbsenIn"><svg viewBox="0 0 64 64" width="72%" height="72%" aria-hidden="true"><rect x="6" y="12" width="40" height="42" rx="10" fill="none" stroke="#111827" stroke-width="5"/><path d="M15 33 l9 9 l19 -21" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 6 L58 12 L38 18 L18 12 Z" fill="#111827"/><path d="M50 14 V24" stroke="#111827" stroke-width="2.5"/><circle cx="50" cy="26" r="2.5" fill="#FF7A00"/></svg></span>
+        <img src="./logo-absenin.jpg" alt="AbsenIn" class="ab-logo hdr-logo  shadow">
         <div class="flex flex-col">
           <span class="hdr-name font-extrabold leading-none">Absen<span class="text-[#FF7A00]">In</span></span>
           <span class="hidden sm:block text-[11px] text-gray-500 leading-tight">Your Team Space</span>
@@ -107,7 +108,7 @@
 </div>
 
       <div class="absolute right-0 top-0 w-[56%] h-[76%] rotate-6 z-10 phone"><div class="phone-screen flex flex-col items-center justify-center gap-3 p-4">
-  <span class="ab-logo w-14 h-14" role="img" aria-label="AbsenIn"><svg viewBox="0 0 64 64" width="72%" height="72%" aria-hidden="true"><rect x="6" y="12" width="40" height="42" rx="10" fill="none" stroke="#111827" stroke-width="5"/><path d="M15 33 l9 9 l19 -21" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 6 L58 12 L38 18 L18 12 Z" fill="#111827"/><path d="M50 14 V24" stroke="#111827" stroke-width="2.5"/><circle cx="50" cy="26" r="2.5" fill="#FF7A00"/></svg></span>
+  <img src="./logo-absenin.jpg" alt="AbsenIn" class="ab-logo w-14 h-14">
   <div class="font-extrabold text-sm">Absen<span class="text-[#FF7A00]">In</span></div>
   <div class="w-full h-7 rounded-lg bg-white border border-orange-100 text-[9px] text-gray-400 px-2 flex items-center">ID Unik Anggota</div>
   <div class="w-full h-7 rounded-lg bg-white border border-orange-100 text-[9px] text-gray-400 px-2 flex items-center">Password</div>
@@ -177,7 +178,7 @@
     <div class="relative overflow-hidden bg-[#111111] text-white rounded-[24px] p-8 md:p-12 grid md:grid-cols-3 gap-10 items-center">
       <span class="absolute right-8 top-6 text-[#FF7A00] text-2xl">✦</span>
       <div class="relative h-72 flex justify-center">
-        <div class="phone absolute left-0 top-6 w-40 h-60 -rotate-6"><div class="phone-screen flex flex-col items-center justify-center gap-2 p-3"><span class="ab-logo w-14 h-14" role="img" aria-label="AbsenIn"><svg viewBox="0 0 64 64" width="72%" height="72%" aria-hidden="true"><rect x="6" y="12" width="40" height="42" rx="10" fill="none" stroke="#111827" stroke-width="5"/><path d="M15 33 l9 9 l19 -21" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 6 L58 12 L38 18 L18 12 Z" fill="#111827"/><path d="M50 14 V24" stroke="#111827" stroke-width="2.5"/><circle cx="50" cy="26" r="2.5" fill="#FF7A00"/></svg></span><div class="font-extrabold text-sm">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[8px] text-gray-500">Your Team Space</div></div></div>
+        <div class="phone absolute left-0 top-6 w-40 h-60 -rotate-6"><div class="phone-screen flex flex-col items-center justify-center gap-2 p-3"><img src="./logo-absenin.jpg" alt="AbsenIn" class="ab-logo w-14 h-14"><div class="font-extrabold text-sm">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[8px] text-gray-500">Your Team Space</div></div></div>
         <div class="phone absolute right-0 top-10 w-40 h-60 rotate-6"><div class="phone-screen"><div class="phone-screen p-3 text-[9px]">
   <div class="font-bold text-[11px] mb-2">Statistik</div>
   <div class="flex items-end gap-1 h-28">
@@ -256,7 +257,7 @@
   </div>
   <div class="relative max-w-[1200px] mx-auto px-5 pb-12 grid md:grid-cols-2 gap-6">
     <div class="card p-6 flex gap-5 items-center"><div class="flex-1"><div class="w-12 h-12 rounded-xl bg-orange-100 text-[#FF7A00] flex items-center justify-center text-xl mb-3">★</div><h2 class="font-bold text-xl">Absensi QR &amp; GPS</h2><p class="text-sm text-gray-500 mt-1">Absen di lokasi sekolah dengan validasi otomatis.</p><ul class="mt-3 space-y-1.5"><li class="flex gap-2 text-sm"><span class="text-[#FF7A00]">✔</span>Scan QR di sekolah</li><li class="flex gap-2 text-sm"><span class="text-[#FF7A00]">✔</span>Validasi GPS otomatis</li><li class="flex gap-2 text-sm"><span class="text-[#FF7A00]">✔</span>Rekap kehadiran instan</li></ul></div><div class="hidden sm:block w-32 h-56 phone shrink-0"><div class="phone-screen flex flex-col items-center justify-center gap-3 p-4">
-  <span class="ab-logo w-14 h-14" role="img" aria-label="AbsenIn"><svg viewBox="0 0 64 64" width="72%" height="72%" aria-hidden="true"><rect x="6" y="12" width="40" height="42" rx="10" fill="none" stroke="#111827" stroke-width="5"/><path d="M15 33 l9 9 l19 -21" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 6 L58 12 L38 18 L18 12 Z" fill="#111827"/><path d="M50 14 V24" stroke="#111827" stroke-width="2.5"/><circle cx="50" cy="26" r="2.5" fill="#FF7A00"/></svg></span>
+  <img src="./logo-absenin.jpg" alt="AbsenIn" class="ab-logo w-14 h-14">
   <div class="font-extrabold text-sm">Absen<span class="text-[#FF7A00]">In</span></div>
   <div class="w-full h-7 rounded-lg bg-white border border-orange-100 text-[9px] text-gray-400 px-2 flex items-center">ID Unik Anggota</div>
   <div class="w-full h-7 rounded-lg bg-white border border-orange-100 text-[9px] text-gray-400 px-2 flex items-center">Password</div>
@@ -325,7 +326,7 @@
 
 <footer class="relative z-10 bg-[#FFF3D6] border-t border-orange-100 mt-auto">
   <div class="max-w-[1200px] mx-auto px-5 py-8 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
-    <div class="flex items-center gap-2"><span class="ab-logo w-10 h-10 rounded-lg" role="img" aria-label="AbsenIn"><svg viewBox="0 0 64 64" width="72%" height="72%" aria-hidden="true"><rect x="6" y="12" width="40" height="42" rx="10" fill="none" stroke="#111827" stroke-width="5"/><path d="M15 33 l9 9 l19 -21" fill="none" stroke="#FF7A00" stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/><path d="M38 6 L58 12 L38 18 L18 12 Z" fill="#111827"/><path d="M50 14 V24" stroke="#111827" stroke-width="2.5"/><circle cx="50" cy="26" r="2.5" fill="#FF7A00"/></svg></span><div><div class="font-extrabold">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div></div>
+    <div class="flex items-center gap-2"><img src="./logo-absenin.jpg" alt="AbsenIn" class="ab-logo w-10 h-10 rounded-lg"><div><div class="font-extrabold">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div></div>
     <div class="flex gap-8 text-sm font-semibold"><a href="#fitur">Fitur</a><a href="#unduh">Unduh</a><a href="#faq">FAQ</a></div>
     <div class="text-xs text-gray-600">© 2025 AbsenIn — Your Team Space • Dibuat untuk Tim Robotik</div>
   </div>
