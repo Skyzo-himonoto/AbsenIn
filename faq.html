@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AbsenIn — FAQ</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:Inter,Poppins,system-ui,sans-serif;background:linear-gradient(180deg,#FFFBF5,#FFF3D6);color:#111827;overflow-x:hidden}
+  .blob{position:absolute;border-radius:50%;background:rgba(255,149,0,.16);filter:blur(38px);pointer-events:none;z-index:0}
+  .card{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(17,24,39,.06)}
+  .btn-orange{background:linear-gradient(135deg,#FF9500,#FF7A00);color:#fff;box-shadow:0 10px 24px rgba(255,122,0,.35)}
+  .phone{background:#1f2430;border-radius:34px;padding:8px;box-shadow:0 20px 40px rgba(17,24,39,.25)}
+  .phone-screen{background:#FFF9F0;border-radius:27px;height:100%;overflow:hidden}
+  .romansa{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.12);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .romansa img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body class="relative">
+<header class="sticky top-0 z-50 backdrop-blur bg-[#FFFBF5]/85 border-b border-orange-100">
+  <div class="max-w-[1200px] mx-auto px-5 h-20 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <a href="landing.html" class="flex items-center gap-2"><img src="logo-absenin.jpg" alt="AbsenIn" class="w-11 h-11 rounded-xl object-cover shadow"><div><div class="font-extrabold text-xl leading-none">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div></a>
+      <div class="w-px h-10 bg-orange-200 mx-2 hidden md:block"></div>
+      <div class="romansa hidden md:flex"><img src="romansa.jpg" alt="ROMANSA Robotik MAN 1 Bekasi"></div>
+    </div>
+    <nav class="hidden md:flex items-center gap-10 font-semibold text-[15px]">
+      <a href="fitur.html" class="text-gray-800 hover:text-[#FF7A00]">Fitur</a>
+      <a href="landing.html#unduh" class="text-gray-800 hover:text-[#FF7A00]">Unduh</a>
+      <a href="faq.html" class="text-[#FF7A00] font-bold border-b-2 border-[#FF7A00] pb-1">FAQ</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <div class="romansa md:hidden"><img src="romansa.jpg" alt="ROMANSA"></div>
+      <a href="index.html" class="btn-orange px-5 py-2.5 rounded-full font-semibold text-sm">Masuk →</a>
+    </div>
+  </div>
+</header>
+<main class="relative z-10 max-w-[1200px] mx-auto px-5 pt-10 md:pt-16 pb-10 grid md:grid-cols-2 gap-10 items-start">
+  <div>
+    <div class="text-[#FF7A00] text-xs font-bold tracking-[.25em]">PERTANYAAN UMUM</div>
+    <h1 class="mt-3 font-extrabold text-3xl md:text-[36px] leading-tight">Pertanyaan yang Sering Diajukan.</h1>
+    <p class="mt-2 text-gray-500">Temukan jawaban untuk pertanyaan umum seputar AbsenIn.</p>
+    <div class="mt-8 space-y-3" id="faqList">
+      <div class="faq-item card overflow-hidden open">
+      <button class="faq-q w-full flex items-center gap-4 p-5 text-left">
+        <span class="w-8 h-8 rounded-full bg-orange-100 text-[#FF7A00] font-bold flex items-center justify-center text-sm">1</span>
+        <span class="flex-1 font-bold">Bagaimana cara absen?</span>
+        <span class="faq-arrow text-[#FF7A00] transition" style="transform:rotate(180deg)">⌄</span>
+      </button>
+      <div class="faq-a px-5 pb-5 pl-[4.25rem] text-sm text-gray-600" style="display:block">Buka aplikasi, pastikan kamu berada di lokasi sekolah, lalu scan kode QR yang ditampilkan oleh pelatih. Absensi akan tercatat otomatis.</div>
+    </div><div class="faq-item card overflow-hidden">
+      <button class="faq-q w-full flex items-center gap-4 p-5 text-left">
+        <span class="w-8 h-8 rounded-full bg-orange-100 text-[#FF7A00] font-bold flex items-center justify-center text-sm">2</span>
+        <span class="flex-1 font-bold">Apakah perlu GPS?</span>
+        <span class="faq-arrow text-[#FF7A00] transition" style="transform:rotate(0)">⌄</span>
+      </button>
+      <div class="faq-a px-5 pb-5 pl-[4.25rem] text-sm text-gray-600" style="display:none">Ya, absen QR juga memakai GPS untuk memastikan kamu berada di lokasi sekolah.</div>
+    </div><div class="faq-item card overflow-hidden">
+      <button class="faq-q w-full flex items-center gap-4 p-5 text-left">
+        <span class="w-8 h-8 rounded-full bg-orange-100 text-[#FF7A00] font-bold flex items-center justify-center text-sm">3</span>
+        <span class="flex-1 font-bold">Bagaimana cara ajukan izin?</span>
+        <span class="faq-arrow text-[#FF7A00] transition" style="transform:rotate(0)">⌄</span>
+      </button>
+      <div class="faq-a px-5 pb-5 pl-[4.25rem] text-sm text-gray-600" style="display:none">Buka menu Izin, isi jenis dan alasan, lalu kirim. Status izin bisa kamu pantau dari HP.</div>
+    </div><div class="faq-item card overflow-hidden">
+      <button class="faq-q w-full flex items-center gap-4 p-5 text-left">
+        <span class="w-8 h-8 rounded-full bg-orange-100 text-[#FF7A00] font-bold flex items-center justify-center text-sm">4</span>
+        <span class="flex-1 font-bold">Berapa ukuran APK?</span>
+        <span class="faq-arrow text-[#FF7A00] transition" style="transform:rotate(0)">⌄</span>
+      </button>
+      <div class="faq-a px-5 pb-5 pl-[4.25rem] text-sm text-gray-600" style="display:none">Sekitar 1,4 MB.</div>
+    </div><div class="faq-item card overflow-hidden">
+      <button class="faq-q w-full flex items-center gap-4 p-5 text-left">
+        <span class="w-8 h-8 rounded-full bg-orange-100 text-[#FF7A00] font-bold flex items-center justify-center text-sm">5</span>
+        <span class="flex-1 font-bold">Apakah gratis?</span>
+        <span class="faq-arrow text-[#FF7A00] transition" style="transform:rotate(0)">⌄</span>
+      </button>
+      <div class="faq-a px-5 pb-5 pl-[4.25rem] text-sm text-gray-600" style="display:none">Ya, AbsenIn gratis dan tanpa iklan.</div>
+    </div>
+    </div>
+  </div>
+  <div class="relative">
+    <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+  <div class="blob w-72 h-72 -left-10 top-10"></div>
+  <div class="blob w-96 h-96 right-0 -top-10"></div>
+  <span class="absolute text-[#FF9500] text-2xl left-4 top-24">✦</span>
+  <span class="absolute text-[#FF9500] text-xl right-12 top-6">✦</span>
+  <span class="absolute w-10 h-10 rounded-full bg-[#FFC766]/70 left-6 bottom-10"></span>
+  <span class="absolute w-16 h-16 rounded-full bg-[#FFB347]/50 right-6 bottom-20"></span>
+  <span class="absolute w-2 h-2 rounded-full bg-[#FF9500] right-20 top-40"></span>
+</div>
+
+    <div class="relative h-[300px] z-10"><svg viewBox="0 0 300 320" class="w-full h-full drop-shadow-xl" aria-hidden="true">
+  <ellipse cx="150" cy="300" rx="80" ry="12" fill="#f5d7b0" opacity=".6"/>
+  <rect x="110" y="200" width="80" height="90" rx="28" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <rect x="128" y="222" width="44" height="40" rx="10" fill="#fff" stroke="#2563EB" stroke-width="5"/>
+  <path d="M138 243 l8 8 l18 -18" fill="none" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+  <rect x="80" y="70" width="140" height="130" rx="48" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <rect x="96" y="92" width="108" height="80" rx="36" fill="#1f2430"/>
+  <path d="M116 125 q10 -10 20 0 M164 125 q10 -10 20 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M130 147 q14 10 28 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="70" cy="120" r="16" fill="#FF7A00"/><circle cx="230" cy="120" r="16" fill="#FF7A00"/>
+  <line x1="150" y1="70" x2="150" y2="42" stroke="#1f2430" stroke-width="5"/><circle cx="150" cy="38" r="7" fill="#FF7A00"/>
+  <path d="M90 205 q-40 -20 -50 -60" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <path d="M90 205 q-40 -20 -50 -60" fill="none" stroke="#FF7A00" stroke-width="4" stroke-linecap="round" opacity=".0"/>
+  <circle cx="40" cy="140" r="18" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <path d="M210 205 q40 -20 50 -60" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="260" cy="140" r="18" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <ellipse cx="150" cy="200" rx="6" ry="6" fill="#FF7A00"/>
+  <ellipse cx="128" cy="292" rx="18" ry="14" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <ellipse cx="172" cy="292" rx="18" ry="14" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <path d="M60 180 Q150 250 260 150" fill="none" stroke="#FF9500" stroke-width="6" opacity=".7" stroke-linecap="round"/>
+</svg>
+</div>
+    <div class="relative z-10 card p-6 mt-4 text-center">
+      <div class="font-bold text-lg">Butuh bantuan lain?</div>
+      <div class="text-sm text-gray-500">Hubungi Admin.</div>
+      <a href="https://wa.me/628998442826?text=Halo%20Admin%20AbsenIn,%20saya%20butuh%20bantuan" target="_blank" rel="noopener" class="mt-4 inline-flex items-center gap-2 border-2 border-[#FF7A00] text-[#FF7A00] rounded-full px-6 py-2.5 font-semibold">Chat Admin →</a>
+      <div class="mt-3 text-xs text-gray-500 flex items-center justify-center gap-2"><span class="inline-flex w-4 h-4 rounded-full bg-green-500 text-white items-center justify-center text-[10px]">✆</span>Chat Admin - WhatsApp 0899-8442-826</div>
+    </div>
+  </div>
+</main>
+<script>
+  document.querySelectorAll('#faqList .faq-q').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var item = btn.closest('.faq-item');
+      var open = item.classList.toggle('open');
+      item.querySelector('.faq-a').style.display = open ? 'block' : 'none';
+      item.querySelector('.faq-arrow').style.transform = open ? 'rotate(180deg)' : 'rotate(0)';
+    });
+  });
+</script>
+<footer class="relative z-10 bg-[#FFF3D6] border-t border-orange-100 mt-20">
+  <div class="max-w-[1200px] mx-auto px-5 py-8 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
+    <div class="flex items-center gap-2"><img src="logo-absenin.jpg" alt="" class="w-10 h-10 rounded-lg object-cover"><div><div class="font-extrabold">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div></div>
+    <div class="flex gap-8 text-sm font-semibold"><a href="fitur.html">Fitur</a><a href="landing.html#unduh">Unduh</a><a href="faq.html">FAQ</a></div>
+    <div class="text-xs text-gray-600">© 2026 AbsenIn • Dibuat untuk Tim Robotik</div>
+  </div>
+</footer>
+</body>
+</html>

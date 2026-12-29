@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>AbsenIn — Satu tim. Satu sistem.</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=Poppins:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+  body{font-family:Inter,Poppins,system-ui,sans-serif;background:linear-gradient(180deg,#FFFBF5,#FFF3D6);color:#111827;overflow-x:hidden}
+  .blob{position:absolute;border-radius:50%;background:rgba(255,149,0,.16);filter:blur(38px);pointer-events:none;z-index:0}
+  .card{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(17,24,39,.06)}
+  .btn-orange{background:linear-gradient(135deg,#FF9500,#FF7A00);color:#fff;box-shadow:0 10px 24px rgba(255,122,0,.35)}
+  .phone{background:#1f2430;border-radius:34px;padding:8px;box-shadow:0 20px 40px rgba(17,24,39,.25)}
+  .phone-screen{background:#FFF9F0;border-radius:27px;height:100%;overflow:hidden}
+  .romansa{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:0 6px 18px rgba(17,24,39,.12);display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .romansa img{width:100%;height:100%;object-fit:cover}
+</style>
+</head>
+<body class="relative">
+<header class="sticky top-0 z-50 backdrop-blur bg-[#FFFBF5]/85 border-b border-orange-100">
+  <div class="max-w-[1200px] mx-auto px-5 h-20 flex items-center justify-between gap-4">
+    <div class="flex items-center gap-3">
+      <a href="landing.html" class="flex items-center gap-2"><img src="logo-absenin.jpg" alt="AbsenIn" class="w-11 h-11 rounded-xl object-cover shadow"><div><div class="font-extrabold text-xl leading-none">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div></a>
+      <div class="w-px h-10 bg-orange-200 mx-2 hidden md:block"></div>
+      <div class="romansa hidden md:flex"><img src="romansa.jpg" alt="ROMANSA Robotik MAN 1 Bekasi"></div>
+    </div>
+    <nav class="hidden md:flex items-center gap-10 font-semibold text-[15px]">
+      <a href="fitur.html" class="text-gray-800 hover:text-[#FF7A00]">Fitur</a>
+      <a href="landing.html#unduh" class="text-[#FF7A00] font-bold border-b-2 border-[#FF7A00] pb-1">Unduh</a>
+      <a href="faq.html" class="text-gray-800 hover:text-[#FF7A00]">FAQ</a>
+    </nav>
+    <div class="flex items-center gap-3">
+      <div class="romansa md:hidden"><img src="romansa.jpg" alt="ROMANSA"></div>
+      <a href="index.html" class="btn-orange px-5 py-2.5 rounded-full font-semibold text-sm">Masuk →</a>
+    </div>
+  </div>
+</header>
+<main class="relative z-10">
+  <section class="relative max-w-[1200px] mx-auto px-5 pt-10 md:pt-16 pb-16 grid md:grid-cols-2 gap-10 items-center">
+    <div class="relative z-10 text-center md:text-left">
+      <span class="inline-block border border-orange-300 text-[#FF7A00] bg-white rounded-full px-4 py-1 text-xs font-bold tracking-widest">ABSENSI EKSKUL ROBOTIK</span>
+      <h1 class="mt-6 font-extrabold leading-[1.05] text-[38px] md:text-[56px]">Satu tim.<br>Satu sistem.<br><span class="text-[#FF7A00]">Lebih tertata.</span></h1>
+      <p class="mt-5 text-gray-500 text-base md:text-lg max-w-md mx-auto md:mx-0">Absensi, izin, kas, dan aktivitas Robotik dalam satu platform modern.</p>
+      <a href="fitur.html" class="mt-8 inline-flex items-center gap-2 border-2 border-orange-300 bg-white rounded-full px-7 py-3 font-semibold hover:border-[#FF7A00]">Lihat <span class="text-[#FF7A00]">Fitur</span> <span class="text-[#FF7A00]">↓</span></a>
+    </div>
+    <div class="relative h-[420px] md:h-[500px]">
+      <div class="absolute inset-0 pointer-events-none" aria-hidden="true">
+  <div class="blob w-72 h-72 -left-10 top-10"></div>
+  <div class="blob w-96 h-96 right-0 -top-10"></div>
+  <span class="absolute text-[#FF9500] text-2xl left-4 top-24">✦</span>
+  <span class="absolute text-[#FF9500] text-xl right-12 top-6">✦</span>
+  <span class="absolute w-10 h-10 rounded-full bg-[#FFC766]/70 left-6 bottom-10"></span>
+  <span class="absolute w-16 h-16 rounded-full bg-[#FFB347]/50 right-6 bottom-20"></span>
+  <span class="absolute w-2 h-2 rounded-full bg-[#FF9500] right-20 top-40"></span>
+</div>
+
+      <div class="absolute right-0 top-0 w-[58%] h-[78%] rotate-6 z-10 phone"><div class="phone-screen flex flex-col items-center justify-center gap-3 p-4">
+  <img src="logo-absenin.jpg" alt="" class="w-14 h-14 rounded-xl object-cover">
+  <div class="font-extrabold text-sm">Absen<span class="text-[#FF7A00]">In</span></div>
+  <div class="w-full h-7 rounded-lg bg-white border border-orange-100 text-[9px] text-gray-400 px-2 flex items-center">ID Unik Anggota</div>
+  <div class="w-full h-7 rounded-lg bg-white border border-orange-100 text-[9px] text-gray-400 px-2 flex items-center">Password</div>
+  <div class="w-full h-8 rounded-lg btn-orange text-[10px] font-bold flex items-center justify-center">Masuk</div>
+</div>
+</div>
+      <div class="absolute right-6 top-10 w-[58%] h-[84%] -rotate-3 z-20 phone"><div class="phone-screen p-3 text-[9px] space-y-2">
+  <div class="font-bold text-[11px]">Halo, Robot</div>
+  <div class="card p-2 flex justify-between items-center"><span>Status Kas</span><span class="bg-green-100 text-green-700 px-2 rounded-full">Aktif</span></div>
+  <div class="card p-2"><div class="font-semibold">Absensi Hari Ini</div><div class="text-gray-500">07.00 WIB</div></div>
+  <div class="card p-2"><div class="font-semibold">Izin Sakit</div><div class="text-gray-500">13 Mar 2026</div></div>
+  <div class="card p-2"><div class="font-semibold">Pengumuman</div><div class="text-gray-500">12 Mei 2026</div></div>
+</div>
+</div>
+      <div class="absolute left-0 bottom-0 w-[46%] h-[70%] z-30 drop-shadow-2xl"><svg viewBox="0 0 300 320" class="w-full h-full drop-shadow-xl" aria-hidden="true">
+  <ellipse cx="150" cy="300" rx="80" ry="12" fill="#f5d7b0" opacity=".6"/>
+  <rect x="110" y="200" width="80" height="90" rx="28" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <rect x="128" y="222" width="44" height="40" rx="10" fill="#fff" stroke="#2563EB" stroke-width="5"/>
+  <path d="M138 243 l8 8 l18 -18" fill="none" stroke="#2563EB" stroke-width="6" stroke-linecap="round"/>
+  <rect x="80" y="70" width="140" height="130" rx="48" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <rect x="96" y="92" width="108" height="80" rx="36" fill="#1f2430"/>
+  <path d="M116 125 q10 -10 20 0 M164 125 q10 -10 20 0" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
+  <path d="M130 147 q14 10 28 0" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="70" cy="120" r="16" fill="#FF7A00"/><circle cx="230" cy="120" r="16" fill="#FF7A00"/>
+  <line x1="150" y1="70" x2="150" y2="42" stroke="#1f2430" stroke-width="5"/><circle cx="150" cy="38" r="7" fill="#FF7A00"/>
+  <path d="M90 205 q-40 -20 -50 -60" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <path d="M90 205 q-40 -20 -50 -60" fill="none" stroke="#FF7A00" stroke-width="4" stroke-linecap="round" opacity=".0"/>
+  <circle cx="40" cy="140" r="18" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <path d="M210 205 q40 -20 50 -60" fill="none" stroke="#fff" stroke-width="22" stroke-linecap="round"/>
+  <circle cx="260" cy="140" r="18" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <ellipse cx="150" cy="200" rx="6" ry="6" fill="#FF7A00"/>
+  <ellipse cx="128" cy="292" rx="18" ry="14" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <ellipse cx="172" cy="292" rx="18" ry="14" fill="#fff" stroke="#e8e1d5" stroke-width="3"/>
+  <path d="M60 180 Q150 250 260 150" fill="none" stroke="#FF9500" stroke-width="6" opacity=".7" stroke-linecap="round"/>
+</svg>
+</div>
+    </div>
+  </section>
+
+  <section id="fitur" class="relative max-w-[1200px] mx-auto px-5 py-16 text-center">
+    <div class="text-[#FF7A00] text-xs font-bold tracking-[.25em]">— FITUR UTAMA —</div>
+    <h2 class="mt-3 font-extrabold text-3xl md:text-[36px]">Yang bisa kamu lakukan.</h2>
+    <div class="mt-10 grid md:grid-cols-4 gap-5 text-left">
+      <div class="card p-6"><div class="w-12 h-12 rounded-xl bg-orange-100 text-[#FF7A00] flex items-center justify-center text-xl mb-4">▣</div><h3 class="font-bold">Absensi QR &amp; GPS</h3><p class="text-sm text-gray-500 mt-1">Absen di lokasi sekolah dengan validasi otomatis.</p></div>
+      <div class="card p-6"><div class="w-12 h-12 rounded-xl bg-orange-100 text-[#FF7A00] flex items-center justify-center text-xl mb-4">🛡</div><h3 class="font-bold">Izin dan Sakit</h3><p class="text-sm text-gray-500 mt-1">Ajukan izin dan pantau statusnya dari HP.</p></div>
+      <div class="card p-6"><div class="w-12 h-12 rounded-xl bg-orange-100 text-[#FF7A00] flex items-center justify-center text-xl mb-4">💬</div><h3 class="font-bold">Obrolan Umum</h3><p class="text-sm text-gray-500 mt-1">Ruang obrolan untuk semua anggota.</p></div>
+      <div class="card p-6"><div class="w-12 h-12 rounded-xl bg-orange-100 text-[#FF7A00] flex items-center justify-center text-xl mb-4">📣</div><h3 class="font-bold">Pengumuman</h3><p class="text-sm text-gray-500 mt-1">Info kegiatan dan sesi absen langsung ke HP.</p></div>
+    </div>
+  </section>
+
+  <section id="unduh" class="relative max-w-[1200px] mx-auto px-5 py-10">
+    <div class="relative overflow-hidden bg-[#111111] text-white rounded-[24px] p-8 md:p-10 grid md:grid-cols-3 gap-8 items-center">
+      <span class="absolute right-8 top-6 text-[#FF7A00] text-2xl">✦</span>
+      <div class="relative h-64 flex justify-center">
+        <div class="phone absolute left-0 top-4 w-36 h-56 -rotate-6">
+          <div class="phone-screen flex flex-col items-center justify-center gap-2 p-3"><img src="logo-absenin.jpg" alt="" class="w-12 h-12 rounded-xl object-cover"><div class="font-extrabold text-xs">Absen<span class="text-[#FF7A00]">In</span></div></div>
+        </div>
+        <div class="phone absolute right-0 top-10 w-36 h-56 rotate-6"><div class="phone-screen"><div class="phone-screen p-3 text-[9px]">
+  <div class="font-bold text-[11px] mb-2">Statistik</div>
+  <div class="flex items-end gap-1 h-28">
+    <span class="w-4 h-10 bg-[#FF9500] rounded-t"></span><span class="w-4 h-16 bg-[#FF7A00] rounded-t"></span><span class="w-4 h-12 bg-[#FF9500] rounded-t"></span><span class="w-4 h-24 bg-[#FF7A00] rounded-t"></span><span class="w-4 h-20 bg-[#FF9500] rounded-t"></span>
+  </div>
+  <div class="mt-2 text-gray-500">Kehadiran minggu ini</div>
+</div>
+</div></div>
+      </div>
+      <div class="text-center">
+        <div class="text-[#FF7A00] text-xs font-bold tracking-[.2em]">— DOWNLOAD —</div>
+        <h2 class="mt-2 font-extrabold text-3xl md:text-4xl">Unduh AbsenIn.</h2>
+        <p class="mt-2 text-gray-300 text-sm">Pasang APK di Android. Gratis, tanpa iklan.</p>
+        <div class="mt-5 flex justify-center gap-8 text-sm text-gray-300">
+          <div><div class="text-[11px] uppercase tracking-wider text-gray-500">Ukuran</div>± 1,4 MB</div>
+          <div><div class="text-[11px] uppercase tracking-wider text-gray-500">Android</div>8.0 atau lebih baru</div>
+        </div>
+      </div>
+      <div class="text-center md:text-right">
+        <a href="downloads/AbsenIn.apk" download class="btn-orange inline-flex items-center gap-2 rounded-full px-8 py-4 font-bold">⤓ Unduh APK Android</a>
+        <div class="mt-4"><a href="index.html" class="text-sm underline text-white">Atau gunakan versi web →</a></div>
+      </div>
+    </div>
+    <div class="mt-12 flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="text-center md:text-left"><h3 class="font-bold text-xl">Pertanyaan yang Sering Diajukan</h3><p class="text-gray-500 text-sm">Temukan jawaban untuk pertanyaan umum seputar AbsenIn.</p></div>
+      <a href="faq.html" class="border border-orange-300 rounded-full px-6 py-2.5 font-semibold bg-white">Lihat FAQ →</a>
+    </div>
+  </section>
+</main>
+<footer class="relative z-10 bg-[#FFF3D6] border-t border-orange-100 mt-20">
+  <div class="max-w-[1200px] mx-auto px-5 py-8 flex flex-col md:flex-row items-center justify-between gap-5 text-center md:text-left">
+    <div class="flex items-center gap-2"><img src="logo-absenin.jpg" alt="" class="w-10 h-10 rounded-lg object-cover"><div><div class="font-extrabold">Absen<span class="text-[#FF7A00]">In</span></div><div class="text-[10px] text-gray-500">Your Team Space</div></div></div>
+    <div class="flex gap-8 text-sm font-semibold"><a href="fitur.html">Fitur</a><a href="landing.html#unduh">Unduh</a><a href="faq.html">FAQ</a></div>
+    <div class="text-xs text-gray-600">© 2026 AbsenIn • Dibuat untuk Tim Robotik</div>
+  </div>
+</footer>
+</body>
+</html>
