@@ -769,7 +769,7 @@ async function openSession(){
   try{
     const now=Date.now(),token=crypto.randomUUID();
     await setDoc(doc(db,'session_secrets','current'),{token,tokenExpiresAt:Timestamp.fromMillis(now+30000),updatedAt:serverTimestamp()});
-    await setDoc(doc(db,'sessions','current'),{sessionId:'current',lat,lng,radius,...timeFields,date:todayKey(),active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});audit('SESI_BUKA','current','radius '+radius+' m');
+    await setDoc(doc(db,'sessions','current'),{sessionId:'current',lat,lng,radius,...timeFields,date:todayKey(),active:true,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});sendNotification({title:'Sesi absen dibuka',body:'Buka AbsenIn dan lakukan absen sekarang.',url:'./dashboard-siswa.html',audience:'all',kind:'sesi'}).catch(()=>{});audit('SESI_BUKA','current','radius '+radius+' m');
   try{await setDoc(doc(db,'activity_days',todayKey()),{date:todayKey(),opened_at:serverTimestamp(),by:auth.currentUser?.uid||''},{merge:true})}catch(e){console.warn('hari kegiatan',e)}
     toast('Sesi QR online aktif.');
     if(!win) toast('Izinkan pop-up untuk membuka layar QR.');
