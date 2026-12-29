@@ -90,24 +90,32 @@
   @media (max-width:767px){ .ab-art{display:none} }
 </style>
 <style>
-  /* banner PWA dihapus dari tampilan */
+  /* banner PWA disembunyikan */
   #btnInstalApp,#pwaHint,#pwaBanner,.pwa-banner{display:none!important}
-  /* halaman login selalu terang */
-  .ab-page{color-scheme:light!important;background:#FFFBF5!important;color:#111827!important}
-  .ab-card{background:#fff!important;color:#111827!important}
-  .ab-card h1,.ab-card h2,.ab-card label,.ab-card b,.ab-card strong,.ab-card span:not(.ab-box):not(.ab-pill-txt),.ab-card p,.ab-card small,.ab-card div{color:#111827}
-  .ab-card .ab-sub,.ab-card .ab-foot{color:#6B7280!important}
-  .ab-card .ab-link,.ab-card .ab-text-link{color:#FF7A00!important}
+  /* warna lewat variable: terang & gelap */
+  :root{--bg:#FFFBF5;--card:#ffffff;--text:#111111;--muted:#6B7280;--input-bg:#f8f9fa;--input-text:#111111;--border:#e5e7eb;--ph:#888888;--pill:#FFF3D6;--pill-text:#111111}
+  body.dark{--bg:#0f172a;--card:#1e293b;--text:#ffffff;--muted:#94a3b8;--input-bg:#334155;--input-text:#ffffff;--border:#475569;--ph:#94a3b8;--pill:rgba(249,115,22,.15);--pill-text:#ffffff}
+  .ab-page{background:var(--bg)!important;color:var(--text)!important}
+  .ab-card{background:var(--card)!important;color:var(--text)!important}
+  .ab-card h1,.ab-card h2,.ab-card h3,.ab-card label,.ab-card b,.ab-card strong,.ab-card p,.ab-card span,.ab-card small,.ab-card div,.ab-card legend{color:var(--text)!important}
+  .ab-card .ab-sub,.ab-card .ab-foot,.ab-card .muted,.ab-card .footnote{color:var(--muted)!important}
+  .ab-card .ab-link,.ab-card .ab-text-link,.ab-card .text-action{color:#FF7A00!important}
   .ab-card .ab-submit,.ab-card .ab-submit *{color:#fff!important}
   .ab-card .ab-box{color:#fff!important}
-  .ab-pill{background:#FFF3D6!important;color:#111827!important;border:1px solid #FED7AA!important}
-  .ab-input{background:#F3F4F6!important;border:1px solid #E5E7EB!important}
-  .ab-input input{background:transparent!important;color:#111827!important;-webkit-text-fill-color:#111827}
-  .ab-input input::placeholder{color:#6B7280!important;opacity:1!important}
-  .ab-input svg{color:#6B7280}
+  .ab-pill{background:var(--pill)!important;color:var(--pill-text)!important;border:1px solid rgba(249,115,22,.35)!important;box-shadow:0 0 15px rgba(249,115,22,.20)}
+  .ab-input{background:var(--input-bg)!important;border:1px solid var(--border)!important}
+  .ab-input input{background:transparent!important;color:var(--input-text)!important;-webkit-text-fill-color:var(--input-text)}
+  .ab-input input::placeholder{color:var(--ph)!important;opacity:1!important;-webkit-text-fill-color:var(--ph)}
+  .ab-input svg,.ab-eye{color:var(--muted)}
   .ab-theme{background:#111827!important;color:#fff!important}
-  .ab-art,.ab-art *{color:inherit}
-  .ab-art .ab-sub,.ab-art p{color:#374151!important}
+  body.dark .ab-theme{background:#f8fafc!important;color:#111827!important}
+  /* glow halus */
+  .ab-logo,.ab-romansa{box-shadow:0 0 20px rgba(249,115,22,.35),0 0 20px rgba(37,99,235,.25)!important;border-radius:16px}
+  .ab-romansa{border-radius:50%!important}
+  .ab-title,.ab-art-title h2{text-shadow:0 2px 20px rgba(249,115,22,.25)}
+  .ab-submit{box-shadow:0 8px 25px rgba(249,115,22,.45)!important;transition:box-shadow .2s,filter .2s}
+  .ab-submit:hover{box-shadow:0 10px 32px rgba(249,115,22,.65)!important;filter:brightness(1.06)}
+  .ab-card .btn.full,.ab-card .auth-submit{box-shadow:0 8px 25px rgba(249,115,22,.45)}
 </style></head>
 <body data-page="login">
 <main class="login-wrap auth-v2 ab-page">
@@ -292,4 +300,18 @@
 })();
 </script>
 <script src="pwa-install.js" defer></script>
+<script>
+  (function(){
+    try{
+      var t=localStorage.getItem('theme');
+      if(t) localStorage.setItem('absenin_theme_login',t);
+    }catch(e){}
+    document.addEventListener('click',function(e){
+      if(!e.target.closest('[data-theme]')) return;
+      setTimeout(function(){
+        try{ localStorage.setItem('theme',document.body.classList.contains('dark')?'dark':'light'); }catch(err){}
+      },0);
+    });
+  })();
+</script>
 </body></html>
