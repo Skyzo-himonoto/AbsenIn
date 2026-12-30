@@ -115,7 +115,7 @@
       body: JSON.stringify({ action: "tanya", pertanyaan: teks })
     });
     const j = await res.json().catch(() => ({}));
-    if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat.");
+    if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat");
     return j.jawaban;
   }
 
@@ -235,7 +235,7 @@
         botBalas("Fitur itu hanya untuk pengurus");
         return;
       }
-      const teksAksi = "Oke, ini halaman yang kamu cari:";
+      const teksAksi = "ini halaman yang kamu cari:";
       tambah(teksAksi, "bot");
       tambahLink(cocok.label, cocok.href);
       catat({ teks: teksAksi, dari: "bot", aksi: { label: cocok.label, href: cocok.href } });
