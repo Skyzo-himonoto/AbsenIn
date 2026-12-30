@@ -37,7 +37,7 @@ module.exports = async function handler(req, res) {
       if (!process.env.GEMINI_API_KEY) return fail(res, 500, "GEMINI_API_KEY belum diatur di Vercel.");
       const { GoogleGenerativeAI } = require("@google/generative-ai");
       const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({
-        model: "gemini-2.0-flash",
+        model: "gemini-2.5-flash",
         systemInstruction: "Kamu adalah Tanya AbsenIn, asisten absen eskul. Jawab bahasa Indonesia santai dan singkat. Kamu tidak punya akses ke data pribadi anggota; untuk cek jadwal, status hadir, izin, atau kas, arahkan pengguna ke halamannya."
       });
       const r = await model.generateContent(pertanyaan);
