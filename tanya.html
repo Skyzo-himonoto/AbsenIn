@@ -13,7 +13,7 @@
   header a{color:#fff;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}
   header h1{margin:0;font-size:18px;font-weight:800}
   header #hapus{margin-left:auto;background:#fff;color:#FF7A00;padding:6px 12px;font-size:13px;border-radius:999px}
-  #isi{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  #isi{flex:1;min-height:0;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
   .b{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
   .b.user{align-self:flex-end;background:#FF7A00;color:#fff;border-bottom-right-radius:4px}
   .b.bot{align-self:flex-start;background:#fff;border:1px solid #eef0f3;border-bottom-left-radius:4px}
@@ -23,18 +23,24 @@
   .memuat span:nth-child(2){animation-delay:.15s}
   .memuat span:nth-child(3){animation-delay:.3s}
   @keyframes t{0%,80%,100%{opacity:.2}40%{opacity:1}}
-  #panel{background:#fff;border-top:1px solid #eef0f3;padding:10px 12px 4px}
-  #panel p{margin:0 0 8px;font-size:13px;color:#6B7280;font-weight:600}
-  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  #panel{flex:0 0 auto;background:#fff;border-top:1px solid #eef0f3;padding:8px 12px 4px;max-height:42vh;overflow-y:auto}
+  .panel-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:6px}
+  .panel-head p{margin:0;font-size:13px;color:#6B7280;font-weight:600}
+  #togglePanel{background:#FFF3E0;color:#111827;padding:4px 10px;font-size:12px;border-radius:999px}
+  .sub{margin:6px 0 6px;font-size:12px;color:#6B7280;font-weight:600}
+  #panel.tutup .isi-panel{display:none}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px}
   .chip{background:#FFF3E0;color:#111827;border:1px solid #FFD2A0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
   .chip:disabled{opacity:.5}
-  .cepat{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px}
+  .cepat{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-bottom:6px}
   .cepat .chip{background:#fff;text-align:left;border-radius:12px}
-  form{display:flex;gap:8px;padding:12px;border-top:1px solid #eef0f3;background:#fff}
+  form{flex:0 0 auto;display:flex;gap:8px;padding:12px;border-top:1px solid #eef0f3;background:#fff}
   input{flex:1;border:1px solid #e5e7eb;border-radius:999px;padding:12px 16px;font-size:15px;outline:none;font-family:inherit}
   input:focus{border-color:#FF7A00}
   button{border:0;background:#FF7A00;color:#fff;border-radius:999px;padding:0 20px;font-weight:700;font-size:15px;cursor:pointer}
   button:disabled{opacity:.5}
+  #scrollBawah{position:fixed;right:16px;bottom:92px;z-index:20;display:none;padding:8px 14px;border:0;border-radius:999px;background:#111827;color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
+  #scrollBawah.muncul{display:block}
 </style>
 </head>
 <body>
@@ -45,19 +51,26 @@
 </header>
 <div id="isi"></div>
 <div id="panel">
-  <p>Mau ke mana?</p>
-  <div class="chips" id="menu"></div>
-  <p>Pertanyaan yang sering ditanya</p>
-  <div class="cepat" id="cepat"></div>
+  <div class="panel-head">
+    <p>Mau tanya apa?</p>
+    <button type="button" id="togglePanel">Sembunyikan</button>
+  </div>
+  <div class="isi-panel">
+    <div class="chips" id="menu"></div>
+    <p class="sub">Pertanyaan yang sering ditanya</p>
+    <div class="cepat" id="cepat"></div>
+  </div>
 </div>
+<button type="button" id="scrollBawah">↓</button>
 <form id="form">
   <input id="input" placeholder="Tulis pertanyaanmu..." autocomplete="off" required>
-  <button type="submit" id="kirim">Kirim</button>
+  <button type="submit" id="kirim"> > </button>
 </form>
 
 <script type="module">
-  import { auth, API_BASE } from "./firebase.js";
+  import { auth, API_BASE, db } from "./firebase.js";
   import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+  import { doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
   const $ = (id) => document.getElementById(id);
   let sesi = null;
@@ -65,6 +78,7 @@
   const role = String((sesi && sesi.role) || "").toLowerCase();
   const isPengurus = role === "pengurus" || role === "sekretaris";
   const namaUser = String((sesi && (sesi.nama || sesi.name || sesi.displayName)) || "").trim();
+  const userId = String((sesi && sesi.user_id) || "");
   const dashUrl = role === "pengurus" ? "dashboard-pengurus.html"
                 : role === "sekretaris" ? "dashboard-sekretaris.html"
                 : "dashboard-siswa.html";
@@ -74,15 +88,86 @@
     if (!u) location.replace("index.html");
   });
 
+  const BULAN = ["Januari","Februari","Maret","April","Mei","Juni","Juli","Agustus","September","Oktober","November","Desember"];
+  function tanggalWib(selisih = 0) {
+    return new Date(Date.now() + 7 * 3600000 + selisih * 86400000).toISOString().slice(0, 10);
+  }
+  const hariIni = () => tanggalWib(0);
+  const besok = () => tanggalWib(1);
+  const bulanIni = () => hariIni().slice(0, 7);
+  const namaBulan = (ym) => BULAN[Number(ym.split("-")[1]) - 1] + " " + ym.split("-")[0];
+
+  async function ambilAbsen() {
+    const s = await getDocs(query(collection(db, "attendances"), where("user_id", "==", userId)));
+    return s.docs.map((d) => d.data());
+  }
+  async function ambilIzin() {
+    const s = await getDocs(query(collection(db, "leave_requests"), where("user_id", "==", userId)));
+    return s.docs.map((d) => d.data()).filter((x) => x.reason !== "Koreksi absen");
+  }
+
+  async function ringkasHariIni() {
+    const id = (userId + "_" + hariIni()).replace(/[^A-Za-z0-9_-]/g, "_");
+    const snap = await getDoc(doc(db, "attendances", id));
+    if (snap.exists()) {
+      const a = snap.data();
+      return "Hari ini kamu sudah absen pukul " + (a.time || "-") + " dengan status " + (a.status || "-") + ".";
+    }
+    const izinHariIni = (await ambilIzin()).find((i) => i.date === hariIni());
+    if (izinHariIni) return "Hari ini kamu tercatat " + izinHariIni.reason + " (status: " + izinHariIni.status + ").";
+    return "Hari ini kamu belum absen.";
+  }
+
+  async function ringkasBulanIni() {
+    const ym = bulanIni();
+    const absen = (await ambilAbsen()).filter((a) => String(a.date || "").startsWith(ym));
+    const izin = (await ambilIzin()).filter((i) => String(i.date || "").startsWith(ym));
+    const hadir = absen.filter((a) => a.status === "Hadir").length;
+    const telat = absen.filter((a) => a.status === "Telat").length;
+    const sakit = izin.filter((i) => i.reason === "Sakit").length;
+    const izinBiasa = izin.filter((i) => i.reason !== "Sakit").length;
+    const hariAbsen = new Set(absen.map((a) => a.date));
+    const hariIzin = new Set(izin.filter((i) => i.status !== "Ditolak").map((i) => i.date));
+    const hariKegiatan = (await getDocs(query(collection(db, "activity_days"),
+      where("date", ">=", ym + "-01"), where("date", "<=", hariIni())))).docs.map((d) => d.data().date);
+    const alpa = hariKegiatan.filter((t) => !hariAbsen.has(t) && !hariIzin.has(t)).length;
+    return "Bulan " + namaBulan(ym) + " sampai hari ini: hadir " + hadir + " kali, telat " + telat +
+           " kali, izin " + izinBiasa + ", sakit " + sakit + ", alpa " + alpa + " (dihitung dari hari absen dibuka).";
+  }
+
+  async function ringkasIzin() {
+    const ym = bulanIni();
+    const izin = (await ambilIzin()).filter((i) => String(i.date || "").startsWith(ym));
+    if (izin.length === 0) return "Bulan ini kamu belum pernah mengajukan izin atau sakit.";
+    const disetujui = izin.filter((i) => i.status === "Disetujui").length;
+    const menunggu = izin.filter((i) => i.status === "Menunggu").length;
+    return "Bulan ini kamu punya " + izin.length + " pengajuan izin/sakit: " + disetujui + " disetujui, " +
+           menunggu + " menunggu, " + (izin.length - disetujui - menunggu) + " ditolak.";
+  }
+
+  async function ringkasKas() {
+    const ym = bulanIni();
+    const snap = await getDoc(doc(db, "kas_payments", userId + "_" + ym));
+    if (!snap.exists()) return "Belum ada catatan kas untuk bulan " + namaBulan(ym) + ".";
+    const k = snap.data();
+    return "Kas " + namaBulan(ym) + ": status " + (k.status || "-") + ", nominal Rp" + Number(k.amount || 0).toLocaleString("id-ID") + ".";
+  }
+
+  async function ringkasJadwal() {
+    const snap = await getDoc(doc(db, "activity_days", besok()));
+    return snap.exists()
+      ? "Besok (" + besok() + ") ada kegiatan yang sudah dibuka pengurus. Detailnya ada di dashboard."
+      : "Besok (" + besok() + ") belum ada kegiatan yang dibuka.";
+  }
+
   const MENU = [
-    { label: "📝 Izin / Sakit", kata: ["izin", "sakit"], href: dashUrl + "#izin" },
-    { label: "✅ Cek Absen", kata: ["absen", "hadir"], href: dashUrl },
-    { label: "💰 Cek Kas", kata: ["kas"], href: dashUrl + "#kas" },
-    { label: "📅 Jadwal Besok", kata: ["jadwal", "jadwalbesok"], href: dashUrl },
-    { label: "📢 Pengumuman Terbaru", kata: ["pengumuman"], href: dashUrl },
-    { label: "🧾 Rekap Absen", kata: ["rekap"], href: "rekap.html", pengurusSaja: true },
+    { label: "📝 Izin / Sakit", kata: ["izin", "sakit"], jawab: ringkasIzin, href: dashUrl + "#izin" },
+    { label: "✅ Cek Absen", kata: ["absen", "hadir"], jawab: async () => (await ringkasHariIni()) + "\n" + (await ringkasBulanIni()), href: dashUrl },
+    { label: "💰 Cek Kas", kata: ["kas"], jawab: ringkasKas, href: dashUrl + "#kas" },
+    { label: "📅 Jadwal Besok", kata: ["jadwal", "jadwalbesok"], jawab: ringkasJadwal, href: dashUrl },
+    { label: "📢 Pengumuman Terbaru", kata: ["pengumuman"], jawab: async () => "Pengumuman terbaru ada di dashboard.", href: dashUrl },
+    { label: "🧾 Rekap Absen", kata: ["rekap"], jawab: async () => "Rekap absen ada di halaman Rekap.", href: "rekap.html", pengurusSaja: true },
   ];
-  
   const CEPAT = [
     { q: "Hari ini aku absen belum?", item: MENU[1] },
     { q: "Kas ku udah lunas belum?", item: MENU[2] },
@@ -90,39 +175,9 @@
     { q: "Cara izin sakit gimana?", item: MENU[0] },
   ];
 
-  function tambah(teks, jenis) {
-    const d = document.createElement("div");
-    d.className = "b " + jenis;
-    d.textContent = teks;
-    $("isi").appendChild(d);
-    $("isi").scrollTop = $("isi").scrollHeight;
-    return d;
-  }
-  function tambahLink(label, href) {
-    const a = document.createElement("a");
-    a.className = "aksi";
-    a.href = href;
-    a.textContent = label + " →";
-    $("isi").appendChild(a);
-    $("isi").scrollTop = $("isi").scrollHeight;
-  }
-
-  async function tanyaGemini(teks) {
-    const token = await auth.currentUser.getIdToken();
-    const res = await fetch(API_BASE + "/api/attend", {
-      method: "POST",
-      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-      body: JSON.stringify({ action: "tanya", pertanyaan: teks })
-    });
-    const j = await res.json().catch(() => ({}));
-    if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat");
-    return j.jawaban;
-  }
-
   const KEY = "tanya_absenin";
-  const MAKS = 50;
+  const MAKS = 100;
   let riwayat = [];
-
   function muatRiwayat() {
     try { riwayat = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { riwayat = []; }
     if (!Array.isArray(riwayat)) riwayat = [];
@@ -132,13 +187,54 @@
     riwayat = riwayat.slice(-MAKS);
     localStorage.setItem(KEY, JSON.stringify(riwayat));
   }
-  function catat(pesan) {
-    riwayat.push(pesan);
-    simpanRiwayat();
+  function catat(pesan) { riwayat.push(pesan); simpanRiwayat(); }
+
+  function dekatBawah() {
+    const el = $("isi");
+    return el.scrollHeight - el.scrollTop - el.clientHeight < 120;
   }
-  function botBalas(teks) {
+  function keBawah() {
+    $("isi").scrollTop = $("isi").scrollHeight;
+    $("scrollBawah").classList.remove("muncul");
+  }
+  $("isi").addEventListener("scroll", () => {
+    $("scrollBawah").classList.toggle("muncul", !dekatBawah());
+  });
+  $("scrollBawah").addEventListener("click", keBawah);
+
+  function tambah(teks, jenis) {
+    const mauKeBawah = dekatBawah();
+    const d = document.createElement("div");
+    d.className = "b " + jenis;
+    d.textContent = teks;
+    $("isi").appendChild(d);
+    if (mauKeBawah) keBawah();
+    else $("scrollBawah").classList.add("muncul");
+    return d;
+  }
+  function tambahLink(label, href) {
+    const a = document.createElement("a");
+    a.className = "aksi";
+    a.href = href;
+    a.textContent = label + " →";
+    const mauKeBawah = dekatBawah();
+    $("isi").appendChild(a);
+    if (mauKeBawah) keBawah();
+    else $("scrollBawah").classList.add("muncul");
+  }
+  function tampilMemuat() {
+    const d = document.createElement("div");
+    d.className = "b bot";
+    d.innerHTML = '<span class="memuat"><span></span><span></span><span></span></span>';
+    const mauKeBawah = dekatBawah();
+    $("isi").appendChild(d);
+    if (mauKeBawah) keBawah();
+    return d;
+  }
+  function botBalas(teks, aksi) {
     tambah(teks, "bot");
-    catat({ teks, dari: "bot" });
+    if (aksi) tambahLink(aksi.label, aksi.href);
+    catat({ teks, dari: "bot", aksi: aksi || null });
   }
 
   function waktuSapaan() {
@@ -148,70 +244,72 @@
     if (h < 19) return "sore";
     return "malam";
   }
-
   function tampilkanSapaan() {
-    const sapa = namaUser ? "Halo, " + namaUser + "! " : "Halo! ";
     const d = document.createElement("div");
     d.className = "b bot";
-    d.textContent = sapa + "Selamat " + waktuSapaan() + " 👋 Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
-    $("isi").appendChild(d);
-  }
-  function tampilkanWelcomeBack() {
-    const d = document.createElement("div");
-    d.className = "b bot";
-    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "👋 Mau lanjut nanya apa lagi?";
+    d.textContent = (namaUser ? "Halo, " + namaUser + "💐" : "Halo ") + "Selamat " + waktuSapaan() + " 👋 Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
     $("isi").appendChild(d);
   }
   function tampilkanRiwayat() {
     $("isi").innerHTML = "";
     const data = muatRiwayat();
     if (data.length === 0) { tampilkanSapaan(); return; }
-    tampilkanWelcomeBack();
+    const d = document.createElement("div");
+    d.className = "b bot";
+    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "! 👋 Mau lanjut nanya apa lagi?";
+    $("isi").appendChild(d);
     data.forEach((p) => {
       tambah(p.teks, p.dari);
       if (p.aksi) tambahLink(p.aksi.label, p.aksi.href);
     });
   }
 
-  function bukaMenu(item, teksUser) {
-    tambah(teksUser, "user");
-    catat({ teks: teksUser, dari: "user" });
-    if (item.pengurusSaja && !isPengurus) {
-      botBalas("Fitur itu hanya untuk pengurus");
-      return;
+  async function jalankanMenu(item, teksUser) {
+    if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
+    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur itu hanya untuk pengurus"); return; }
+    const memuat = tampilMemuat();
+    try {
+      await auth.authStateReady();
+      if (!userId) throw new Error("aduh ga ada, coba login ulang!.");
+      const jawaban = await item.jawab();
+      memuat.remove();
+      botBalas(jawaban, { label: item.label, href: item.href });
+    } catch (err) {
+      memuat.remove();
+      botBalas("Maaf, gagal mencari: " + err.message);
     }
-    const teksAksi = "ini halaman yang kamu cari:";
-    tambah(teksAksi, "bot");
-    tambahLink(item.label, item.href);
-    catat({ teks: teksAksi, dari: "bot", aksi: { label: item.label, href: item.href } });
   }
 
   function pasangMenu() {
-    const menu = $("menu");
-    menu.innerHTML = "";
+    $("menu").innerHTML = "";
     MENU.forEach((item) => {
       if (item.pengurusSaja && !isPengurus) return;
       const b = document.createElement("button");
       b.type = "button";
       b.className = "chip";
       b.textContent = item.label;
-      b.addEventListener("click", () => bukaMenu(item, item.label));
-      menu.appendChild(b);
+      b.addEventListener("click", () => jalankanMenu(item, item.label));
+      $("menu").appendChild(b);
     });
-    const cepat = $("cepat");
-    cepat.innerHTML = "";
+    $("cepat").innerHTML = "";
     CEPAT.forEach((c) => {
       const b = document.createElement("button");
       b.type = "button";
       b.className = "chip";
       b.textContent = c.q;
-      b.addEventListener("click", () => bukaMenu(c.item, c.q));
-      cepat.appendChild(b);
+      b.addEventListener("click", () => jalankanMenu(c.item, c.q));
+      $("cepat").appendChild(b);
     });
   }
 
+  $("togglePanel").addEventListener("click", () => {
+    const panel = $("panel");
+    const tutup = panel.classList.toggle("tutup");
+    $("togglePanel").textContent = tutup ? "Tampilkan" : "Sembunyikan";
+  });
+
   $("hapus").addEventListener("click", () => {
-    if (!confirm("Hapus semua chat, serius nih?")) return;
+    if (!confirm("Hapus semua chat, yakin nih?")) return;
     localStorage.removeItem(KEY);
     riwayat = [];
     tampilkanRiwayat();
@@ -219,40 +317,40 @@
 
   pasangMenu();
   tampilkanRiwayat();
+  if (muatRiwayat().length > 0) {
+    $("panel").classList.add("tutup");
+    $("togglePanel").textContent = "Tampilkan";
+    keBawah();
+  }
 
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const teks = $("input").value.trim();
     if (!teks) return;
-    tambah(teks, "user");
-    catat({ teks, dari: "user" });
     $("input").value = "";
     const low = teks.toLowerCase();
 
     const cocok = MENU.find((m) => m.kata.some((k) => low.includes(k)));
-    if (cocok) {
-      if (cocok.pengurusSaja && !isPengurus) {
-        botBalas("Fitur itu hanya untuk pengurus");
-        return;
-      }
-      const teksAksi = "ini halaman yang kamu cari:";
-      tambah(teksAksi, "bot");
-      tambahLink(cocok.label, cocok.href);
-      catat({ teks: teksAksi, dari: "bot", aksi: { label: cocok.label, href: cocok.href } });
-      return;
-    }
+    if (cocok) { await jalankanMenu(cocok, teks); return; }
 
+    tambah(teks, "user");
+    keBawah();
+    catat({ teks, dari: "user" });
     $("kirim").disabled = true;
-    const loading = document.createElement("div");
-    loading.className = "b bot";
-    loading.innerHTML = '<span class="memuat"><span></span><span></span><span></span></span>';
-    $("isi").appendChild(loading);
+    const memuat = tampilMemuat();
     try {
-      const jawaban = await tanyaGemini(teks);
-      loading.remove();
-      botBalas(jawaban);
+      const token = await auth.currentUser.getIdToken();
+      const res = await fetch(API_BASE + "/api/attend", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ action: "tanya", pertanyaan: teks })
+      });
+      const j = await res.json().catch(() => ({}));
+      if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat.");
+      memuat.remove();
+      botBalas(j.jawaban);
     } catch (err) {
-      loading.remove();
+      memuat.remove();
       tambah("Maaf, ada kendala: " + err.message, "bot");
     } finally {
       $("kirim").disabled = false;
