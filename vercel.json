@@ -39,5 +39,11 @@
       "path": "/api/cron/kas",
       "schedule": "0 1 * * *"
     }
+  ],
+  "rewrites": [
+    {
+      "source": "/tanya",
+      "destination": "/tanya.html"
+    }
   ]
 }

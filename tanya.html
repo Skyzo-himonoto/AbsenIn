@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#FF7A00">
+<title>Tanya AbsenIn</title>
+<style>
+  *{box-sizing:border-box}
+  html,body{height:100%;margin:0}
+  body{font-family:Inter,system-ui,-apple-system,sans-serif;background:#FFFBF5;color:#111827;display:flex;flex-direction:column}
+  header{background:#FF7A00;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px rgba(255,122,0,.25)}
+  header a{color:#fff;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}
+  header h1{margin:0;font-size:18px;font-weight:800}
+  #isi{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+  .b{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
+  .b.user{align-self:flex-end;background:#FF7A00;color:#fff;border-bottom-right-radius:4px}
+  .b.bot{align-self:flex-start;background:#fff;border:1px solid #eef0f3;border-bottom-left-radius:4px}
+  .aksi{align-self:flex-start;display:inline-block;background:#FF7A00;color:#fff;text-decoration:none;padding:10px 16px;border-radius:999px;font-weight:700;font-size:14px;box-shadow:0 6px 16px rgba(255,122,0,.35)}
+  .memuat{display:inline-flex;gap:4px}
+  .memuat span{width:7px;height:7px;border-radius:50%;background:#FF7A00;animation:t 1s infinite}
+  .memuat span:nth-child(2){animation-delay:.15s}
+  .memuat span:nth-child(3){animation-delay:.3s}
+  @keyframes t{0%,80%,100%{opacity:.2}40%{opacity:1}}
+  form{display:flex;gap:8px;padding:12px;border-top:1px solid #eef0f3;background:#fff}
+  input{flex:1;border:1px solid #e5e7eb;border-radius:999px;padding:12px 16px;font-size:15px;outline:none;font-family:inherit}
+  input:focus{border-color:#FF7A00}
+  button{border:0;background:#FF7A00;color:#fff;border-radius:999px;padding:0 20px;font-weight:700;font-size:15px;cursor:pointer}
+  button:disabled{opacity:.5}
+</style>
+</head>
+<body>
+<header>
+  <a href="dashboard-siswa.html" id="kembali" aria-label="Kembali">←</a>
+  <h1>Tanya AbsenIn</h1>
+</header>
+<div id="isi">
+  <div class="b bot">Halo! Aku Tanya AbsenIn. Mau cek apa? Coba ketik <b>/izin</b>, <b>/absen</b>, <b>/kas</b>, <b>/jadwal</b>, atau tanya apa saja.</div>
+</div>
+<form id="form">
+  <input id="input" placeholder="Tulis pertanyaanmu..." autocomplete="off" required>
+  <button type="submit" id="kirim">Kirim</button>
+</form>
+
+<script type="module">
+  import { auth, API_BASE } from "./firebase.js";
+  import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
+
+  const $ = (id) => document.getElementById(id);
+  let sesi = null;
+  try { sesi = JSON.parse(localStorage.getItem("ear_session") || "null"); } catch (e) { sesi = null; }
+  const role = String((sesi && sesi.role) || "").toLowerCase();
+  const isPengurus = role === "pengurus" || role === "sekretaris";
+  const dashUrl = role === "pengurus" ? "dashboard-pengurus.html"
+                : role === "sekretaris" ? "dashboard-sekretaris.html"
+                : "dashboard-siswa.html";
+  $("kembali").href = dashUrl;
+
+  // Pakai sesi login yang sudah ada (Firebase Auth). Tidak ada form login di sini.
+  onAuthStateChanged(auth, (u) => {
+    if (!u) location.replace("index.html");
+  });
+
+  // Perintah / kata kunci -> halaman fitur yang sesuai
+  const RUTE = [
+    { kata: ["/izin", "izin", "sakit"], label: "Buka Halaman Izin", href: dashUrl + "#izin" },
+    { kata: ["/absen", "absen", "hadir"], label: "Buka Halaman Absen", href: dashUrl },
+    { kata: ["/kas", "kas", "bayar kas"], label: "Buka Halaman Kas", href: dashUrl + "#kas" },
+    { kata: ["/jadwal", "/jadwalbesok", "jadwal", "pengumuman"], label: "Buka Jadwal & Pengumuman", href: dashUrl },
+    { kata: ["/rekap", "rekap"], label: "Buka Rekap", href: "rekap.html", pengurusSaja: true },
+  ];
+
+  function tambah(teks, jenis) {
+    const d = document.createElement("div");
+    d.className = "b " + jenis;
+    d.textContent = teks;
+    $("isi").appendChild(d);
+    $("isi").scrollTop = $("isi").scrollHeight;
+    return d;
+  }
+  function tambahLink(label, href) {
+    const a = document.createElement("a");
+    a.className = "aksi";
+    a.href = href;
+    a.textContent = label + " →";
+    $("isi").appendChild(a);
+    $("isi").scrollTop = $("isi").scrollHeight;
+  }
+
+  async function tanyaGemini(teks) {
+    const token = await auth.currentUser.getIdToken();
+    const res = await fetch(API_BASE + "/api/attend", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+      body: JSON.stringify({ action: "tanya", pertanyaan: teks })
+    });
+    const j = await res.json().catch(() => ({}));
+    if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat jawaban.");
+    return j.jawaban;
+  }
+
+  $("form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const teks = $("input").value.trim();
+    if (!teks) return;
+    tambah(teks, "user");
+    $("input").value = "";
+    const low = teks.toLowerCase();
+
+    const rute = RUTE.find((r) => r.kata.some((k) => low.includes(k)));
+    if (rute) {
+      if (rute.pengurusSaja && !isPengurus) {
+        tambah("Fitur itu hanya untuk pengurus atau sekretaris.", "bot");
+        return;
+      }
+      tambah("Oke, ini halaman yang kamu cari:", "bot");
+      tambahLink(rute.label, rute.href);
+      return;
+    }
+
+    $("kirim").disabled = true;
+    const loading = document.createElement("div");
+    loading.className = "b bot";
+    loading.innerHTML = '<span class="memuat"><span></span><span></span><span></span></span>';
+    $("isi").appendChild(loading);
+    try {
+      const jawaban = await tanyaGemini(teks);
+      loading.remove();
+      tambah(jawaban, "bot");
+    } catch (err) {
+      loading.remove();
+      tambah("Maaf, ada kendala: " + err.message, "bot");
+    } finally {
+      $("kirim").disabled = false;
+    }
+  });
+</script>
+</body>
+</html>

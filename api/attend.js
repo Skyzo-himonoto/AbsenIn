@@ -28,6 +28,21 @@ module.exports = async function handler(req, res) {
 
   try {
     const app = getAdminApp(), db = app.firestore();
+    if (req.body && req.body.action === "tanya") {
+      const tok = String(req.headers.authorization || "").replace(/^Bearer /, "");
+      if (!tok) return fail(res, 401, "Login dulu.");
+      try { await app.auth().verifyIdToken(tok); } catch (e) { return fail(res, 401, "Sesi tidak valid, silakan login ulang."); }
+      const pertanyaan = String(req.body.pertanyaan || "").trim().slice(0, 1000);
+      if (!pertanyaan) return fail(res, 400, "Pertanyaan kosong.");
+      if (!process.env.GEMINI_API_KEY) return fail(res, 500, "GEMINI_API_KEY belum diatur di Vercel.");
+      const { GoogleGenerativeAI } = require("@google/generative-ai");
+      const model = new GoogleGenerativeAI(process.env.GEMINI_API_KEY).getGenerativeModel({
+        model: "gemini-2.0-flash",
+        systemInstruction: "Kamu adalah Tanya AbsenIn, asisten absen eskul. Jawab bahasa Indonesia santai dan singkat. Kamu tidak punya akses ke data pribadi anggota; untuk cek jadwal, status hadir, izin, atau kas, arahkan pengguna ke halamannya."
+      });
+      const r = await model.generateContent(pertanyaan);
+      return res.status(200).json({ ok: true, jawaban: r.response.text() });
+    }
     const header = req.headers.authorization || "";
     if (!header.startsWith("Bearer ")) return fail(res, 401, "Token login tidak ditemukan.");
     const decoded = await app.auth().verifyIdToken(header.slice(7));
