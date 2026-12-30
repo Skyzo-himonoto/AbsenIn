@@ -1,0 +1,9 @@
+{
+  "name": "absenin-tanya",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AbsenIn dengan fitur Tanya AbsenIn (Gemini) di Vercel",
+  "dependencies": {
+    "@google/generative-ai": "^0.21.0"
+  }
+}

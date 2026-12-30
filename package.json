@@ -1,9 +1,12 @@
 {
-  "name": "absenin-tanya",
-  "version": "1.0.0",
+  "name": "absenin",
+  "version": "3.0.0",
   "private": true,
-  "description": "AbsenIn dengan fitur Tanya AbsenIn (Gemini) di Vercel",
+  "engines": {
+    "node": "22.x"
+  },
   "dependencies": {
-    "@google/generative-ai": "^0.21.0"
+    "firebase-admin": "^13.0.0",
+    "@google/generative-ai": "^0.24.0"
   }
 }
