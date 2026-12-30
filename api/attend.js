@@ -35,7 +35,7 @@ module.exports = async function handler(req, res) {
   const pertanyaan = String(req.body.pertanyaan || "").trim().slice(0, 300);
   if (!pertanyaan) return fail(res, 400, "Pertanyaan kosong.");
   if (!process.env.GEMINI_API_KEY) return fail(res, 500, "Server eror, silahkan coba lagi");
-  const MODELS = ["gemini-3-flash", "gemini-3-flash-lite", "gemini-2.5-flash"];
+  const MODELS = ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
 let jawaban = "", lastErr = null;
 for (const model of MODELS) {
   try {
