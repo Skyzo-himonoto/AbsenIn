@@ -16,7 +16,7 @@ const fail = (res, code, error) => res.status(code).json({ ok: false, error });
 const { syncKehadiranDoc } = require("../lib/admin/sync-kehadiran.js");
 
 module.exports = async function handler(req, res) {
-  const allowed = ["https://skyzo-himonoto.github.io", "https://absenin-one.vercel.app"];
+  const allowed = ["https://skyzo-himonoto.github.io", "https://absenin-one.vercel.app", "https://abseninku.biz.id", "https://www.abseninku.biz.id"];
   const origin = req.headers.origin;
   res.setHeader("Access-Control-Allow-Origin", allowed.includes(origin) ? origin : allowed[0]);
   res.setHeader("Access-Control-Allow-Methods", "POST, OPTIONS");
@@ -35,14 +35,27 @@ module.exports = async function handler(req, res) {
   const pertanyaan = String(req.body.pertanyaan || "").trim().slice(0, 300);
   if (!pertanyaan) return fail(res, 400, "Pertanyaan kosong.");
   if (!process.env.GEMINI_API_KEY) return fail(res, 500, "Server eror, silahkan coba lagi");
-  const { GoogleGenAI } = require("@google/genai");
-  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-  const interaction = await ai.interactions.create({
-    model: "gemini-4-hydrogen",
-    input: "Kamu adalah Tanya AbsenIn. Jawab bahasa Indonesia santai, max 2 kalimat, max 40 kata. Kamu tidak punya akses data pribadi; untuk cek jadwal / hadir / izin / kas, arahkan ke halamannya.\n\nPertanyaan: " + pertanyaan,
-    maxOutputTokens: 150,
-  });
-  return res.status(200).json({ ok: true, jawaban: interaction.output_text });
+  const MODELS = ["gemini-3-flash", "gemini-3-flash-lite", "gemini-2.5-flash"];
+let jawaban = "", lastErr = null;
+for (const model of MODELS) {
+  try {
+    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: "Kamu adalah Tanya AbsenIn. Jawab bahasa Indonesia santai, max 2 kalimat, max 40 kata. Kamu tidak punya akses data pribadi; untuk cek jadwal / hadir / izin / kas, arahkan ke halamannya.\n\nPertanyaan: " + pertanyaan }] }],
+        generationConfig: { maxOutputTokens: 150, temperature: 0.7 },
+      }),
+    });
+    const j = await r.json();
+    if (!r.ok) throw new Error(`Gemini ${r.status}: ${j?.error?.message || "error"}`);
+    jawaban = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "";
+    if (!jawaban) throw new Error("Gemini kosong");
+    break;
+  } catch (e) { console.error("tanya gagal", model, e.message); lastErr = e; continue; }
+}
+if (!jawaban) return fail(res, 500, "Semua model limit: " + (lastErr?.message || ""));
+return res.status(200).json({ ok: true, jawaban });
 }
     const header = req.headers.authorization || "";
     if (!header.startsWith("Bearer ")) return fail(res, 401, "Token login tidak ditemukan.");
@@ -109,7 +122,7 @@ module.exports = async function handler(req, res) {
       });
       return true;
     });
-    if (deviceDup && created) await db.collection("system_logs").add({ user_id: userId, timestamp: admin.firestore.FieldValue.ser*verTimestamp(), action_type: "DEVICE_SHARED", device_id: deviceId }).catch(() => {});
+    if (deviceDup && created) await db.collection("system_logs").add({ user_id: userId, timestamp: admin.firestore.FieldValue.serverTimestamp(), action_type: "DEVICE_SHARED", device_id: deviceId }).catch(() => {});
     if (created) { try { await syncKehadiranDoc(db, ref.id); } catch (e) { console.warn("sheets-kehadiran", e); } }
     return res.status(200).json({ ok: true, already: !created, status });
   } catch (err) {
