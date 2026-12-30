@@ -12,6 +12,7 @@
   header{background:#FF7A00;color:#fff;padding:14px 16px;display:flex;align-items:center;gap:12px;box-shadow:0 4px 14px rgba(255,122,0,.25)}
   header a{color:#fff;text-decoration:none;font-size:22px;line-height:1;padding:4px 6px}
   header h1{margin:0;font-size:18px;font-weight:800}
+  header #hapus{margin-left:auto;background:#fff;color:#FF7A00;padding:6px 12px;font-size:13px;border-radius:999px}
   #isi{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
   .b{max-width:85%;padding:10px 14px;border-radius:16px;font-size:14px;line-height:1.5;white-space:pre-wrap;word-wrap:break-word}
   .b.user{align-self:flex-end;background:#FF7A00;color:#fff;border-bottom-right-radius:4px}
@@ -22,6 +23,13 @@
   .memuat span:nth-child(2){animation-delay:.15s}
   .memuat span:nth-child(3){animation-delay:.3s}
   @keyframes t{0%,80%,100%{opacity:.2}40%{opacity:1}}
+  #panel{background:#fff;border-top:1px solid #eef0f3;padding:10px 12px 4px}
+  #panel p{margin:0 0 8px;font-size:13px;color:#6B7280;font-weight:600}
+  .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:10px}
+  .chip{background:#FFF3E0;color:#111827;border:1px solid #FFD2A0;border-radius:999px;padding:8px 12px;font-size:13px;font-weight:600;cursor:pointer}
+  .chip:disabled{opacity:.5}
+  .cepat{display:flex;flex-direction:column;align-items:stretch;gap:6px;margin-bottom:8px}
+  .cepat .chip{background:#fff;text-align:left;border-radius:12px}
   form{display:flex;gap:8px;padding:12px;border-top:1px solid #eef0f3;background:#fff}
   input{flex:1;border:1px solid #e5e7eb;border-radius:999px;padding:12px 16px;font-size:15px;outline:none;font-family:inherit}
   input:focus{border-color:#FF7A00}
@@ -33,9 +41,14 @@
 <header>
   <a href="dashboard-siswa.html" id="kembali" aria-label="Kembali">←</a>
   <h1>Tanya AbsenIn</h1>
+  <button type="button" id="hapus">Hapus Chat</button>
 </header>
-<div id="isi">
-  <div class="b bot">Halo! Aku Tanya AbsenIn. Mau cek apa? Coba ketik <b>/izin</b>, <b>/absen</b>, <b>/kas</b>, <b>/jadwal</b>, atau tanya apa saja.</div>
+<div id="isi"></div>
+<div id="panel">
+  <p>Mau ke mana?</p>
+  <div class="chips" id="menu"></div>
+  <p>Pertanyaan yang sering ditanya</p>
+  <div class="cepat" id="cepat"></div>
 </div>
 <form id="form">
   <input id="input" placeholder="Tulis pertanyaanmu..." autocomplete="off" required>
@@ -51,23 +64,30 @@
   try { sesi = JSON.parse(localStorage.getItem("ear_session") || "null"); } catch (e) { sesi = null; }
   const role = String((sesi && sesi.role) || "").toLowerCase();
   const isPengurus = role === "pengurus" || role === "sekretaris";
+  const namaUser = String((sesi && (sesi.nama || sesi.name || sesi.displayName)) || "").trim();
   const dashUrl = role === "pengurus" ? "dashboard-pengurus.html"
                 : role === "sekretaris" ? "dashboard-sekretaris.html"
                 : "dashboard-siswa.html";
   $("kembali").href = dashUrl;
 
-  // Pakai sesi login yang sudah ada (Firebase Auth). Tidak ada form login di sini.
   onAuthStateChanged(auth, (u) => {
     if (!u) location.replace("index.html");
   });
 
-  // Perintah / kata kunci -> halaman fitur yang sesuai
-  const RUTE = [
-    { kata: ["/izin", "izin", "sakit"], label: "Buka Halaman Izin", href: dashUrl + "#izin" },
-    { kata: ["/absen", "absen", "hadir"], label: "Buka Halaman Absen", href: dashUrl },
-    { kata: ["/kas", "kas", "bayar kas"], label: "Buka Halaman Kas", href: dashUrl + "#kas" },
-    { kata: ["/jadwal", "/jadwalbesok", "jadwal", "pengumuman"], label: "Buka Jadwal & Pengumuman", href: dashUrl },
-    { kata: ["/rekap", "rekap"], label: "Buka Rekap", href: "rekap.html", pengurusSaja: true },
+  const MENU = [
+    { label: "📝 Izin / Sakit", kata: ["izin", "sakit"], href: dashUrl + "#izin" },
+    { label: "✅ Cek Absen", kata: ["absen", "hadir"], href: dashUrl },
+    { label: "💰 Cek Kas", kata: ["kas"], href: dashUrl + "#kas" },
+    { label: "📅 Jadwal Besok", kata: ["jadwal", "jadwalbesok"], href: dashUrl },
+    { label: "📢 Pengumuman Terbaru", kata: ["pengumuman"], href: dashUrl },
+    { label: "🧾 Rekap Absen", kata: ["rekap"], href: "rekap.html", pengurusSaja: true },
+  ];
+  
+  const CEPAT = [
+    { q: "Hari ini aku absen belum?", item: MENU[1] },
+    { q: "Kas ku udah lunas belum?", item: MENU[2] },
+    { q: "Besok ada jadwal apa?", item: MENU[3] },
+    { q: "Cara izin sakit gimana?", item: MENU[0] },
   ];
 
   function tambah(teks, jenis) {
@@ -95,26 +115,130 @@
       body: JSON.stringify({ action: "tanya", pertanyaan: teks })
     });
     const j = await res.json().catch(() => ({}));
-    if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat jawaban.");
+    if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat.");
     return j.jawaban;
   }
+
+  const KEY = "tanya_absenin";
+  const MAKS = 50;
+  let riwayat = [];
+
+  function muatRiwayat() {
+    try { riwayat = JSON.parse(localStorage.getItem(KEY) || "[]"); } catch (e) { riwayat = []; }
+    if (!Array.isArray(riwayat)) riwayat = [];
+    return riwayat.slice(-MAKS);
+  }
+  function simpanRiwayat() {
+    riwayat = riwayat.slice(-MAKS);
+    localStorage.setItem(KEY, JSON.stringify(riwayat));
+  }
+  function catat(pesan) {
+    riwayat.push(pesan);
+    simpanRiwayat();
+  }
+  function botBalas(teks) {
+    tambah(teks, "bot");
+    catat({ teks, dari: "bot" });
+  }
+
+  function waktuSapaan() {
+    const h = new Date().getHours();
+    if (h >= 4 && h < 11) return "pagi";
+    if (h < 15) return "siang";
+    if (h < 19) return "sore";
+    return "malam";
+  }
+
+  function tampilkanSapaan() {
+    const sapa = namaUser ? "Halo, " + namaUser + "! " : "Halo! ";
+    const d = document.createElement("div");
+    d.className = "b bot";
+    d.textContent = sapa + "Selamat " + waktuSapaan() + " 👋 Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
+    $("isi").appendChild(d);
+  }
+  function tampilkanWelcomeBack() {
+    const d = document.createElement("div");
+    d.className = "b bot";
+    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "👋 Mau lanjut nanya apa lagi?";
+    $("isi").appendChild(d);
+  }
+  function tampilkanRiwayat() {
+    $("isi").innerHTML = "";
+    const data = muatRiwayat();
+    if (data.length === 0) { tampilkanSapaan(); return; }
+    tampilkanWelcomeBack();
+    data.forEach((p) => {
+      tambah(p.teks, p.dari);
+      if (p.aksi) tambahLink(p.aksi.label, p.aksi.href);
+    });
+  }
+
+  function bukaMenu(item, teksUser) {
+    tambah(teksUser, "user");
+    catat({ teks: teksUser, dari: "user" });
+    if (item.pengurusSaja && !isPengurus) {
+      botBalas("Fitur itu hanya untuk pengurus");
+      return;
+    }
+    const teksAksi = "ini halaman yang kamu cari:";
+    tambah(teksAksi, "bot");
+    tambahLink(item.label, item.href);
+    catat({ teks: teksAksi, dari: "bot", aksi: { label: item.label, href: item.href } });
+  }
+
+  function pasangMenu() {
+    const menu = $("menu");
+    menu.innerHTML = "";
+    MENU.forEach((item) => {
+      if (item.pengurusSaja && !isPengurus) return;
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = item.label;
+      b.addEventListener("click", () => bukaMenu(item, item.label));
+      menu.appendChild(b);
+    });
+    const cepat = $("cepat");
+    cepat.innerHTML = "";
+    CEPAT.forEach((c) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.className = "chip";
+      b.textContent = c.q;
+      b.addEventListener("click", () => bukaMenu(c.item, c.q));
+      cepat.appendChild(b);
+    });
+  }
+
+  $("hapus").addEventListener("click", () => {
+    if (!confirm("Hapus semua chat, serius nih?")) return;
+    localStorage.removeItem(KEY);
+    riwayat = [];
+    tampilkanRiwayat();
+  });
+
+  pasangMenu();
+  tampilkanRiwayat();
 
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const teks = $("input").value.trim();
     if (!teks) return;
     tambah(teks, "user");
+    catat({ teks, dari: "user" });
     $("input").value = "";
     const low = teks.toLowerCase();
 
-    const rute = RUTE.find((r) => r.kata.some((k) => low.includes(k)));
-    if (rute) {
-      if (rute.pengurusSaja && !isPengurus) {
-        tambah("Fitur itu hanya untuk pengurus atau sekretaris.", "bot");
+    const cocok = MENU.find((m) => m.kata.some((k) => low.includes(k)));
+    if (cocok) {
+      if (cocok.pengurusSaja && !isPengurus) {
+        botBalas("Fitur itu hanya untuk pengurus");
         return;
       }
-      tambah("Oke, ini halaman yang kamu cari:", "bot");
-      tambahLink(rute.label, rute.href);
+      const teksAksi = "Oke, ini halaman yang kamu cari:";
+      tambah(teksAksi, "bot");
+      tambahLink(cocok.label, cocok.href);
+      catat({ teks: teksAksi, dari: "bot", aksi: { label: cocok.label, href: cocok.href } });
       return;
     }
 
@@ -126,7 +250,7 @@
     try {
       const jawaban = await tanyaGemini(teks);
       loading.remove();
-      tambah(jawaban, "bot");
+      botBalas(jawaban);
     } catch (err) {
       loading.remove();
       tambah("Maaf, ada kendala: " + err.message, "bot");
