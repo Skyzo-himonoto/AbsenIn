@@ -29,20 +29,21 @@ module.exports = async function handler(req, res) {
   try {
     const app = getAdminApp(), db = app.firestore();
     if (req.body && req.body.action === "tanya") {
-      const tok = String(req.headers.authorization || "").replace(/^Bearer /, "");
-      if (!tok) return fail(res, 401, "Login dulu.");
-      try { await app.auth().verifyIdToken(tok); } catch (e) { return fail(res, 401, "Sesi tidak valid, silakan login ulang."); }
-      const pertanyaan = String(req.body.pertanyaan || "").trim().slice(0, 1000);
-      if (!pertanyaan) return fail(res, 400, "Pertanyaan kosong.");
-      if (!process.env.GEMINI_API_KEY) return fail(res, 500, "Server eror, silahkan coba lagi");
-      const { GoogleGenAI } = require("@google/genai");
-const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
-const interaction = await ai.interactions.create({
-  model: "gemini-4-hydrogen",
-  input: "Kamu adalah Tanya AbsenIn, asisten absen eskul. Jawab bahasa Indonesia santai dan singkat. Kamu tidak punya akses ke data pribadi anggota; untuk cek jadwal, status hadir, izin, atau kas, arahkan pengguna ke halamannya.\n\nPertanyaan: " + pertanyaan,
-});
-return res.status(200).json({ ok: true, jawaban: interaction.output_text });
-   }
+  const tok = String(req.headers.authorization || "").replace(/^Bearer /, "");
+  if (!tok) return fail(res, 401, "Login dulu.");
+  try { await app.auth().verifyIdToken(tok); } catch (e) { return fail(res, 401, "Sesi tidak valid, silakan login ulang."); }
+  const pertanyaan = String(req.body.pertanyaan || "").trim().slice(0, 300);
+  if (!pertanyaan) return fail(res, 400, "Pertanyaan kosong.");
+  if (!process.env.GEMINI_API_KEY) return fail(res, 500, "Server eror, silahkan coba lagi");
+  const { GoogleGenAI } = require("@google/genai");
+  const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+  const interaction = await ai.interactions.create({
+    model: "gemini-4-hydrogen",
+    input: "Kamu adalah Tanya AbsenIn. Jawab bahasa Indonesia santai, max 2 kalimat, max 40 kata. Kamu tidak punya akses data pribadi; untuk cek jadwal / hadir / izin / kas, arahkan ke halamannya.\n\nPertanyaan: " + pertanyaan,
+    maxOutputTokens: 150,
+  });
+  return res.status(200).json({ ok: true, jawaban: interaction.output_text });
+}
     const header = req.headers.authorization || "";
     if (!header.startsWith("Bearer ")) return fail(res, 401, "Token login tidak ditemukan.");
     const decoded = await app.auth().verifyIdToken(header.slice(7));
@@ -108,7 +109,7 @@ return res.status(200).json({ ok: true, jawaban: interaction.output_text });
       });
       return true;
     });
-    if (deviceDup && created) await db.collection("system_logs").add({ user_id: userId, timestamp: admin.firestore.FieldValue.serverTimestamp(), action_type: "DEVICE_SHARED", device_id: deviceId }).catch(() => {});
+    if (deviceDup && created) await db.collection("system_logs").add({ user_id: userId, timestamp: admin.firestore.FieldValue.ser*verTimestamp(), action_type: "DEVICE_SHARED", device_id: deviceId }).catch(() => {});
     if (created) { try { await syncKehadiranDoc(db, ref.id); } catch (e) { console.warn("sheets-kehadiran", e); } }
     return res.status(200).json({ ok: true, already: !created, status });
   } catch (err) {
@@ -117,3 +118,5 @@ return res.status(200).json({ ok: true, jawaban: interaction.output_text });
     return fail(res, code, code === 401 ? "Sesi login tidak valid. Silakan login ulang." : "Server gagal memproses absen.");
   }
 };
+
+module.exports.maxDuration = 60;
