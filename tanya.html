@@ -48,6 +48,10 @@
   .ku-isi{font-size:13px;margin-top:6px;white-space:pre-wrap;color:#e5e7eb}
   .ku-tombol{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
   .ku-tombol a,.ku-tombol button{font-size:12px;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid #444;background:transparent;color:#fff;text-decoration:none;cursor:pointer}
+  #formHot{display:none;flex-direction:column;gap:8px;padding:12px;background:#FFF3E0;border-top:1px solid #FFD2A0}
+  #formHot select,#formHot input{width:100%;border:1px solid #e5e7eb;border-radius:12px;padding:11px 14px;font-size:14px;font-family:inherit;background:#fff}
+  #formHot button{padding:11px;border-radius:12px}
+  #formHot small{font-size:12px;color:#6B7280}
 </style>
 </head>
 <body>
@@ -71,6 +75,13 @@
 <button type="button" id="scrollBawah">↓</button>
 <div id="prestasi"></div>
 <div id="hitungMundur"></div>
+<form id="formHot">
+  <small><b>Input Prestasi (Pengurus / Sekretaris)</b> - Tayang 7 hari, lalu hilang otomatis</small>
+  <select id="hotUser" required><option value="">Pilih penerima prestasi...</option></select>
+  <input id="hotPrestasi" placeholder="Contoh: Juara 1 Lomba Robotik" required>
+  <input id="hotLink" placeholder="Tempel link bukti: Instagram / TikTok / YouTube / Facebook / X" required>
+  <button type="submit" id="hotKirim">Kirim Kartu + Ke Obrolan</button>
+</form>
 <form id="form">
   <input id="input" placeholder="Tulis pertanyaanmu..." autocomplete="off" required>
   <button type="submit" id="kirim"> > </button>
@@ -79,7 +90,7 @@
 <script type="module">
   import { auth, API_BASE, db } from "./firebase.js";
   import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
-  import { doc, getDoc, getDocs, collection, query, where } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
+  import { doc, getDoc, getDocs, collection, query, where, addDoc, Timestamp, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
   const $ = (id) => document.getElementById(id);
   let sesi = null;
@@ -311,6 +322,114 @@
     if (!daftar.includes(id)) daftar.push(id);
     localStorage.setItem("hot_seen", JSON.stringify(daftar));
   }
+
+  function deteksiPlatform(link) {
+    const l = String(link || "").toLowerCase();
+    if (l.includes("tiktok.com")) return "TikTok";
+    if (l.includes("instagram.com")) return "Instagram";
+    if (l.includes("youtube.com") || l.includes("youtu.be")) return "YouTube";
+    if (l.includes("facebook.com") || l.includes("fb.watch")) return "Facebook";
+    if (l.includes("x.com") || l.includes("twitter.com")) return "X";
+    return "";
+  }
+  function validLinkMedsos(link) {
+    return /^https:\/\/(www\.)?(instagram\.com|tiktok\.com|vt\.tiktok\.com|vm\.tiktok\.com|youtube\.com|youtu\.be|facebook\.com|fb\.watch|x\.com|twitter\.com)\/.+/.test(String(link || "").trim());
+  }
+  const TEMPLATE_UCAPAN = [
+    (nama, prestasi) => "SELAMAT BUAT " + nama + "! Raih " + prestasi + "! Bangga banget sama lu!",
+    (nama, prestasi) => "GOKIL! " + nama + " baru aja raih " + prestasi + "! Keren parah!",
+    (nama, prestasi) => "TEPUK TANGAN BUAT " + nama + "! Berhasil raih " + prestasi + "!",
+    (nama, prestasi) => "INFO BANGGA! " + nama + " raih " + prestasi + "! Salut!",
+    (nama, prestasi) => "KEREN ABIS! " + nama + " berhasil raih " + prestasi + "! Gas terus!",
+  ];
+  function acakUcapan(nama, prestasi) {
+    const idx = Math.floor(Math.random() * TEMPLATE_UCAPAN.length);
+    return TEMPLATE_UCAPAN[idx](nama, prestasi);
+  }
+  async function kirimKeObrolan(ucapan, linkMedsos) {
+    await auth.authStateReady();
+    const u = auth.currentUser;
+    if (!u) return;
+    const snap = await getDoc(doc(db, "users", u.uid));
+    const dataPengurus = snap.exists() ? snap.data() : {};
+    const pengirimUserId = String(dataPengurus.user_id || userId || "");
+    const pengirimNama = String(dataPengurus.nama || namaUser || "Pengurus");
+    if (!pengirimUserId) return;
+    let teks = ucapan + " Bukti: " + linkMedsos;
+    if (teks.length > 500) teks = teks.slice(0, 500);
+    await addDoc(collection(db, "obrolan"), {
+      user_id: pengirimUserId,
+      nama: pengirimNama,
+      text: teks,
+      created_at: serverTimestamp()
+    });
+  }
+  async function muatDaftarUserHot() {
+    if (!isPengurus) return;
+    $("formHot").style.display = "flex";
+    try {
+      const snap = await getDocs(query(collection(db, "users"), orderBy("nama"), limit(100)));
+      const sel = $("hotUser");
+      snap.docs.forEach((d) => {
+        const x = d.data();
+        if (!x.user_id || !x.nama) return;
+        const o = document.createElement("option");
+        o.value = x.user_id;
+        o.textContent = x.nama + " (" + x.user_id + ")";
+        o.dataset.nama = x.nama;
+        sel.appendChild(o);
+      });
+    } catch (e) { console.warn("muat users gagal", e); }
+  }
+  async function buatHotTopic(e) {
+    e.preventDefault();
+    if (!isPengurus) return;
+    const sel = $("hotUser");
+    const opt = sel.options[sel.selectedIndex];
+    const penerimaId = sel.value;
+    const namaLengkap = opt ? opt.dataset.nama || "" : "";
+    const prestasi = $("hotPrestasi").value.trim();
+    const linkMedsos = $("hotLink").value.trim();
+    if (!penerimaId || !namaLengkap) return alert("Pilih dulu penerima prestasinya");
+    if (!prestasi) return alert("Isi dulu prestasinya");
+    if (!validLinkMedsos(linkMedsos)) return alert("Link harus dari Instagram / TikTok / YouTube / Facebook / X, dan diawali https://");
+    const platform = deteksiPlatform(linkMedsos);
+    if (!platform) return alert("Platform tidak dikenali");
+    const ucapan = acakUcapan(namaLengkap, prestasi);
+    const btn = $("hotKirim");
+    btn.disabled = true;
+    btn.textContent = "Mengirim...";
+    try {
+      await auth.authStateReady();
+      const uidAuth = auth.currentUser ? auth.currentUser.uid : "";
+      const sekarang = Timestamp.now();
+      const tayangSampai = Timestamp.fromMillis(sekarang.toMillis() + 7 * 24 * 60 * 60 * 1000);
+      await addDoc(collection(db, "hot_topics"), {
+        user_id: penerimaId,
+        nama: namaLengkap,
+        prestasi: prestasi,
+        link_medsos: linkMedsos,
+        platform: platform,
+        ucapan: ucapan,
+        status: "aktif",
+        created_at: sekarang,
+        tayang_sampai: tayangSampai,
+        by: uidAuth
+      });
+      await kirimKeObrolan(ucapan, linkMedsos);
+      $("hotPrestasi").value = "";
+      $("hotLink").value = "";
+      alert("Berhasil! Kartu ucapan sudah terkirim ke obrolan.");
+      cekKartuUcapan();
+    } catch (err) {
+      alert("Gagal kirim: " + err.message);
+    } finally {
+      btn.disabled = false;
+      btn.textContent = "Kirim Kartu + Ke Obrolan";
+    }
+  }
+  $("formHot").addEventListener("submit", buatHotTopic);
+
   function tampilKartuUcapan(id, h) {
     const kartu = document.createElement("div");
     kartu.className = "kartu-ucapan";
@@ -319,7 +438,7 @@
     judul.textContent = "🎉 SELAMAT " + String(h.nama || "").toUpperCase() + "!";
     const isi = document.createElement("div");
     isi.className = "ku-isi";
-    isi.textContent = "Kamu meraih " + (h.prestasi || "") + ".\nKita bangga sama kamu";
+    isi.textContent = h.ucapan || ("Kamu meraih " + (h.prestasi || "") + ".\nKita bangga sama kamu");
     const tombol = document.createElement("div");
     tombol.className = "ku-tombol";
     if (h.link_medsos) {
@@ -352,20 +471,27 @@
     kartu.append(judul, isi, tombol);
     $("isi").prepend(kartu);
   }
-    async function cekKartuUcapan() {
+  async function cekKartuUcapan() {
     try {
       await auth.authStateReady();
       const snap = await getDocs(query(collection(db, "hot_topics"),
         where("status", "==", "aktif")));
-      console.log("hot_topics ketemu:", snap.docs.map((d) => d.id + " | nama=" + d.data().nama));
-      const baru = snap.docs.find((d) => !sudahDilihat(d.id));
+      const sekarangMs = Date.now();
+      const masihTayang = snap.docs.filter((d) => {
+        const t = d.data().tayang_sampai;
+        if (!t) return true;
+        const ms = t.toMillis ? t.toMillis() : new Date(t).getTime();
+        return ms > sekarangMs;
+      });
+      console.log("hot_topics aktif + masih tayang:", masihTayang.map((d) => d.id + " | nama=" + d.data().nama));
+      const baru = masihTayang.find((d) => !sudahDilihat(d.id));
       if (baru) tampilKartuUcapan(baru.id, baru.data());
-      else console.log("hot_topics: semua sudah dilihat / kosong");
+      else console.log("hot_topics: semua sudah dilihat");
     } catch (e) {
       console.warn("kartu ucapan gagal", e);
       tambah("Kartu gagal dimuat: " + e.message, "bot");
     }
- }
+  }
   function tambah(teks, jenis) {
     const mauKeBawah = dekatBawah();
     const d = document.createElement("div");
@@ -428,7 +554,7 @@
     });
   }
 
-  async function jalankanMenu(item, teksUser) {
+   async function jalankanMenu(item, teksUser) {
     if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
     if (item.pengurusSaja && !isPengurus) { botBalas("Fitur itu hanya untuk pengurus"); return; }
     const memuat = tampilMemuat();
@@ -497,6 +623,7 @@
   timerHitung = setInterval(tampilkanHitungMundur, 1000);
   tampilkanPrestasi();
   cekKartuUcapan();
+  muatDaftarUserHot();
 
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
