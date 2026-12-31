@@ -41,6 +41,13 @@
   button:disabled{opacity:.5}
   #scrollBawah{position:fixed;right:16px;bottom:92px;z-index:20;display:none;padding:8px 14px;border:0;border-radius:999px;background:#111827;color:#fff;font-size:13px;font-weight:700;box-shadow:0 6px 16px rgba(0,0,0,.25);cursor:pointer}
   #scrollBawah.muncul{display:block}
+  #prestasi{margin:0 12px 6px;text-align:center;font-size:12px;color:#6B7280}
+  #hitungMundur{margin:0 12px 8px;text-align:center;font-size:13px;font-weight:700;color:#111827;background:#FFF3E0;border-radius:999px;padding:6px 12px}
+  .kartu-ucapan{align-self:stretch;background:#111111;color:#fff;border-radius:18px;padding:16px;border:1px solid #D4AF37}
+  .ku-judul{font-size:18px;font-weight:800}
+  .ku-isi{font-size:13px;margin-top:6px;white-space:pre-wrap;color:#e5e7eb}
+  .ku-tombol{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+  .ku-tombol a,.ku-tombol button{font-size:12px;font-weight:700;padding:8px 12px;border-radius:999px;border:1px solid #444;background:transparent;color:#fff;text-decoration:none;cursor:pointer}
 </style>
 </head>
 <body>
@@ -62,6 +69,8 @@
   </div>
 </div>
 <button type="button" id="scrollBawah">↓</button>
+<div id="prestasi"></div>
+<div id="hitungMundur"></div>
 <form id="form">
   <input id="input" placeholder="Tulis pertanyaanmu..." autocomplete="off" required>
   <button type="submit" id="kirim"> > </button>
