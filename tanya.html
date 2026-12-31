@@ -291,7 +291,7 @@
   function tampilkanPrestasi() {
     const n = totalChat();
     const dapat = PRESTASI.filter((p) => n >= p.batas).map((p) => "🏅 " + p.label);
-    $("prestasi").textContent = dapat.length ? dapat.join("   ") : "Belum ada prestasi. Ayo mulai chat";
+    $("prestasi").textContent = dapat.length ? dapat.join("   ") : "Ayo mulai chat";
   }
 
   function bersihMarkdown(t) {
