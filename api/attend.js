@@ -55,7 +55,7 @@ module.exports = async function handler(req, res) {
         const { GoogleGenAI } = require("@google/genai");
         const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
         const response = await ai.models.generateContent({
-          model: "gemini-2.0-flash",
+          model: "gemini-3.8-flash",
           contents: "Pertanyaan: " + pertanyaan,
           config: {
             systemInstruction: "Kamu adalah Tanya AbsenIn, asisten absen eskul. Jawab bahasa Indonesia santai, selengkap yang dibutuhkan pertanyaan, jelas dan tidak bertele-tele. Kamu tidak punya akses data pribadi; untuk cek jadwal, status hadir, izin, atau kas, arahkan pengguna ke halamannya.",
