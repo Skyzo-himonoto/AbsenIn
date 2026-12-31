@@ -271,7 +271,7 @@
     const memuat = tampilMemuat();
     try {
       await auth.authStateReady();
-      if (!userId) throw new Error("aduh ga ada, coba login ulang!.");
+      if (!userId) throw new Error("Sesi kamu habis, coba terus login lagi ya");
       const jawaban = await item.jawab();
       memuat.remove();
       botBalas(jawaban, { label: item.label, href: item.href });
