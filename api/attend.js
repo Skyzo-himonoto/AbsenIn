@@ -55,12 +55,13 @@ module.exports = async function handler(req, res) {
         const { GoogleGenAI } = require("@google/genai");
         const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
         const response = await ai.models.generateContent({
-          model: "gemini-3.8-flash",
+          model: "gemini-3.5-flash-lite",
           contents: "Pertanyaan: " + pertanyaan,
           config: {
             systemInstruction: "Kamu adalah Tanya AbsenIn, asisten absen eskul. Jawab bahasa Indonesia santai, selengkap yang dibutuhkan pertanyaan, jelas dan tidak bertele-tele. Kamu tidak punya akses data pribadi; untuk cek jadwal, status hadir, izin, atau kas, arahkan pengguna ke halamannya.",
-            maxOutputTokens: 1024,
-            temperature: 0.7
+            maxOutputTokens: 2048,
+           temperature: 0.7,
+           thinkingConfig: { thinkingLevel: "low" }
           }
         });
         return res.status(200).json({ ok: true, jawaban: response.text });
