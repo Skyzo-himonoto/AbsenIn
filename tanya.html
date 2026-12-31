@@ -79,7 +79,25 @@
   const isPengurus = role === "pengurus" || role === "sekretaris";
   const namaUserMentah = String((sesi && (sesi.nama || sesi.name || sesi.displayName)) || "").trim();
   const namaUser = /nama lengkap/i.test(namaUserMentah) ? "" : namaUserMentah;
-  const userId = String((sesi && sesi.user_id) || "");
+  let userId = String((sesi && sesi.user_id) || "");
+
+  async function getUserId() {
+    await auth.authStateReady();
+    const u = auth.currentUser;
+    if (u) {
+      try {
+        const snap = await getDoc(doc(db, "users", u.uid));
+        const id = snap.exists() ? (snap.data().user_id || snap.data().userId || "") : "";
+        if (id) return String(id);
+      } catch (e) { console.warn("baca users gagal", e); }
+    }
+    try {
+      const s = JSON.parse(localStorage.getItem("ear_session") || "null");
+      const id = s && (s.user_id || s.userId || "");
+      if (id) return String(id);
+    } catch (e) {}
+    return "";
+  }
   const dashUrl = role === "pengurus" ? "dashboard-pengurus.html"
                 : role === "sekretaris" ? "dashboard-sekretaris.html"
                 : "dashboard-siswa.html";
@@ -116,7 +134,7 @@
     }
     const izinHariIni = (await ambilIzin()).find((i) => i.date === hariIni());
     if (izinHariIni) return "Hari ini kamu tercatat " + izinHariIni.reason + " (status: " + izinHariIni.status + ").";
-    return "Hari ini kamu belum absen.";
+    return "Hari ini kamu belum absen";
   }
 
   async function ringkasBulanIni() {
@@ -133,17 +151,17 @@
       where("date", ">=", ym + "-01"), where("date", "<=", hariIni())))).docs.map((d) => d.data().date);
     const alpa = hariKegiatan.filter((t) => !hariAbsen.has(t) && !hariIzin.has(t)).length;
     return "Bulan " + namaBulan(ym) + " sampai hari ini: hadir " + hadir + " kali, telat " + telat +
-           " kali, izin " + izinBiasa + ", sakit " + sakit + ", alpa " + alpa + " (dihitung dari hari absen dibuka).";
+           " kali, izin " + izinBiasa + ", sakit " + sakit + ", alpa " + alpa + " (dihitung dari hari absen dibuka)";
   }
 
   async function ringkasIzin() {
     const ym = bulanIni();
     const izin = (await ambilIzin()).filter((i) => String(i.date || "").startsWith(ym));
-    if (izin.length === 0) return "Bulan ini kamu belum pernah mengajukan izin atau sakit.";
+    if (izin.length === 0) return "Bulan ini kamu belum pernah mengajukan izin atau sakit";
     const disetujui = izin.filter((i) => i.status === "Disetujui").length;
     const menunggu = izin.filter((i) => i.status === "Menunggu").length;
     return "Bulan ini kamu punya " + izin.length + " pengajuan izin/sakit: " + disetujui + " disetujui, " +
-           menunggu + " menunggu, " + (izin.length - disetujui - menunggu) + " ditolak.";
+           menunggu + " menunggu, " + (izin.length - disetujui - menunggu) + " ditolak";
   }
 
   async function ringkasKas() {
@@ -157,8 +175,8 @@
   async function ringkasJadwal() {
     const snap = await getDoc(doc(db, "activity_days", besok()));
     return snap.exists()
-      ? "Besok (" + besok() + ") ada kegiatan yang sudah dibuka pengurus. Detailnya ada di dashboard."
-      : "Besok (" + besok() + ") belum ada kegiatan yang dibuka.";
+      ? "Besok (" + besok() + ") ada kegiatan yang sudah dibuka pengurus, Detailnya ada di dashboard"
+      : "Besok (" + besok() + ") belum ada kegiatan yang dibuka";
   }
 
   const MENU = [
@@ -166,8 +184,8 @@
     { label: "✅ Cek Absen", kata: ["absen", "hadir"], jawab: async () => (await ringkasHariIni()) + "\n" + (await ringkasBulanIni()), href: dashUrl, butuhAkun: true },
     { label: "💰 Cek Kas", kata: ["kas"], jawab: ringkasKas, butuhAkun: true, href: dashUrl + "#kas" },
     { label: "📅 Jadwal Besok", kata: ["jadwal", "jadwalbesok"], jawab: ringkasJadwal, href: dashUrl },
-    { label: "📢 Pengumuman Terbaru", kata: ["pengumuman"], jawab: async () => "Pengumuman terbaru ada di dashboard.", href: dashUrl },
-    { label: "🧾 Rekap Absen", kata: ["rekap"], jawab: async () => "Rekap absen ada di halaman Rekap.", href: "rekap.html", pengurusSaja: true },
+    { label: "📢 Pengumuman Terbaru", kata: ["pengumuman"], jawab: async () => "Pengumuman terbaru ada di dashboard", href: dashUrl },
+    { label: "🧾 Rekap Absen", kata: ["rekap"], jawab: async () => "Rekap absen ada di halaman Rekap", href: "rekap.html", pengurusSaja: true },
   ];
   const CEPAT = [
     { q: "Hari ini aku absen belum?", item: MENU[1] },
@@ -257,7 +275,7 @@
     if (data.length === 0) { tampilkanSapaan(); return; }
     const d = document.createElement("div");
     d.className = "b bot";
-    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "👋 Mau lanjut nanya apa lagi?";
+    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "! 👋 Mau lanjut nanya apa lagi?";
     $("isi").appendChild(d);
     data.forEach((p) => {
       tambah(p.teks, p.dari);
@@ -267,17 +285,24 @@
 
   async function jalankanMenu(item, teksUser) {
     if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
-    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur itu hanya untuk pengurus atau sekretaris."); return; }
+    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur itu hanya untuk pengurus"); return; }
     const memuat = tampilMemuat();
     try {
       await auth.authStateReady();
-      if (item.butuhAkun && !userId) throw new Error("data akunmu belum terbaca. Coba buka ulang halaman, atau login lagi ya.");
+      if (item.butuhAkun) {
+        userId = await getUserId();
+        if (!userId) throw new Error("SESI_HABIS");
+      }
       const jawaban = await item.jawab();
       memuat.remove();
       botBalas(jawaban, { label: item.label, href: item.href });
     } catch (err) {
       memuat.remove();
-      botBalas("Maaf, gagal mencari: " + err.message);
+      if (err.message === "SESI_HABIS") {
+        botBalas("Sesi login kamu habis, Login ulang", { label: "Login Ulang", href: "index.html" });
+      } else {
+        botBalas("Maaf, gagal mencari: " + err.message);
+      }
     }
   }
 
