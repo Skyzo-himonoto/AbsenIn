@@ -77,7 +77,8 @@
   try { sesi = JSON.parse(localStorage.getItem("ear_session") || "null"); } catch (e) { sesi = null; }
   const role = String((sesi && sesi.role) || "").toLowerCase();
   const isPengurus = role === "pengurus" || role === "sekretaris";
-  const namaUser = String((sesi && (sesi.nama || sesi.name || sesi.displayName)) || "").trim();
+  const namaUserMentah = String((sesi && (sesi.nama || sesi.name || sesi.displayName)) || "").trim();
+  const namaUser = /nama lengkap/i.test(namaUserMentah) ? "" : namaUserMentah;
   const userId = String((sesi && sesi.user_id) || "");
   const dashUrl = role === "pengurus" ? "dashboard-pengurus.html"
                 : role === "sekretaris" ? "dashboard-sekretaris.html"
