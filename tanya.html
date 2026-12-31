@@ -352,17 +352,19 @@
     kartu.append(judul, isi, tombol);
     $("isi").prepend(kartu);
   }
-  async function cekKartuUcapan() {
+    async function cekKartuUcapan() {
     try {
       await auth.authStateReady();
-      if (!namaUser || /nama lengkap/i.test(namaUser)) return;
       const snap = await getDocs(query(collection(db, "hot_topics"),
-        where("nama", "==", namaUser), where("status", "==", "aktif")));
+        where("status", "==", "aktif")));
+      console.log("hot_topics ketemu:", snap.docs.map((d) => d.id + " | nama=" + d.data().nama));
       const baru = snap.docs.find((d) => !sudahDilihat(d.id));
       if (baru) tampilKartuUcapan(baru.id, baru.data());
-    } catch (e) { console.warn("kartu ucapan gagal", e); }
-  }
-
+      else console.log("hot_topics: semua sudah dilihat / kosong");
+    } catch (e) {
+      console.warn("kartu ucapan gagal", e);
+      tambah("Kartu gagal dimuat: " + e.message, "bot");
+    }
   function tambah(teks, jenis) {
     const mauKeBawah = dekatBawah();
     const d = document.createElement("div");
