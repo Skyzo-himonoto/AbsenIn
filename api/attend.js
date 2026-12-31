@@ -2,7 +2,7 @@ const admin = require("firebase-admin");
 function getAdminApp() {
   if (admin.apps.length) return admin.app();
   const raw = process.env.FIREBASE_SERVICE_ACCOUNT_JSON;
-  if (!raw) throw new Error("FIREBASE_SERVICE_ACCOUNT_JSON belum diatur di Vercel Environment Variables.");
+  if (!raw) throw new Error("FIREBASE EROR.");
   return admin.initializeApp({ credential: admin.credential.cert(JSON.parse(raw)) });
 }
 const pad = n => String(n).padStart(2, "0");
@@ -50,7 +50,7 @@ for (const model of MODELS) {
     const j = await r.json();
     if (!r.ok) throw new Error(`Gemini ${r.status}: ${j?.error?.message || "error"}`);
     jawaban = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "";
-    if (!jawaban) throw new Error("Gemini kosong");
+    if (!jawaban) throw new Error("AI Eror");
     break;
   } catch (e) { console.error("tanya gagal", model, e.message); lastErr = e; continue; }
 }
@@ -74,7 +74,7 @@ return res.status(200).json({ ok: true, jawaban });
       db.collection("sessions").doc("current").get(),
       db.collection("session_secrets").doc("current").get()
     ]);
-    if (!uSnap.exists) return fail(res, 403, "Profil belum terdaftar. Hubungi pengurus.");
+    if (!uSnap.exists) return fail(res, 403, "Profil belum terdaftar. Hubungi pengurus");
     const u = uSnap.data();
     if (String(u.status || "AKTIF").toUpperCase() === "NONAKTIF") return fail(res, 403, "Akun dinonaktifkan. Hubungi pengurus.");
     const userId = u.user_id || u.userId || "", nama = u.nama || u.nama_lengkap || u.name || "";
@@ -85,16 +85,16 @@ return res.status(200).json({ ok: true, jawaban });
     const time = pad(wib.getUTCHours()) + "." + pad(wib.getUTCMinutes());
 
     const s = sSnap.exists ? sSnap.data() : null, k = kSnap.exists ? kSnap.data() : null;
-    if (!s || s.active !== true) return fail(res, 409, "Belum ada sesi absensi aktif.");
-    if (s.date && s.date !== date) return fail(res, 409, "Sesi ini bukan untuk hari ini.");
+    if (!s || s.active !== true) return fail(res, 409, "Belum ada sesi absensi aktif");
+    if (s.date && s.date !== date) return fail(res, 409, "Sesi ini bukan untuk hari ini");
     if (!k || k.token !== token || !k.tokenExpiresAt || k.tokenExpiresAt.toMillis() <= Date.now())
-      return fail(res, 409, "QR kedaluwarsa atau sudah diganti. Pindai ulang.");
+      return fail(res, 409, "QR kedaluwarsa atau sudah diganti. Pindai ulang");
 
     let status = "Hadir";
     if (Number.isFinite(s.closeMin)) {
       const h = m => pad(Math.floor(m / 60)) + ":" + pad(m % 60);
       if (nowMin < s.openMin) return fail(res, 403, `Absen belum dibuka. Dibuka pukul ${h(s.openMin)} WIB.`);
-      if (nowMin > s.closeMin) return fail(res, 403, `Absen sudah ditutup pukul ${h(s.closeMin)} WIB. Tidak tercatat hadir.`);
+      if (nowMin > s.closeMin) return fail(res, 403, `Absen sudah ditutup pukul ${h(s.closeMin)} WIB. Tidak tercatat hadir`);
       status = nowMin > s.onTimeMin ? "Telat" : "Hadir";
     }
 
@@ -102,7 +102,7 @@ return res.status(200).json({ ok: true, jawaban });
     const dist = meters(lat, lng, s.lat, s.lng);
     if (dist > radius) {
       await db.collection("system_logs").add({ user_id: userId, timestamp: admin.firestore.FieldValue.serverTimestamp(), action_type: "OUT_OF_RADIUS", coords_data: { lat, lng, accuracy: Math.round(acc), distance_m: Math.round(dist), radius_m: radius } }).catch(() => {});
-      return fail(res, 403, `Kamu di luar area absen (${Math.round(dist)} m, batas ${radius} m). Tidak tercatat hadir. Ada keperluan? Ajukan izin.`);
+      return fail(res, 403, `Kamu di luar area absen (${Math.round(dist)} m, batas ${radius} m). Tidak tercatat hadir. Ada keperluan? Ajukan izin`);
     }
 
     let deviceDup = false;
@@ -128,7 +128,7 @@ return res.status(200).json({ ok: true, jawaban });
   } catch (err) {
     console.error("attend", err);
     const code = err && String(err.code || "").startsWith("auth/") ? 401 : 500;
-    return fail(res, code, code === 401 ? "Sesi login tidak valid. Silakan login ulang." : "Server gagal memproses absen.");
+    return fail(res, code, code === 401 ? "Sesi login tidak valid. Silakan login ulang" : "Server gagal memproses absen");
   }
 };
 
