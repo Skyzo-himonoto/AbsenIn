@@ -162,9 +162,9 @@
   }
 
   const MENU = [
-    { label: "📝 Izin / Sakit", kata: ["izin", "sakit"], jawab: ringkasIzin, href: dashUrl + "#izin" },
-    { label: "✅ Cek Absen", kata: ["absen", "hadir"], jawab: async () => (await ringkasHariIni()) + "\n" + (await ringkasBulanIni()), href: dashUrl },
-    { label: "💰 Cek Kas", kata: ["kas"], jawab: ringkasKas, href: dashUrl + "#kas" },
+    { label: "📝 Izin / Sakit", kata: ["izin", "sakit"], jawab: ringkasIzin, butuhAkun: true, href: dashUrl + "#izin" },
+    { label: "✅ Cek Absen", kata: ["absen", "hadir"], jawab: async () => (await ringkasHariIni()) + "\n" + (await ringkasBulanIni()), href: dashUrl, butuhAkun: true },
+    { label: "💰 Cek Kas", kata: ["kas"], jawab: ringkasKas, butuhAkun: true, href: dashUrl + "#kas" },
     { label: "📅 Jadwal Besok", kata: ["jadwal", "jadwalbesok"], jawab: ringkasJadwal, href: dashUrl },
     { label: "📢 Pengumuman Terbaru", kata: ["pengumuman"], jawab: async () => "Pengumuman terbaru ada di dashboard.", href: dashUrl },
     { label: "🧾 Rekap Absen", kata: ["rekap"], jawab: async () => "Rekap absen ada di halaman Rekap.", href: "rekap.html", pengurusSaja: true },
@@ -257,7 +257,7 @@
     if (data.length === 0) { tampilkanSapaan(); return; }
     const d = document.createElement("div");
     d.className = "b bot";
-    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "! 👋 Mau lanjut nanya apa lagi?";
+    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "👋 Mau lanjut nanya apa lagi?";
     $("isi").appendChild(d);
     data.forEach((p) => {
       tambah(p.teks, p.dari);
@@ -267,11 +267,11 @@
 
   async function jalankanMenu(item, teksUser) {
     if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
-    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur itu hanya untuk pengurus"); return; }
+    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur itu hanya untuk pengurus atau sekretaris."); return; }
     const memuat = tampilMemuat();
     try {
       await auth.authStateReady();
-      if (!userId) throw new Error("Sesi kamu habis, coba terus login lagi ya");
+      if (item.butuhAkun && !userId) throw new Error("data akunmu belum terbaca. Coba buka ulang halaman, atau login lagi ya.");
       const jawaban = await item.jawab();
       memuat.remove();
       botBalas(jawaban, { label: item.label, href: item.href });
