@@ -28,35 +28,47 @@ module.exports = async function handler(req, res) {
 
   try {
     const app = getAdminApp(), db = app.firestore();
-    if (req.body && req.body.action === "tanya") {
-  const tok = String(req.headers.authorization || "").replace(/^Bearer /, "");
-  if (!tok) return fail(res, 401, "Login dulu.");
-  try { await app.auth().verifyIdToken(tok); } catch (e) { return fail(res, 401, "Sesi tidak valid, silakan login ulang."); }
-  const pertanyaan = String(req.body.pertanyaan || "").trim().slice(0, 300);
-  if (!pertanyaan) return fail(res, 400, "Pertanyaan kosong.");
-  if (!process.env.GEMINI_API_KEY) return fail(res, 500, "Server eror, silahkan coba lagi");
-  const MODELS = ["gemini-3-flash-preview", "gemini-3.5-flash-lite", "gemini-3.8-flash"];
-let jawaban = "", lastErr = null;
-for (const model of MODELS) {
-  try {
-    const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json", "x-goog-api-key": process.env.GEMINI_API_KEY },
-      body: JSON.stringify({
-        contents: [{ parts: [{ text: "Kamu adalah Tanya AbsenIn. Jawab bahasa Indonesia santai, max 2 kalimat, max 40 kata. Kamu tidak punya akses data pribadi; untuk cek jadwal / hadir / izin / kas, arahkan ke halamannya.\n\nPertanyaan: " + pertanyaan }] }],
-        generationConfig: { maxOutputTokens: 150, temperature: 0.7 },
-      }),
-    });
-    const j = await r.json();
-    if (!r.ok) throw new Error(`Gemini ${r.status}: ${j?.error?.message || "error"}`);
-    jawaban = j?.candidates?.[0]?.content?.parts?.map(p => p.text).join("") || "";
-    if (!jawaban) throw new Error("AI Eror");
-    break;
-  } catch (e) { console.error("tanya gagal", model, e.message); lastErr = e; continue; }
-}
-if (!jawaban) return fail(res, 500, "Semua model limit: " + (lastErr?.message || ""));
-return res.status(200).json({ ok: true, jawaban });
-}
+        if (req.body && req.body.action === "tanya") {
+      const tok = String(req.headers.authorization || "").replace(/^Bearer /, "");
+      if (!tok) return fail(res, 401, "Login dulu.");
+      let decodedTanya;
+      try { decodedTanya = await app.auth().verifyIdToken(tok); } catch (e) { return fail(res, 401, "Sesi tidak valid, silakan login ulang."); }
+
+      const pertanyaan = String(req.body.pertanyaan || "").trim().slice(0, 1000);
+      if (!pertanyaan) return fail(res, 400, "Pertanyaan kosong.");
+      if (!process.env.GEMINI_API_KEY) return fail(res, 500, "GEMINI_API_KEY belum diatur di Vercel.");
+
+      // Batas 30 tanya per akun per hari (WIB)
+      const BATAS_TANYA_HARIAN = 30;
+      const hariTanya = new Date(Date.now() + 7 * 3600000).toISOString().slice(0, 10);
+      const refKuotaTanya = db.collection("rate_limit_tanya").doc(decodedTanya.uid + "_" + hariTanya);
+      const bolehTanya = await db.runTransaction(async (t) => {
+        const s = await t.get(refKuotaTanya);
+        const n = s.exists ? Number(s.data().count || 0) : 0;
+        if (n >= BATAS_TANYA_HARIAN) return false;
+        t.set(refKuotaTanya, { count: n + 1, uid: decodedTanya.uid, hari: hariTanya, diubah: new Date() }, { merge: true });
+        return true;
+      });
+      if (!bolehTanya) return fail(res, 429, "Batas tanya hari ini sudah tercapai (" + BATAS_TANYA_HARIAN + "x). Coba lagi besok ya.");
+
+      try {
+        const { GoogleGenAI } = require("@google/genai");
+        const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
+        const response = await ai.models.generateContent({
+          model: "gemini-2.0-flash",
+          contents: "Pertanyaan: " + pertanyaan,
+          config: {
+            systemInstruction: "Kamu adalah Tanya AbsenIn, asisten absen eskul. Jawab bahasa Indonesia santai, selengkap yang dibutuhkan pertanyaan, jelas dan tidak bertele-tele. Kamu tidak punya akses data pribadi; untuk cek jadwal, status hadir, izin, atau kas, arahkan pengguna ke halamannya.",
+            maxOutputTokens: 1024,
+            temperature: 0.7
+          }
+        });
+        return res.status(200).json({ ok: true, jawaban: response.text });
+      } catch (err) {
+        console.error("gemini-error", err);
+        return fail(res, 500, "Gemini: " + (err && err.message ? err.message : "error tidak diketahui"));
+      }
+    }
     const header = req.headers.authorization || "";
     if (!header.startsWith("Bearer ")) return fail(res, 401, "Token login tidak ditemukan.");
     const decoded = await app.auth().verifyIdToken(header.slice(7));
