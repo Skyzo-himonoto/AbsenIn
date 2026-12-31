@@ -230,6 +230,139 @@
   });
   $("scrollBawah").addEventListener("click", keBawah);
 
+  let timerHitung = null;
+  function formatSisa(ms) {
+    const t = Math.max(0, Math.floor(ms / 1000));
+    const j = String(Math.floor(t / 3600)).padStart(2, "0");
+    const m = String(Math.floor((t % 3600) / 60)).padStart(2, "0");
+    const d = String(t % 60).padStart(2, "0");
+    return j + ":" + m + ":" + d;
+  }
+  function targetTahunBaru() {
+    const sekarangWIB = new Date(Date.now() + 7 * 3600000);
+    const tahunDepan = sekarangWIB.getUTCFullYear() + 1;
+    return Date.UTC(tahunDepan - 1, 11, 31, 17, 0, 0);
+  }
+  function tampilkanHitungMundur() {
+    const target = targetTahunBaru();
+    const tahunDepan = new Date(target + 7 * 3600000).getUTCFullYear();
+    const sisa = target - Date.now();
+    if (sisa <= 0) {
+      $("hitungMundur").textContent = "Selamat Tahun Baru " + tahunDepan + "!";
+      if (timerHitung) clearInterval(timerHitung);
+      return;
+    }
+    const [j, m, d] = formatSisa(sisa).split(":");
+    $("hitungMundur").textContent = "Menuju " + tahunDepan + ": " + Number(j) + " jam " + Number(m) + " menit " + Number(d) + " detik lagi";
+  }
+
+  const LIMIT_CHAT = 30;
+  const SATU_JAM = 60 * 60 * 1000;
+  function kunciLimit() { return "tanya_limit_" + (userId || "tamu"); }
+  function ambilLimit() {
+    try {
+      const data = JSON.parse(localStorage.getItem(kunciLimit()) || "[]");
+      return Array.isArray(data) ? data.filter((t) => Date.now() - t < SATU_JAM) : [];
+    } catch (e) { return []; }
+  }
+  function cekLimit() {
+    const ts = ambilLimit();
+    if (ts.length < LIMIT_CHAT) return false;
+    const sisa = ts[0] + SATU_JAM - Date.now();
+    tambah("Sesi kamu habis, silahkan kembali dalam " + formatSisa(sisa), "bot");
+    return true;
+  }
+  function catatLimit() {
+    const ts = ambilLimit();
+    ts.push(Date.now());
+    localStorage.setItem(kunciLimit(), JSON.stringify(ts));
+  }
+
+  const PRESTASI = [
+    { batas: 5, label: "Rajin Absen" },
+    { batas: 10, label: "Bendahara Handal" },
+    { batas: 20, label: "Master AbsenIn" },
+  ];
+  function totalChat() { return Number(localStorage.getItem("tanya_total_chat") || 0); }
+  function tambahTotalChat() {
+    localStorage.setItem("tanya_total_chat", String(totalChat() + 1));
+    tampilkanPrestasi();
+  }
+  function tampilkanPrestasi() {
+    const n = totalChat();
+    const dapat = PRESTASI.filter((p) => n >= p.batas).map((p) => "🏅 " + p.label);
+    $("prestasi").textContent = dapat.length ? dapat.join("   ") : "Belum ada prestasi. Ayo mulai chat";
+  }
+
+  function bersihMarkdown(t) {
+    return String(t)
+      .replace(/^\s*\*\s+/gm, "- ")
+      .replace(/\*\*/g, "")
+      .replace(/\*/g, "")
+      .replace(/^#+\s*/gm, "");
+  }
+
+  function sudahDilihat(id) {
+    try { return JSON.parse(localStorage.getItem("hot_seen") || "[]").includes(id); } catch (e) { return false; }
+  }
+  function tandaiDilihat(id) {
+    let daftar = [];
+    try { daftar = JSON.parse(localStorage.getItem("hot_seen") || "[]"); } catch (e) {}
+    if (!daftar.includes(id)) daftar.push(id);
+    localStorage.setItem("hot_seen", JSON.stringify(daftar));
+  }
+  function tampilKartuUcapan(id, h) {
+    const kartu = document.createElement("div");
+    kartu.className = "kartu-ucapan";
+    const judul = document.createElement("div");
+    judul.className = "ku-judul";
+    judul.textContent = "🎉 SELAMAT " + String(h.nama || "").toUpperCase() + "!";
+    const isi = document.createElement("div");
+    isi.className = "ku-isi";
+    isi.textContent = "Kamu meraih " + (h.prestasi || "") + ".\nKita bangga sama kamu";
+    const tombol = document.createElement("div");
+    tombol.className = "ku-tombol";
+    if (h.link_medsos) {
+      const detail = document.createElement("a");
+      detail.href = h.link_medsos;
+      detail.target = "_blank";
+      detail.rel = "noopener noreferrer";
+      detail.textContent = "Lihat Detail";
+      tombol.appendChild(detail);
+    }
+    const bagi = document.createElement("button");
+    bagi.type = "button";
+    bagi.textContent = "Bagikan ke Medsos";
+    bagi.addEventListener("click", async () => {
+      const teks = "Gw baru dapet " + (h.prestasi || "") + " di AbsenIn! Liat di abseninku.biz.id";
+      try {
+        if (navigator.share) await navigator.share({ text: teks, url: "https://abseninku.biz.id" });
+        else await navigator.clipboard.writeText(teks);
+      } catch (e) {}
+    });
+    tombol.appendChild(bagi);
+    const tutup = document.createElement("button");
+    tutup.type = "button";
+    tutup.textContent = "Tutup";
+    tutup.addEventListener("click", () => {
+      tandaiDilihat(id);
+      kartu.remove();
+    });
+    tombol.appendChild(tutup);
+    kartu.append(judul, isi, tombol);
+    $("isi").prepend(kartu);
+  }
+  async function cekKartuUcapan() {
+    try {
+      await auth.authStateReady();
+      if (!namaUser || /nama lengkap/i.test(namaUser)) return;
+      const snap = await getDocs(query(collection(db, "hot_topics"),
+        where("nama", "==", namaUser), where("status", "==", "aktif")));
+      const baru = snap.docs.find((d) => !sudahDilihat(d.id));
+      if (baru) tampilKartuUcapan(baru.id, baru.data());
+    } catch (e) { console.warn("kartu ucapan gagal", e); }
+  }
+
   function tambah(teks, jenis) {
     const mauKeBawah = dekatBawah();
     const d = document.createElement("div");
@@ -284,7 +417,7 @@
     if (data.length === 0) { tampilkanSapaan(); return; }
     const d = document.createElement("div");
     d.className = "b bot";
-    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "! 👋 Mau lanjut nanya apa lagi?";
+    d.textContent = "Welcome back" + (namaUser ? ", " + namaUser : "") + "👋 Mau lanjut nanya apa lagi?";
     $("isi").appendChild(d);
     data.forEach((p) => {
       tambah(p.teks, p.dari);
@@ -357,6 +490,10 @@
     $("togglePanel").textContent = "Tampilkan";
     keBawah();
   }
+  tampilkanHitungMundur();
+  timerHitung = setInterval(tampilkanHitungMundur, 1000);
+  tampilkanPrestasi();
+  cekKartuUcapan();
 
   $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
