@@ -155,6 +155,13 @@
   .ig-react{width:100%!important;justify-content:space-between;gap:4px;padding:8px 10px;box-sizing:border-box}
   .ig-react button{font-size:24px}
   .ig-plus{width:30px!important;height:30px!important;flex:0 0 30px}
+  /* === Picker emoji: kepala, tab kategori, dan grid === */
+  .ig-kepala{flex:0 0 auto;touch-action:pan-y}
+  .ig-tabs{flex:0 0 auto;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #eee;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+  .ig-tab{border:0;background:none;font-size:22px;padding:6px 8px;border-radius:12px;cursor:pointer;opacity:.6}
+  .ig-tab:active{background:#F2F2F2;opacity:1}
+  .ig-grid{flex:1 1 auto;min-height:0}
+  .ig-grid .ig-kat{scroll-margin-top:0}
 </style>
 </head>
 <body data-page="obrolan">
@@ -230,13 +237,13 @@
       <input type="file" id="pfEditFoto" accept="image/*" hidden>
       <input type="file" id="pfEditCover" accept="image/*" hidden>
       <label class="ob-ed-label" for="pfEditNama">Nama tampilan</label>
-      <input class="ob-ed-in" id="pfEditNama" maxlength="40">
+            <input class="ob-ed-in" id="pfEditNama" maxlength="40">
       <label class="ob-ed-label" for="pfEditBio">Bio singkat</label>
       <input class="ob-ed-in" id="pfEditBio" maxlength="80">
       <label class="ob-ed-cek"><input type="checkbox" id="pfEditPrivat"> <span>Profil privat: anggota lain hanya melihat nama dan foto</span></label>
       <div class="ob-ed-aksi">
         <button type="button" class="ob-ed-batal" id="pfEditBatal">Batal</button>
-             <button type="button" class="ob-ed-simpan" id="pfEditSimpan">Simpan</button>
+        <button type="button" class="ob-ed-simpan" id="pfEditSimpan">Simpan</button>
       </div>
     </div>
     <div class="ob-prof-isi" id="pfView">
