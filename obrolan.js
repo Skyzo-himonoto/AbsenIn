@@ -106,7 +106,7 @@ async function ajukanIzin(arg) {
       status: "Menunggu",
       created_at: serverTimestamp()
     });
-    toast("Izin diajukan. Menunggu verifikasi pengurus.");
+    toast("Izin diajukan. Menunggu verifikasi pengurus");
   } catch (e) { toast("Gagal mengajukan izin (" + (e.code || "error") + ")"); }
 }
 
@@ -256,7 +256,6 @@ const EMOJI_KAT = [
   ["Lainnya", ["🔥","✨","⭐","🌟","💯","✅","❌","⚠️","🎉","🎊","🏆","🥇","🎯","📌","📢","💡","📚","✏️","📷","🎵","🎶","💬","👀"]]
 ];
 
-// Foto anggota di avatar kalau belum ada, tampilkan inisial
 function avatarHtml(p) {
   const pr = profilPublik[p.user_id];
   if (pr && pr.avatar_url) return '<div class="ob-av ob-av-foto"><img alt="" src="' + esc(pr.avatar_url) + '"></div>';
@@ -283,7 +282,7 @@ async function muatRiwayat(userId) {
     box.innerHTML = "<b>Bulan ini</b>: " + hadir + " hadir · " + telat + " telat";
     tampilLencana(hadir, telat);
   } catch (e) {
-    box.textContent = "Riwayat belum bisa dimuat";
+    box.textContent = "Riwayat belum bisa dimuat.";
   }
 }
 
@@ -396,7 +395,6 @@ function tampilLencana(hadir, telat) {
   box.hidden = !b.length;
 }
 
-// Pesan disematkan: hanya satu. Pengurus/sekretaris yang bisa menyematkan atau melepas
 function renderPin() {
   const p = pesan.filter(x => x.pinned && !diblokir.has(x.user_id)).pop();
   const bar = $("pinBar");
@@ -989,7 +987,7 @@ function tampilGagal(teks) {
   $("jumlahOnline").textContent = "Gagal memuat";
   const box = $("errBox");
   box.hidden = false;
-  box.textContent = teks + " Coba muat ulang";
+  box.textContent = teks + " Coba muat ulang, atau pastikan obrolan.html dan obrolan.js sudah versi terbaru.";
 }
 setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung."); }, 8000);
 
@@ -1013,7 +1011,7 @@ onAuthStateChanged(auth, async user => {
     $("jumlahOnline").textContent = "Pesan belum bisa dimuat";
     const box = $("errBox");
     box.hidden = false;
-    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error");
+    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error") + ");
   });
 
   onSnapshot(collection(db, "profil_publik"), s => {
