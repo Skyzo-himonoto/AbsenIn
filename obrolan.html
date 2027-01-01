@@ -132,6 +132,24 @@
   .ob-ctx-menu .ob-item{padding:12px 16px;font-size:16px}
   .ob-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(10px);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:9px 16px;border-radius:18px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:40}
   .ob-toast.on{opacity:1;transform:translateX(-50%)}
+  /* === Menu tekan lama gaya Instagram === */
+  .ob-ctx{background:rgba(0,0,0,.35)!important;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
+  .ob-ctx-prev{display:none!important}
+  .ob-ctx-menu{position:fixed;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;display:flex!important;flex-direction:column;gap:8px;width:min(270px,calc(100vw - 24px))}
+  .ig-react{display:flex;align-items:center;gap:10px;background:#fff;border-radius:999px;padding:10px 14px;box-shadow:0 8px 24px rgba(0,0,0,.18);width:max-content;max-width:100%;box-sizing:border-box}
+  .ig-react button{border:0;background:none;font-size:26px;line-height:1;padding:2px;cursor:pointer}
+  .ig-plus{width:34px;height:34px;border-radius:50%;background:#EEE!important;color:#555!important;font-size:22px!important;display:flex;align-items:center;justify-content:center}
+  .ig-card{background:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.18);overflow:hidden;width:100%;box-sizing:border-box}
+  .ig-card .ob-item{padding:13px 16px;font-size:16px;color:#111;border-bottom:1px solid #eee;background:none;border-left:0;border-right:0;border-top:0;width:100%;text-align:left;cursor:pointer}
+  .ig-card .ob-item:last-child{border-bottom:0}
+  .ig-card .ob-item.danger{color:#ED4956}
+  .ig-sheet-wrap{position:fixed;inset:0;background:rgba(0,0,0,.35);z-index:1100;display:flex;align-items:flex-end}
+  .ig-sheet{background:#fff;width:100%;height:60vh;border-radius:20px 20px 0 0;display:flex;flex-direction:column;padding:10px 12px 0;box-sizing:border-box}
+  .ig-handle{width:40px;height:4px;border-radius:2px;background:#ccc;margin:0 auto 10px}
+  .ig-search{border:0;background:#F2F2F2;border-radius:12px;padding:10px 14px;font-size:15px;outline:none;margin-bottom:10px;width:100%;box-sizing:border-box}
+  .ig-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-bottom:16px}
+  .ig-grid button{border:0;background:none;font-size:26px;padding:6px 0;cursor:pointer}
+  .ig-kat{font-size:13px;font-weight:600;color:#555;padding:8px 2px 2px;grid-column:1/-1}
 </style>
 </head>
 <body data-page="obrolan">
@@ -210,7 +228,7 @@
       <input class="ob-ed-in" id="pfEditNama" maxlength="40">
       <label class="ob-ed-label" for="pfEditBio">Bio singkat</label>
       <input class="ob-ed-in" id="pfEditBio" maxlength="80">
-      <label class="ob-ed-cek"><input type="checkbox" id="pfEditPrivat"> <span>Profil privat: anggota lain hanya melihat nama dan foto</span></label>
+      <label class="ob-ed-cek"><input type="checkbox" id="pfEditPrivat"> <span>Profil privat: Jangan ganggu!</span></label>
       <div class="ob-ed-aksi">
         <button type="button" class="ob-ed-batal" id="pfEditBatal">Batal</button>
         <button type="button" class="ob-ed-simpan" id="pfEditSimpan">Simpan</button>
@@ -222,7 +240,7 @@
       <div id="pfId" class="ob-prof-id"></div>
       <p id="pfBioTxt" class="ob-prof-bio"></p>
       <div id="pfRiwayat" class="ob-prof-riwayat" hidden></div>
-      <div id="pfLencana" class="ob-lencana" hidden></div>
+       <div id="pfLencana" class="ob-lencana" hidden></div>
       <div class="ob-prof-aksi">
         <button type="button" class="ob-aksi-item" id="aksiEdit" hidden><span class="ob-aksi-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span>Edit</span></button>
         <button type="button" class="ob-aksi-item" id="aksiBagikan"><span class="ob-aksi-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><span>Bagikan</span></button>
