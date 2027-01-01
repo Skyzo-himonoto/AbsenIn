@@ -635,14 +635,7 @@ function bukaMenuPesan(p, bubbleEl) {
   menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
   });
 }
-  atas = Math.max(8, atas);
-  menu.style.top = Math.max(12, atas) + "px";
-  menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
-  menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
-  });
-}
-function tutupCtx() { $("ctx").classList.remove("on"); }
-
+  
 async function salin(teks) {
   let ok = false;
   try { await navigator.clipboard.writeText(teks); ok = true; }
