@@ -1011,7 +1011,7 @@ onAuthStateChanged(auth, async user => {
     $("jumlahOnline").textContent = "Pesan belum bisa dimuat";
     const box = $("errBox");
     box.hidden = false;
-    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error") + ");
+    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error");
   });
 
   onSnapshot(collection(db, "profil_publik"), s => {
