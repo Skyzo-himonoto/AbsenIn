@@ -598,15 +598,15 @@ function pasangTekan(el, p) {
 }
 
 function bukaMenuPesan(p, bubbleEl) {
-  const prev = $("ctxPrev");
   const menu = $("ctxMenu");
-  const r = bubbleEl.getBoundingClientRect();
+  const prev = $("ctxPrev");
   const mine = p.user_id === (profil && profil.user_id);
+  prev.style.display = "none";
   prev.innerHTML = "";
-  prev.appendChild(bubbleEl.cloneNode(true));
-  prev.style.top = Math.max(12, r.top) + "px";
-  prev.style.left = mine ? "auto" : Math.max(12, r.left) + "px";
-  prev.style.right = mine ? Math.max(12, innerWidth - r.right) + "px" : "auto";
+  bubbleEl.classList.add("ctx-asli");
+  bubbleEl.style.position = "relative";
+  bubbleEl.style.zIndex = "1001";
+
   menu.innerHTML = "";
   menu.appendChild(barReaksi(p));
   const aksi = [{ label: "Balas", fn: () => setBalas(p) }];
@@ -625,17 +625,29 @@ function bukaMenuPesan(p, bubbleEl) {
     b.onclick = () => { tutupCtx(); a.fn(); };
     menu.appendChild(b);
   }
+
+  $("ctx").style.zIndex = "1000";
   $("ctx").classList.add("on");
+
   requestAnimationFrame(() => {
-  const pr = prev.getBoundingClientRect();
-  let atas = pr.top - menu.offsetHeight - 10;
-  atas = Math.max(8, atas);
-  menu.style.top = Math.max(12, atas) + "px";
-  menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
-  menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
+    const pr = bubbleEl.getBoundingClientRect();
+    let atas = pr.top - menu.offsetHeight - 10;
+    atas = Math.max(8, atas);
+    menu.style.top = atas + "px";
+    menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
+    menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
   });
 }
-  
+
+function tutupCtx() {
+  $("ctx").classList.remove("on");
+  document.querySelectorAll(".ctx-asli").forEach(el => {
+    el.classList.remove("ctx-asli");
+    el.style.position = "";
+    el.style.zIndex = "";
+  });
+}
+
 async function salin(teks) {
   let ok = false;
   try { await navigator.clipboard.writeText(teks); ok = true; }
