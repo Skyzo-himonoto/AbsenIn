@@ -389,7 +389,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
         const o = document.createElement("option");
         o.value = idSiswa;
         o.textContent = x.nama + " (" + idSiswa + ")";
-        o.dataset.nama = x.nama;
+         o.dataset.nama = x.nama;
         sel.appendChild(o);
       });
     } catch (e) { console.warn("muat users gagal", e); }
@@ -402,7 +402,42 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
     if (bersih !== e.target.value.trim()) e.target.value = bersih;
   });
 
+  const BATAS_TANPA_KOMPRES = 700 * 1024;
+  const BATAS_HASIL = 900 * 1024;
+  function namaJpg(nama) {
+    return String(nama || "foto").replace(/\.[^.]+$/, "") + ".jpg";
+  }
+  function blobJpg(canvas, q) {
+    return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
+  }
+  // Foto di atas 700 KB dikecilkan dulu (sama seperti di obrolan), supaya unggahan tidak gagal di HP.
+  async function kompresFotoHot(file) {
+    if (file.type === "image/gif" || file.size <= BATAS_TANPA_KOMPRES) return file;
+    let bitmap;
+    try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
+    catch (e) { return file; }
+    const skala = Math.min(1, 1920 / Math.max(bitmap.width, bitmap.height));
+    const w = Math.round(bitmap.width * skala), h = Math.round(bitmap.height * skala);
+    const canvas = document.createElement("canvas");
+    canvas.width = w; canvas.height = h;
+    const ctx = canvas.getContext("2d");
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, w, h);
+    ctx.imageSmoothingQuality = "high";
+    ctx.drawImage(bitmap, 0, 0, w, h);
+    if (bitmap.close) bitmap.close();
+    let hasil = null;
+    for (const q of [0.88, 0.82, 0.76]) {
+      const blob = await blobJpg(canvas, q);
+      if (blob && blob.size <= BATAS_HASIL) { hasil = blob; break; }
+    }
+    if (!hasil) hasil = await blobJpg(canvas, 0.72);
+    if (!hasil || hasil.size >= file.size) return file;
+    return new File([hasil], namaJpg(file.name), { type: "image/jpeg" });
+  }
+
   async function uploadFotoHot(file) {
+    file = await kompresFotoHot(file);
     const token = await auth.currentUser.getIdToken();
     let r;
     try {
@@ -539,7 +574,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
       console.log("hot_topics aktif + masih tayang:", masihTayang.map((d) => d.id + " | nama=" + d.data().nama));
       const baru = masihTayang.find((d) => !sudahDilihat(d.id));
       if (baru) tampilKartuUcapan(baru.id, baru.data());
-      else console.log("hot_topics: semua sudah dilihat");
+      else console.log("hot topics: semua sudah dilihat");
     } catch (e) {
       console.warn("kartu ucapan gagal", e);
       tambah("Kartu gagal dimuat: " + e.message, "bot");
@@ -590,7 +625,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
   function tampilkanSapaan() {
     const d = document.createElement("div");
     d.className = "b bot";
-    d.textContent = (namaUser ? "Halo, " + namaUser + "👋" : "Halo ") + "Selamat " + waktuSapaan() + "Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
+    d.textContent = (namaUser ? "Halo, " + namaUser + "👋" : "Halo ") + "Selamat " + waktuSapaan() + " Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
     $("isi").appendChild(d);
   }
   function tampilkanRiwayat() {
@@ -609,7 +644,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
 
    async function jalankanMenu(item, teksUser) {
     if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
-    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur ini hanya untuk pengurus."); return; }
+    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur ini hanya untuk pengurus"); return; }
     const memuat = tampilMemuat();
     try {
       await auth.authStateReady();
@@ -700,7 +735,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
         body: JSON.stringify({ action: "tanya", pertanyaan: teks })
       });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat.");
+      if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat");
       memuat.remove();
       botBalas(j.jawaban);
     } catch (err) {
