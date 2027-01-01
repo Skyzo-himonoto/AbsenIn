@@ -150,6 +150,11 @@
   .ig-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-bottom:16px}
   .ig-grid button{border:0;background:none;font-size:26px;padding:6px 0;cursor:pointer}
   .ig-kat{font-size:13px;font-weight:600;color:#555;padding:8px 2px 2px;grid-column:1/-1}
+  /* === Perbaikan lebar & posisi menu (gaya Instagram) === */
+  .ob-ctx-menu{width:min(300px,calc(100vw - 24px))!important}
+  .ig-react{width:100%!important;justify-content:space-between;gap:4px;padding:8px 10px;box-sizing:border-box}
+  .ig-react button{font-size:24px}
+  .ig-plus{width:30px!important;height:30px!important;flex:0 0 30px}
 </style>
 </head>
 <body data-page="obrolan">
@@ -231,7 +236,7 @@
       <label class="ob-ed-cek"><input type="checkbox" id="pfEditPrivat"> <span>Profil privat: anggota lain hanya melihat nama dan foto</span></label>
       <div class="ob-ed-aksi">
         <button type="button" class="ob-ed-batal" id="pfEditBatal">Batal</button>
-        <button type="button" class="ob-ed-simpan" id="pfEditSimpan">Simpan</button>
+             <button type="button" class="ob-ed-simpan" id="pfEditSimpan">Simpan</button>
       </div>
     </div>
     <div class="ob-prof-isi" id="pfView">
@@ -240,7 +245,7 @@
       <div id="pfId" class="ob-prof-id"></div>
       <p id="pfBioTxt" class="ob-prof-bio"></p>
       <div id="pfRiwayat" class="ob-prof-riwayat" hidden></div>
-        <div id="pfLencana" class="ob-lencana" hidden></div>
+      <div id="pfLencana" class="ob-lencana" hidden></div>
       <div class="ob-prof-aksi">
         <button type="button" class="ob-aksi-item" id="aksiEdit" hidden><span class="ob-aksi-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg></span><span>Edit</span></button>
         <button type="button" class="ob-aksi-item" id="aksiBagikan"><span class="ob-aksi-btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/></svg></span><span>Bagikan</span></button>
@@ -249,9 +254,7 @@
     </div>
   </div>
 </div>
-
 <div class="ob-toast" id="obToast" role="status" aria-live="polite"></div>
-
 <script type="module" src="obrolan.js"></script>
 </body>
 </html>
