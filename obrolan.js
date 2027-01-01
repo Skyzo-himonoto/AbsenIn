@@ -106,7 +106,7 @@ async function ajukanIzin(arg) {
       status: "Menunggu",
       created_at: serverTimestamp()
     });
-    toast("Izin diajukan. Menunggu verifikasi pengurus.");
+    toast("Izin diajukan. Menunggu verifikasi pengurus");
   } catch (e) { toast("Gagal mengajukan izin (" + (e.code || "error") + ")"); }
 }
 
@@ -163,7 +163,7 @@ function cariPesan(kata) {
     setTimeout(() => row.classList.remove("ob-hit"), 1600);
   }
 }
-const EMOJI = ["👍", "❤️", "😂", "😮", "😢","🗿"];
+const EMOJI = ["👍", "❤️", "😂", "😮", "😢"];
 let fileDipilih = null, previewUrl = "";
 
 function esc(s) {
@@ -649,6 +649,8 @@ function bukaPickerEmoji(p) {
   const sheet = document.createElement("div");
   sheet.className = "ig-sheet";
   sheet.addEventListener("click", e => e.stopPropagation());
+
+  // Area atas (handle + cari): geser ke bawah untuk menutup.
   const kepala = document.createElement("div");
   kepala.className = "ig-kepala";
   const handle = document.createElement("div");
@@ -716,11 +718,44 @@ function bukaPickerEmoji(p) {
 
   cari.addEventListener("input", () => render(cari.value));
   render("");
-  let yMulai = null;
-  kepala.addEventListener("touchstart", e => { yMulai = e.touches[0].clientY; }, { passive: true });
-  kepala.addEventListener("touchend", e => {
-    if (yMulai !== null && e.changedTouches[0].clientY - yMulai > 70) tutupPicker();
-    yMulai = null;
+  let mulaiY = 0, dy = 0, menarik = false, mulaiWaktu = 0;
+  const bisaTarik = (target) => kepala.contains(target) || tabs.contains(target) || grid.scrollTop <= 0;
+  sheet.addEventListener("touchstart", e => {
+    if (!bisaTarik(e.target)) return;
+    menarik = true;
+    mulaiY = e.touches[0].clientY;
+    mulaiWaktu = Date.now();
+    dy = 0;
+    sheet.style.transition = "none";
+  }, { passive: true });
+  sheet.addEventListener("touchmove", e => {
+    if (!menarik) return;
+    dy = e.touches[0].clientY - mulaiY;
+    if (dy <= 0) {
+      sheet.style.transform = "";
+      wrap.style.background = "";
+      return;
+    }
+    if (e.cancelable) e.preventDefault();
+    sheet.style.transform = "translateY(" + dy + "px)";
+    const sisaLatar = Math.max(0, 0.35 * (1 - dy / sheet.offsetHeight));
+    wrap.style.background = "rgba(0,0,0," + sisaLatar.toFixed(3) + ")";
+  }, { passive: false });
+  sheet.addEventListener("touchend", () => {
+    if (!menarik) return;
+    menarik = false;
+    const cepat = dy / Math.max(1, Date.now() - mulaiWaktu) > 0.6;
+    sheet.style.transition = "transform .2s ease";
+    wrap.style.transition = "background .2s ease";
+    if (dy > sheet.offsetHeight * 0.25 || (cepat && dy > 40)) {
+      sheet.style.transform = "translateY(100%)";
+      wrap.style.background = "rgba(0,0,0,0)";
+      setTimeout(tutupPicker, 200);
+    } else {
+      sheet.style.transform = "";
+      wrap.style.background = "";
+    }
+    dy = 0;
   });
 
   sheet.append(kepala, grid, tabs);
@@ -900,7 +935,6 @@ function tampilBlokir() {
 
 function tutupSheet(id) { $(id).classList.remove("on"); if (id === "sheetProfil") resetKartu(); }
 function bukaSheet(id) { if (id === "sheetProfil") resetKartu(); $(id).classList.add("on"); }
-
 function temaSekarang() { return document.body.classList.contains("dark") ? "dark" : "light"; }
 function gantiTema() {
   document.body.classList.toggle("dark");
@@ -1079,9 +1113,9 @@ function tampilGagal(teks) {
   $("jumlahOnline").textContent = "Gagal memuat";
   const box = $("errBox");
   box.hidden = false;
-  box.textContent = teks + " Coba muat ulang";
+  box.textContent = teks + " Coba muat ulang;
 }
-setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung."); }, 8000);
+setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung"); }, 8000);
 
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "index.html"; return; }
