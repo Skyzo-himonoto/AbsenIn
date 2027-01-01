@@ -1,4 +1,3 @@
-<!doctype html>
 <html lang="id">
 <head>
 <meta charset="utf-8">
@@ -76,7 +75,7 @@
 <div id="prestasi"></div>
 <div id="hitungMundur"></div>
 <form id="formHot">
-  <small><b>Input Prestasi (Pengurus / Sekretaris)</b> - Tayang 7 hari, lalu hilang otomatis</small>
+  <small><b>Input Prestasi (Pengurus / Sekretaris)</b> - Tayang 7 hari, hilang otomatis</small>
   <select id="hotUser" required><option value="">Pilih penerima prestasi...</option></select>
   <input id="hotPrestasi" placeholder="Contoh: Juara 1 Lomba Robotik" required>
   <input id="hotLink" placeholder="Tempel link bukti: Instagram / TikTok / YouTube / Facebook / X" required>
@@ -346,7 +345,7 @@
     const idx = Math.floor(Math.random() * TEMPLATE_UCAPAN.length);
     return TEMPLATE_UCAPAN[idx](nama, prestasi);
   }
-  async function kirimKeObrolan(ucapan, linkMedsos) {
+async function kirimKeObrolan(ucapan, linkMedsos) {
     await auth.authStateReady();
     const u = auth.currentUser;
     if (!u) return;
@@ -370,12 +369,21 @@
     try {
       const snap = await getDocs(query(collection(db, "users"), orderBy("nama"), limit(100)));
       const sel = $("hotUser");
+      sel.querySelectorAll("option[data-nama]").forEach((o) => o.remove());
+      const ID_DIBUANG = ["ADMIN001", "ROBOT_TES1"];
+      const ROLE_DIBUANG = ["PENGURUS", "SEKRETARIS", "ADMIN"];
       snap.docs.forEach((d) => {
         const x = d.data();
-        if (!x.user_id || !x.nama) return;
+        const idSiswa = String(x.user_id || "");
+        const role = String(x.role || "").toUpperCase();
+        const status = String(x.status || "").toUpperCase();
+        if (!idSiswa || !x.nama) return;
+        if (ID_DIBUANG.includes(idSiswa)) return;
+        if (status === "NONAKTIF") return;
+        if (ROLE_DIBUANG.includes(role)) return;
         const o = document.createElement("option");
-        o.value = x.user_id;
-        o.textContent = x.nama + " (" + x.user_id + ")";
+        o.value = idSiswa;
+        o.textContent = x.nama + " (" + idSiswa + ")";
         o.dataset.nama = x.nama;
         sel.appendChild(o);
       });
@@ -479,7 +487,7 @@
       const sekarangMs = Date.now();
       const masihTayang = snap.docs.filter((d) => {
         const t = d.data().tayang_sampai;
-        if (!t) return true;
+        if (!t) return false;
         const ms = t.toMillis ? t.toMillis() : new Date(t).getTime();
         return ms > sekarangMs;
       });
@@ -556,7 +564,7 @@
 
    async function jalankanMenu(item, teksUser) {
     if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
-    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur itu hanya untuk pengurus"); return; }
+    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur ini hanya untuk pengurus."); return; }
     const memuat = tampilMemuat();
     try {
       await auth.authStateReady();
@@ -624,8 +632,7 @@
   tampilkanPrestasi();
   cekKartuUcapan();
   muatDaftarUserHot();
-
-  $("form").addEventListener("submit", async (e) => {
+ $("form").addEventListener("submit", async (e) => {
     e.preventDefault();
     const teks = $("input").value.trim();
     if (!teks) return;
