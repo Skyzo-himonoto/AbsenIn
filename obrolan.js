@@ -248,18 +248,13 @@ async function toggleReaksi(id, emo) {
   try { await updateDoc(doc(db, "obrolan", id), { reaksi: r }); }
   catch (e) { toast("Reaksi gagal (" + (e.code || "error") + ")"); }
 }
-function barReaksi(p) {
-  const bar = document.createElement("div");
-  bar.className = "ob-reaksi-bar";
-  EMOJI.forEach(e => {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.textContent = e;
-    b.onclick = () => { tutupCtx(); toggleReaksi(p.id, e); };
-    bar.appendChild(b);
-  });
-  return bar;
-}
+const EMOJI_CEPAT = ["❤️", "😂", "😮", "😢", "😡", "👍"];
+const EMOJI_KAT = [
+  ["Smiley & orang", ["😀","😃","😄","😁","😆","😅","😂","🤣","🥲","☺️","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🥸","🤩","🥳","😏","😒","😞","😔","😟","😕","🙁","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶","😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤧","😷","🤒","🤕","🤑","🤠","😈","👿","👻","💀","👽","🤖","🎃","😺","😸","😹","😻","😼","😽","🙀","😿","😾","🙈","🙉","🙊"]],
+  ["Tangan & gestur", ["👍","👎","👌","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","👇","☝️","👏","🙌","👐","🤲","🤝","🙏","✍️","💪"]],
+  ["Hati", ["❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝"]],
+  ["Lainnya", ["🔥","✨","⭐","🌟","💯","✅","❌","⚠️","🎉","🎊","🏆","🥇","🎯","📌","📢","💡","📚","✏️","📷","🎵","🎶","💬","👀"]]
+];
 
 // Foto anggota di avatar kalau belum ada, tampilkan inisial
 function avatarHtml(p) {
@@ -288,7 +283,7 @@ async function muatRiwayat(userId) {
     box.innerHTML = "<b>Bulan ini</b>: " + hadir + " hadir · " + telat + " telat";
     tampilLencana(hadir, telat);
   } catch (e) {
-    box.textContent = "Riwayat belum bisa dimuat.";
+    box.textContent = "Riwayat belum bisa dimuat";
   }
 }
 
@@ -597,50 +592,139 @@ function pasangTekan(el, p) {
   el.addEventListener("contextmenu", e => { e.preventDefault(); bukaMenuPesan(p, el); });
 }
 
+function barReaksi(p) {
+  const bar = document.createElement("div");
+  bar.className = "ig-react";
+  EMOJI_CEPAT.forEach(e => {
+    const b = document.createElement("button");
+    b.type = "button";
+    b.textContent = e;
+    b.onclick = () => { tutupCtx(); toggleReaksi(p.id, e); };
+    bar.appendChild(b);
+  });
+  const plus = document.createElement("button");
+  plus.type = "button";
+  plus.className = "ig-plus";
+  plus.textContent = "+";
+  plus.onclick = (ev) => { ev.stopPropagation(); bukaPickerEmoji(p); };
+  bar.appendChild(plus);
+  return bar;
+}
+
+function itemMenu(a) {
+  const b = document.createElement("button");
+  b.type = "button";
+  b.className = "ob-item" + (a.bahaya ? " danger" : "");
+  b.textContent = a.label;
+  b.onclick = () => { if (a.tutup === false) return a.fn(); tutupCtx(); a.fn(); };
+  return b;
+}
+
+function bukaPickerEmoji(p) {
+  tutupPicker();
+  const wrap = document.createElement("div");
+  wrap.className = "ig-sheet-wrap";
+  wrap.id = "igPicker";
+  const sheet = document.createElement("div");
+  sheet.className = "ig-sheet";
+  sheet.addEventListener("click", e => e.stopPropagation());
+  const handle = document.createElement("div");
+  handle.className = "ig-handle";
+  const cari = document.createElement("input");
+  cari.className = "ig-search";
+  cari.placeholder = "Cari kategori";
+  const grid = document.createElement("div");
+  grid.className = "ig-grid";
+  function isi(filter) {
+    grid.innerHTML = "";
+    const f = String(filter || "").trim().toLowerCase();
+    EMOJI_KAT.forEach(([nama, list]) => {
+      if (f && !nama.toLowerCase().includes(f)) return;
+      const judul = document.createElement("div");
+      judul.className = "ig-kat";
+      judul.textContent = nama;
+      grid.appendChild(judul);
+      list.forEach(em => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.textContent = em;
+        b.onclick = () => { tutupPicker(); tutupCtx(); toggleReaksi(p.id, em); };
+        grid.appendChild(b);
+      });
+    });
+  }
+  cari.addEventListener("input", () => isi(cari.value));
+  isi("");
+  sheet.append(handle, cari, grid);
+  wrap.appendChild(sheet);
+  wrap.addEventListener("click", tutupPicker);
+  document.body.appendChild(wrap);
+}
+function tutupPicker() {
+  const el = document.getElementById("igPicker");
+  if (el) el.remove();
+}
+
 function bukaMenuPesan(p, bubbleEl) {
   const menu = $("ctxMenu");
   const prev = $("ctxPrev");
   const mine = p.user_id === (profil && profil.user_id);
+
   prev.style.display = "none";
   prev.innerHTML = "";
   bubbleEl.classList.add("ctx-asli");
   bubbleEl.style.position = "relative";
   bubbleEl.style.zIndex = "1001";
-
-  menu.innerHTML = "";
-  menu.appendChild(barReaksi(p));
-  const aksi = [{ label: "Balas", fn: () => setBalas(p) }];
-  if (p.text) aksi.push({ label: "Salin", fn: () => salin(p.text) });
-  if (!mine) {
-    aksi.push({ label: "Laporkan", fn: () => lapor(p) });
-    aksi.push({ label: "Blokir @" + p.user_id, fn: () => blokir(p.user_id), bahaya: true });
-  }
-  if (isAdmin()) aksi.push({ label: p.pinned ? "Lepas sematan" : "Sematkan", fn: () => sematkan(p) });
-  if (bisaHapus(p)) aksi.push({ label: "Hapus pesan", fn: () => hapusPesan(p), bahaya: true });
-  for (const a of aksi) {
-    const b = document.createElement("button");
-    b.type = "button";
-    b.className = "ob-item" + (a.bahaya ? " danger" : "");
-    b.textContent = a.label;
-    b.onclick = () => { tutupCtx(); a.fn(); };
-    menu.appendChild(b);
-  }
-
   $("ctx").style.zIndex = "1000";
   $("ctx").classList.add("on");
 
-  requestAnimationFrame(() => {
-    const pr = bubbleEl.getBoundingClientRect();
-    let atas = pr.top - menu.offsetHeight - 10;
-    atas = Math.max(8, atas);
-    menu.style.top = atas + "px";
-    menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
-    menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
-  });
+  function posisikan() {
+    requestAnimationFrame(() => {
+      const pr = bubbleEl.getBoundingClientRect();
+      let atas = pr.top - menu.offsetHeight - 10;
+      atas = Math.max(8, atas);
+      menu.style.top = Math.max(12, atas) + "px";
+      menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
+      menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
+    });
+  }
+
+  function tampilUtama() {
+    menu.innerHTML = "";
+    menu.appendChild(barReaksi(p));
+    const kartu = document.createElement("div");
+    kartu.className = "ig-card";
+    const aksi = [{ label: "Balas", fn: () => setBalas(p) }];
+    if (p.text) aksi.push({ label: "Salin", fn: () => salin(p.text) });
+    if (bisaHapus(p)) aksi.push({ label: "Hapus pesan", fn: () => hapusPesan(p), bahaya: true });
+    aksi.forEach(a => kartu.appendChild(itemMenu(a)));
+    kartu.appendChild(itemMenu({ label: "Lainnya ›", fn: tampilLainnya, tutup: false }));
+    menu.appendChild(kartu);
+    posisikan();
+  }
+
+  function tampilLainnya() {
+    menu.innerHTML = "";
+    const kartu = document.createElement("div");
+    kartu.className = "ig-card";
+    const aksi = [];
+    if (isAdmin()) aksi.push({ label: p.pinned ? "Lepas sematan" : "Sematkan", fn: () => sematkan(p) });
+    if (!mine) {
+      aksi.push({ label: "Laporkan", fn: () => lapor(p) });
+      aksi.push({ label: "Blokir @" + p.user_id, fn: () => blokir(p.user_id), bahaya: true });
+    }
+    aksi.forEach(a => kartu.appendChild(itemMenu(a)));
+    kartu.appendChild(itemMenu({ label: "‹ Kembali", fn: tampilUtama, tutup: false }));
+    menu.appendChild(kartu);
+    posisikan();
+  }
+
+  tampilUtama();
 }
 
 function tutupCtx() {
   $("ctx").classList.remove("on");
+  tutupPicker();
   document.querySelectorAll(".ctx-asli").forEach(el => {
     el.classList.remove("ctx-asli");
     el.style.position = "";
@@ -905,7 +989,7 @@ function tampilGagal(teks) {
   $("jumlahOnline").textContent = "Gagal memuat";
   const box = $("errBox");
   box.hidden = false;
-  box.textContent = teks + " Coba muat ulang, atau pastikan obrolan.html dan obrolan.js sudah versi terbaru.";
+  box.textContent = teks + " Coba muat ulang";
 }
 setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung."); }, 8000);
 
@@ -929,7 +1013,7 @@ onAuthStateChanged(auth, async user => {
     $("jumlahOnline").textContent = "Pesan belum bisa dimuat";
     const box = $("errBox");
     box.hidden = false;
-    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error") + "). Pastikan aturan Firestore untuk obrolan sudah dipublikasikan.";
+    box.textContent = "Pesan belum bisa dimuat (" + (err && err.code ? err.code : "error");
   });
 
   onSnapshot(collection(db, "profil_publik"), s => {
