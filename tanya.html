@@ -376,7 +376,7 @@
       const snap = await getDocs(query(collection(db, "users"), orderBy("nama"), limit(100)));
       const sel = $("hotUser");
       sel.querySelectorAll("option[data-nama]").forEach((o) => o.remove());
-      const ID_DIBUANG = ["ADMIN001", "ROBOT_TES1"];
+      const ID_DIBUANG = ["ROBOT_TES1"];
       const ROLE_DIBUANG = ["PENGURUS", "SEKRETARIS", "ADMIN"];
       snap.docs.forEach((d) => {
         const x = d.data();
