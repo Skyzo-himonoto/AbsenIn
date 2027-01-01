@@ -1,4 +1,3 @@
-// Obrolan umum AbsenIn: teks dan lampiran. Lampiran diunggah ke Supabase lewat API, pesan di Firestore hanya menyimpan link.
 import { auth, db, API_BASE } from "./firebase.js";
 import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
 import {
@@ -15,7 +14,6 @@ let profil = null, uid = null, pesan = [], diblokir = new Set(), balasKe = null;
 let profilPublik = {}, profilDetail = {};
 let idTerakhir = null;
 
-// Daftar perintah "/" per kategori. Hanya yang sudah punya aksi di SLASH_AKTIF; sisanya belum aktif.
 const SLASH = [
   { cat: "Absensi", items: [["record","catat kegiatan"],["absen","isi absen hari ini"],["rekap","rekap bulan ini"],["rekapminggu","rekap minggu ini"],["izin","ajukan izin"],["telat","lapor telat"]] },
   { cat: "Anggota", items: [["tambah","tambah pengurus"],["hapus","hapus anggota"],["list","daftar anggota"],["profil","lihat profil anggota"],["jabatan","atur jabatan"]] },
@@ -24,8 +22,6 @@ const SLASH = [
 ];
 const SLASH_AKTIF = new Set(["record", "help", "cari", "pin", "profil", "bersihin", "rekap", "rekapminggu", "list", "absen", "izin", "pengumuman", "telat", "jadwal", "jadwalbesok"]);
 function semuaSlash() { return SLASH.flatMap(g => g.items.map(([nama, desk]) => ({ cat: g.cat, nama, desk }))); }
-
-// Popup perintah: muncul saat teks diawali "/". Mengetik huruf akan menyaring daftar.
 function updateSlash() {
   const teks = $("isi").value;
   const box = $("slashBox");
@@ -59,7 +55,6 @@ function updateSlash() {
 }
 $("isi").addEventListener("input", updateSlash);
 
-// Menjalankan perintah "/" yang sudah aktif.
 function jalankanSlash(cmd, arg) {
   if (cmd === "help") { $("isi").value = "/"; $("isi").focus(); updateSlash(); return; }
   if (cmd === "cari") { cariPesan(arg); return; }
@@ -99,7 +94,6 @@ function tanggalWib(tambahHari) {
   return d.toISOString().slice(0, 10);
 }
 
-// /izin alasan: mengajukan izin ke data izin (leave_requests). Muncul di "Verifikasi izin" pengurus.
 async function ajukanIzin(arg) {
   if (!arg) { toast("Tulis alasannya, misal: /izin sakit"); return; }
   try {
@@ -116,7 +110,6 @@ async function ajukanIzin(arg) {
   } catch (e) { toast("Gagal mengajukan izin (" + (e.code || "error") + ")"); }
 }
 
-// /telat alasan: anggota melapor akan telat. Pengurus: /telat daftar untuk melihat laporan hari ini.
 async function laporTelat(arg) {
   const tgl = tanggalWib(0);
   if (arg === "daftar") {
@@ -141,7 +134,6 @@ async function laporTelat(arg) {
   } catch (e) { toast("Gagal melapor (" + (e.code || "error") + ")"); }
 }
 
-// /jadwal: hari kegiatan yang sudah tercatat. /jadwalbesok: cek apakah besok sudah tercatat.
 async function tampilJadwal(besok) {
   try {
     if (besok) {
@@ -159,7 +151,6 @@ async function tampilJadwal(besok) {
   } catch (e) { toast("Gagal memuat jadwal (" + (e.code || "error") + ")"); }
 }
 
-// /cari kata: lompat ke pesan terakhir yang memuat kata itu.
 function cariPesan(kata) {
   const q = String(kata || "").trim().toLowerCase();
   if (!q) { toast("Contoh: /cari absen"); return; }
@@ -236,12 +227,10 @@ function bagianFile(f) {
   const tipe = String(f.tipe || "");
   if (tipe.startsWith("image/")) return '<img class="ob-img" alt="Foto" loading="lazy" src="' + esc(f.url) + '">';
   if (tipe.startsWith("video/")) return '<video class="ob-vid" controls playsinline preload="metadata" src="' + esc(f.url) + '"></video>';
-  // Parameter download membuat nama file saat diunduh sama dengan nama asli, bukan kode acak di alamat.
   const unduh = f.url + (f.url.includes("?") ? "&" : "?") + "download=" + encodeURIComponent(f.nama || "berkas");
   return '<a class="ob-doc" href="' + esc(unduh) + '" target="_blank" rel="noopener">📄 <span>' + esc(f.nama || "Berkas") + "</span><small>" + ukuranTeks(f.ukuran) + "</small></a>";
 }
 
-// Reaksi emoji di bawah pesan. Setiap reaksi menyimpan UID yang menekannya.
 function reaksiHtml(p) {
   const r = p.reaksi || {};
   const chips = EMOJI.filter(e => (r[e] || []).length).map(e =>
@@ -272,13 +261,13 @@ function barReaksi(p) {
   return bar;
 }
 
-// Foto anggota di avatar; kalau belum ada, tampilkan inisial.
+// Foto anggota di avatar kalau belum ada, tampilkan inisial
 function avatarHtml(p) {
   const pr = profilPublik[p.user_id];
   if (pr && pr.avatar_url) return '<div class="ob-av ob-av-foto"><img alt="" src="' + esc(pr.avatar_url) + '"></div>';
   return '<div class="ob-av">' + esc(inisial((pr && (pr.display_name || pr.nama)) || p.nama || p.user_id)) + "</div>";
 }
-// Riwayat kehadiran bulan ini: hanya pemilik akun dan pengurus (sesuai aturan Firestore).
+
 async function muatRiwayat(userId) {
   const box = $("pfRiwayat");
   const boleh = !!profil && (profil.user_id === userId || ["PENGURUS", "SEKRETARIS"].includes(profil.role));
@@ -303,7 +292,6 @@ async function muatRiwayat(userId) {
   }
 }
 
-// Editor profil di kartu: foto, sampul, nama, bio, dan privasi. Disimpan ke users, profil_publik, dan profil_detail.
 let editFoto = null, editCover = null;
 function kecilkanKe(file, maks, batas, kualitas) {
   return createImageBitmap(file, { imageOrientation: "from-image" }).then(bmp => {
@@ -371,7 +359,6 @@ async function simpanEditor() {
   } catch (e) { toast("Gagal menyimpan (" + (e.code || "error") + ")"); }
 }
 
-// Tombol aksi di kartu profil. Edit & Pengaturan hanya untuk profil sendiri.
 function dashboardUrl() {
   const r = profil && profil.role;
   if (r === "PENGURUS") return "dashboard-pengurus.html";
@@ -394,7 +381,6 @@ async function bagikan(userId, nama) {
   } catch (e) { /* dibatalkan atau gagal: abaikan */ }
 }
 
-// Notifikasi push ke anggota lain. Dijalankan di belakang layar; gagal pun pesan tetap terkirim.
 function notifObrolan(nama, teks) {
   auth.currentUser.getIdToken().then(token => fetch(API_BASE + "/api/admin/reset-password", {
     method: "POST",
@@ -404,7 +390,7 @@ function notifObrolan(nama, teks) {
 }
 function isAdmin() { return !!profil && ["PENGURUS", "SEKRETARIS"].includes(profil.role); }
 
-// Lencana dari kehadiran bulan ini.
+// Lencana dari kehadiran bulan ini
 function tampilLencana(hadir, telat) {
   const box = $("pfLencana");
   const b = [];
@@ -415,7 +401,7 @@ function tampilLencana(hadir, telat) {
   box.hidden = !b.length;
 }
 
-// Pesan disematkan: hanya satu. Pengurus/sekretaris yang bisa menyematkan atau melepas.
+// Pesan disematkan: hanya satu. Pengurus/sekretaris yang bisa menyematkan atau melepas
 function renderPin() {
   const p = pesan.filter(x => x.pinned && !diblokir.has(x.user_id)).pop();
   const bar = $("pinBar");
@@ -438,8 +424,6 @@ async function sematkan(p) {
 }
 $("pinLepas").onclick = () => { const p = pesan.filter(x => x.pinned).pop(); if (p) sematkan(p); };
 
-// Kartu profil bisa ditarik ke bawah (bottom sheet). Gerak mengikuti jari.
-// Lepas di bawah 50% tinggi kartu: kembali ke atas dengan spring. Di atas 50%: tutup.
 const kartuProfil = document.querySelector("#sheetProfil .ob-prof-card");
 let geser = null;
 function letakKartu(dy, p) {
@@ -453,7 +437,7 @@ function resetKartu() {
   kartuProfil.style.transition = "";
   $("sheetProfil").style.background = "";
 }
-// Spring sederhana (massa-pegas-redam) sampai kartu berhenti di targetDy.
+
 function pegasKartu(dyAwal, targetDy, selesai) {
   let x = dyAwal, v = 0, last = performance.now();
   const k = 320, c = 28;
@@ -506,7 +490,6 @@ function lepasKartu() {
 kartuProfil.addEventListener("pointerup", lepasKartu);
 kartuProfil.addEventListener("pointercancel", lepasKartu);
 
-// Kartu profil saat avatar ditekan. Background & bio: publik untuk semua, pengurus/sekretaris selalu bisa melihat.
 function bukaProfil(userId) {
   const pr = profilPublik[userId] || {};
   const dt = profilDetail[userId] || {};
@@ -526,7 +509,6 @@ function bukaProfil(userId) {
   bukaSheet("sheetProfil");
 }
 
-// Dekat bawah: di dalam 80 px dari akhir daftar.
 function dekatBawah() {
   const b = $("pesan");
   return b.scrollHeight - b.scrollTop - b.clientHeight < 80;
@@ -540,6 +522,21 @@ $("pesan").addEventListener("click", e => {
 $("btnTurun").onclick = () => { const b = $("pesan"); b.scrollTop = b.scrollHeight; tutupTurun(); };
 $("pesan").addEventListener("scroll", () => { if (dekatBawah()) tutupTurun(); }, { passive: true });
 
+const FOTO_PLACEHOLDER = "data:image/svg+xml;charset=utf-8," + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="160" height="160"><rect width="160" height="160" rx="16" fill="#FFF3E0"/><text x="80" y="100" font-size="60" text-anchor="middle">🏆</text></svg>');
+function kartuPrestasiHtml(k) {
+  const foto = esc(k.foto || FOTO_PLACEHOLDER);
+  const nama = esc(k.nama || "");
+  const prestasi = esc(k.prestasi || "");
+  const link = esc(k.link || "#");
+  return '<div style="background:#fff;border-radius:16px;box-shadow:0 4px 14px rgba(0,0,0,.08);padding:10px;max-width:280px;color:#111827">' +
+    '<div style="display:flex;gap:10px;align-items:center">' +
+      '<img src="' + foto + '" alt="" style="width:80px;height:80px;border-radius:12px;object-fit:cover;flex:0 0 80px;background:#FFF3E0">' +
+      '<div style="font-size:14px;font-weight:700;line-height:1.4;color:#0A2A5E">KEREN ABIS! ' + nama + ' berhasil raih ' + prestasi + '!</div>' +
+    '</div>' +
+    '<a href="' + link + '" target="_blank" rel="noopener noreferrer" style="display:block;margin-top:10px;text-align:center;background:#FF7A00;color:#fff;text-decoration:none;border-radius:999px;padding:10px 14px;font-weight:700;font-size:13px">Lihat Bukti di Instagram</a>' +
+  '</div>';
+}
+
 function tampilPesan() {
   const box = $("pesan");
   const saya = profil ? profil.user_id : null;
@@ -547,7 +544,7 @@ function tampilPesan() {
   const wasDekat = dekatBawah();
   box.innerHTML = "";
   if (!daftar.length) {
-    box.innerHTML = '<div class="ob-empty">Belum ada pesan. Mulai obrolan!</div>';
+    box.innerHTML = '<div class="ob-empty">Belum ada pesan. Mulai obrolan</div>';
     return;
   }
   const akhir = daftar[daftar.length - 1];
@@ -564,14 +561,14 @@ function tampilPesan() {
         '<div class="ob-bub">' +
           (p.balas_ke ? '<div class="ob-quote">' + esc(p.balas_teks || "") + "</div>" : "") +
           lampiran +
-          (p.text ? esc(p.text) : "") +
+          (p.kartu ? kartuPrestasiHtml(p.kartu) : (p.text ? esc(p.text) : "")) +
         "</div>" + reaksiHtml(p) +
       "</div>";
     pasangTekan(row.querySelector(".ob-bub"), p);
     const av = row.querySelector(".ob-av"); if (av) av.onclick = () => bukaProfil(p.user_id);
     box.appendChild(row);
   }
-  // Pesan sendiri, atau kamu sudah di bawah, langsung ke bawah. Pesan baru saat di atas hanya memunculkan tombol.
+
   const idAkhir = akhir.id;
   const adaBaru = idTerakhir !== null && idAkhir !== idTerakhir;
   if (idTerakhir === null || wasDekat || akhir.user_id === saya) {
@@ -584,7 +581,6 @@ function tampilPesan() {
   renderPin();
 }
 
-// Tekan lama (450 ms) membuka menu. Geser jari menggagalkan tekan agar scroll tetap lancar.
 function pasangTekan(el, p) {
   let timer = null, x0 = 0, y0 = 0;
   el.addEventListener("pointerdown", e => {
@@ -672,12 +668,12 @@ async function lapor(p) {
       pelapor: profil.user_id, pesan_id: p.id, pengirim: p.user_id,
       isi: String(p.text || "").slice(0, 300), created_at: serverTimestamp()
     });
-    toast("Pesan dilaporkan. Terima kasih.");
-  } catch (e) { toast("Gagal melapor. Coba lagi."); }
+    toast("Pesan dilaporkan. Terima kasih");
+  } catch (e) { toast("Gagal melapor. Coba lagi"); }
 }
 
 async function blokir(targetId) {
-  if (!confirm("Blokir @" + targetId + "? Pesannya tidak akan terlihat lagi di perangkatmu.")) return;
+  if (!confirm("Blokir @" + targetId + "? Pesannya tidak akan terlihat lagi di perangkatmu")) return;
   try { await setDoc(doc(db, "blokir", uid, "daftar", targetId), { dibuat: serverTimestamp() }); toast("Akun diblokir"); }
   catch (e) { toast("Gagal memblokir"); }
 }
@@ -701,7 +697,7 @@ async function hapusPesan(p) {
 
 function tampilBlokir() {
   const box = $("daftarBlokir");
-  if (!diblokir.size) { box.innerHTML = '<p style="color:var(--mut);margin:8px 4px">Belum ada akun yang kamu blokir.</p>'; return; }
+  if (!diblokir.size) { box.innerHTML = '<p style="color:var(--mut);margin:8px 4px">Belum ada akun yang kamu blokir</p>'; return; }
   box.innerHTML = "";
   for (const id of diblokir) {
     const row = document.createElement("div");
@@ -745,7 +741,6 @@ function bukaMenu() {
   bukaSheet("sheetMenu");
 }
 
-// Lampiran: pilih file, lihat pratinjau, lalu dikirim bersama pesan.
 $("btnFoto").onclick = () => $("fileFoto").click();
 $("batalFoto").onclick = batalFile;
 function batalFile() {
@@ -771,7 +766,6 @@ $("fileFoto").addEventListener("change", e => {
   $("isi").focus();
 });
 
-// Foto dikecilkan di HP saat dikirim saja. File asli di galeri tidak diubah.
 const BATAS_TANPA_KOMPRES = 700 * 1024;
 const BATAS_HASIL = 900 * 1024;
 function namaJpg(nama) {
@@ -805,7 +799,6 @@ async function kompresGambar(file) {
   return new File([hasil], namaJpg(file.name), { type: "image/jpeg" });
 }
 
-// Unggah ke Supabase lewat API: kecilkan foto dulu, minta link, unggah langsung, kembalikan info file.
 async function unggahFile(f0) {
   const f = await kompresGambar(f0);
   const token = await auth.currentUser.getIdToken();
@@ -826,7 +819,6 @@ function updateTombolKirim() {
   $("btnKirim").classList.toggle("ready", ada);
 }
 
-// Kirim pesan: Enter kirim, Shift+Enter baris baru.
 $("isi").addEventListener("input", () => {
   const isi = $("isi");
   isi.style.height = "auto";
@@ -887,7 +879,6 @@ $("tutupBlokir").onclick = () => tutupSheet("sheetBlokir");
 document.querySelectorAll(".ob-sheet").forEach(s => s.addEventListener("click", e => { if (e.target === s) s.classList.remove("on"); }));
 $("ctx").addEventListener("click", e => { if (e.target === $("ctx")) tutupCtx(); });
 
-// Tema tersimpan; jika belum ada, ikuti tema gelap bila sistem gelap.
 if (localStorage.getItem(KUNCI_TEMA) === "dark" || (!localStorage.getItem(KUNCI_TEMA) && matchMedia("(prefers-color-scheme: dark)").matches)) {
   document.body.classList.add("dark");
 }
@@ -898,7 +889,6 @@ if (!localStorage.getItem("absenin_obrolan_hint")) {
   localStorage.setItem("absenin_obrolan_hint", "1");
 }
 
-// Kalau halaman belum siap dalam 8 detik, tampilkan pesan, jangan diam "Memuat...".
 function tampilGagal(teks) {
   $("jumlahOnline").textContent = "Gagal memuat";
   const box = $("errBox");
@@ -936,7 +926,6 @@ onAuthStateChanged(auth, async user => {
     tampilPesan();
   }, () => {});
 
-  // Sampul & bio lengkap hanya untuk pengurus/sekretaris (rules membatasi aksesnya).
   if (["PENGURUS", "SEKRETARIS"].includes(profil.role)) {
     onSnapshot(collection(db, "profil_detail"), s => {
       profilDetail = {};
