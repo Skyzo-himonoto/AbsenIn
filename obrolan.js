@@ -163,7 +163,7 @@ function cariPesan(kata) {
     setTimeout(() => row.classList.remove("ob-hit"), 1600);
   }
 }
-const EMOJI = ["👍", "❤️", "😂", "😮", "😢"];
+const EMOJI = ["👍", "❤️", "😂", "😮", "😢","🗿"];
 let fileDipilih = null, previewUrl = "";
 
 function esc(s) {
@@ -249,14 +249,35 @@ async function toggleReaksi(id, emo) {
   catch (e) { toast("Reaksi gagal (" + (e.code || "error") + ")"); }
 }
 const EMOJI_CEPAT = ["❤️", "😂", "😮", "😢", "😡", "👍"];
-const EMOJI_KAT = [
-  ["Smiley & orang", ["😀","😃","😄","😁","😆","😅","😂","🤣","🥲","☺️","😊","😇","🙂","🙃","😉","😌","😍","🥰","😘","😗","😙","😚","😋","😛","😝","😜","🤪","🤨","🧐","🤓","😎","🥸","🤩","🥳","😏","😒","😞","😔","😟","😕","🙁","😣","😖","😫","😩","🥺","😢","😭","😤","😠","😡","🤬","🤯","😳","🥵","🥶","😱","😨","😰","😥","😓","🤗","🤔","🤭","🤫","🤥","😶","😐","😑","😬","🙄","😯","😦","😧","😮","😲","🥱","😴","🤤","😪","😵","🤐","🥴","🤢","🤮","🤧","😷","🤒","🤕","🤑","🤠","😈","👿","👻","💀","👽","🤖","🎃","😺","😸","😹","😻","😼","😽","🙀","😿","😾","🙈","🙉","🙊"]],
-  ["Tangan & gestur", ["👍","👎","👌","✌️","🤞","🤟","🤘","🤙","👈","👉","👆","👇","☝️","👏","🙌","👐","🤲","🤝","🙏","✍️","💪"]],
-  ["Hati", ["❤️","🧡","💛","💚","💙","💜","🖤","🤍","🤎","💔","❣️","💕","💞","💓","💗","💖","💘","💝"]],
-  ["Lainnya", ["🔥","✨","⭐","🌟","💯","✅","❌","⚠️","🎉","🎊","🏆","🥇","🎯","📌","📢","💡","📚","✏️","📷","🎵","🎶","💬","👀"]]
+// Daftar emoji per kategori: [emoji, kata kunci untuk pencarian]
+const EMOJI_DATA = [
+  ["Smiley & orang", "😀", [
+    ["😀","senyum wajah bahagia"],["😃","senyum besar"],["😄","senyum tertawa"],["😁","senyum gigi lebar"],["😆","tertawa lepas"],["😅","keringat tertawa"],["😂","ketawa nangis"],["🤣","ngakak guling"],["🥲","terharu senyum"],["☺️","senyum"],["😊","senyum malu"],["😇","malaikat suci"],["🙂","senyum tipis"],["🙃","terbalik"],["😉","kedip"],["😌","lega tenang"],["😍","jatuh cinta mata hati"],["🥰","cinta sayang"],["😘","cium kiss"],["😗","cium"],["😋","lezat yummy"],["😛","julur lidah"],["😜","kedip lidah"],["🤪","gila lucu"],["🤨","curiga"],["🧐","penasaran"],["🤓","pintar kacamata"],["😎","keren kacamata hitam"],["🤩","kagum bintang"],["🥳","pesta ulang tahun"],["😏","menyeringai"],["😒","kesal"],["😞","kecewa"],["😔","sedih"],["😟","khawatir"],["😕","bingung"],["🙁","cemberut"],["😣","menderita"],["😖","frustrasi"],["😫","capek"],["😩","lelah"],["🥺","memohon"],["😢","nangis"],["😭","nangis kencang"],["😤","marah napas"],["😠","marah"],["😡","marah besar"],["🤬","sumpah serapah"],["🤯","kepala meledak"],["😳","malu kaget"],["😱","kaget takut"],["😨","takut"],["😰","cemas keringat"],["😥","sedih lega"],["😓","keringat"],["🤗","pelukan"],["🤔","mikir"],["🤭","tutup mulut"],["🤫","diam ssst"],["🥱","menguap"],["😴","tidur"],["🤤","ngiler"],["😪","ngantuk"],["😵","pusing"],["🤐","mulut dikunci"],["🥴","mabuk"],["🤢","mual"],["🤮","muntah"],["🤧","bersin"],["😷","masker sakit"],["🤒","demam"],["🤕","luka kepala"],["🤑","uang"],["🤠","koboi"],["😈","iblis"],["👻","hantu"],["💀","tengkorak"],["👽","alien"],["🤖","robot"],["🎃","labu halloween"],["😺","kucing senyum"],["😹","kucing ketawa"],["😻","kucing cinta"],["😸","kucing senang"],["🙈","monyet tutup mata"],["🙉","monyet tutup telinga"],["🙊","monyet tutup mulut"],["😐","datar"],["😑","datar tanpa ekspresi"],["🙄","putar mata"],["😬","meringis"],["😶","diam tanpa mulut"],["😯","terkejut"],["😲","tercengang"],["😦","tidak senang"],["😧","kaget"],["😮","oh terkejut"],
+    ["👋","halo dadah"],["👍","jempol setuju bagus like"],["👎","jempol turun tidak setuju"],["👌","oke"],["✌️","peace dua jari"],["🤞","semoga"],["🤟","love"],["🤘","rock"],["🤙","telepon"],["👈","kiri"],["👉","kanan"],["👆","atas"],["👇","bawah"],["☝️","satu telunjuk"],["👏","tepuk tangan"],["🙌","hore"],["👐","buka tangan"],["🤲","menengadah"],["🤝","jabat tangan deal"],["🙏","doa mohon"],["✍️","menulis"],["💪","kuat otot"],["✋","stop tangan"],["👊","tinju"],["✊","kepal"],["🫡","hormat"],["🫶","love tangan"]
+  ]],
+  ["Hewan & alam", "🐶", [
+    ["🐵","monyet"],["🐶","anjing"],["🐱","kucing"],["🐭","tikus"],["🐹","hamster"],["🐰","kelinci"],["🦊","rubah"],["🐻","beruang"],["🐼","panda"],["🐨","koala"],["🐯","harimau"],["🦁","singa"],["🐮","sapi"],["🐷","babi"],["🐸","katak"],["🐒","monyet"],["🦄","unicorn"],["🐝","lebah"],["🦋","kupu-kupu"],["🐌","siput"],["🐞","kepik"],["🐢","kura-kura"],["🐍","ular"],["🐙","gurita"],["🐬","lumba-lumba"],["🐳","paus"],["🦖","dinosaurus"],["🐔","ayam"],["🐧","pinguin"],["🦉","burung hantu"],["🐴","kuda"],["🐘","gajah"],["🦒","jerapah"],["🐊","buaya"],["🦈","hiu"],["🌸","bunga sakura"],["🌹","mawar"],["🌻","bunga matahari"],["🌲","pohon cemara"],["🌳","pohon"],["🍀","daun keberuntungan"],["🌵","kaktus"]
+  ]],
+  ["Makanan & minuman", "🍔", [
+    ["🍎","apel"],["🍊","jeruk"],["🍋","lemon"],["🍌","pisang"],["🍉","semangka"],["🍇","anggur"],["🍓","stroberi"],["🍑","persik"],["🍍","nanas"],["🥭","mangga"],["🍅","tomat"],["🥑","alpukat"],["🍆","terong"],["🌽","jagung"],["🥕","wortel"],["🍕","pizza"],["🍔","burger"],["🍟","kentang goreng"],["🌭","hot dog"],["🍿","popcorn"],["🍩","donat"],["🍪","kue kuki"],["🎂","kue ulang tahun"],["🍰","kue"],["🍫","cokelat"],["🍬","permen"],["🍭","lolipop"],["☕","kopi"],["🍵","teh"],["🍺","bir"],["🥤","minuman"],["🍜","mie"],["🍣","sushi"],["🍱","bento"],["🍚","nasi"],["🥚","telur"],["🍗","ayam goreng"],["🥟","pangsit"],["🍞","roti"],["🧃","jus kotak"]
+  ]],
+  ["Aktivitas", "⚽", [
+    ["⚽","bola sepak"],["🏀","basket"],["🏈","football"],["🎾","tenis"],["🏐","voli"],["🏓","pingpong"],["🏸","bulutangkis"],["🥊","tinju"],["🎮","game"],["🎯","target panah"],["🎲","dadu"],["🎧","headset musik"],["🎵","musik"],["🎶","musik"],["🎤","mikrofon nyanyi"],["🎸","gitar"],["🎹","piano"],["🎨","seni lukis"],["🎬","film"],["📚","buku"],["🏆","piala juara"],["🥇","emas juara satu"],["🥈","perak juara dua"],["🥉","perunggu juara tiga"],["🎉","pesta"],["🎊","konfeti"],["🎁","hadiah"],["🎈","balon"],["🧩","puzzle"],["🚴","sepeda balap"],["🏋️","angkat beban gym"],["🤸","senam"],["🏃","lari"],["🧘","yoga meditasi"],["🎳","bowling"],["♟️","catur"],["🎭","teater"]
+  ]],
+  ["Perjalanan & tempat", "🚗", [
+    ["🚗","mobil"],["🚕","taksi"],["🚌","bus"],["🚓","polisi"],["🚑","ambulans"],["🚒","damkar"],["🚲","sepeda"],["🛵","motor"],["🚆","kereta"],["✈️","pesawat"],["🚀","roket"],["🛸","ufo"],["⛵","kapal layar"],["🚢","kapal"],["🏠","rumah"],["🏫","sekolah"],["🏥","rumah sakit"],["🏪","toko"],["🏢","gedung"],["🌋","gunung api"],["🏝️","pulau"],["🏖️","pantai"],["⛰️","gunung"],["🗺️","peta"],["🌍","bumi"],["🌙","bulan sabit"],["⭐","bintang"],["🌈","pelangi"],["☀️","matahari"],["☁️","awan"],["🌧️","hujan"],["⚡","petir"],["❄️","salju"],["🌊","ombak laut"],["🏕️","kemah"],["🗼","menara"],["🕌","masjid"],["🏞️","pemandangan"]
+  ]],
+  ["Objek", "💡", [
+    ["💻","laptop"],["📱","hp ponsel"],["⌚","jam tangan"],["📷","kamera foto"],["💡","lampu ide"],["🔑","kunci"],["🔒","gembok kunci"],["🔔","lonceng"],["📌","pin"],["📎","klip"],["✏️","pensil"],["📝","catatan"],["📅","kalender"],["📢","pengeras suara"],["📣","megafon"],["💬","chat"],["💰","uang"],["💎","berlian"],["🧸","boneka"],["👑","mahkota"],["💊","obat"],["🧲","magnet"],["🔋","baterai"],["🔌","colokan"],["🛒","keranjang belanja"],["🎒","tas sekolah"],["🧮","sempoa hitung"],["🧪","tabung reaksi"],["🎁","kado"],["🧾","struk"],["📦","paket kotak"]
+  ]],
+  ["Simbol", "✅", [
+    ["✅","centang benar"],["❌","silang salah"],["⚠️","peringatan"],["❓","tanya"],["❗","seru"],["💯","seratus"],["🔥","api keren"],["✨","kilau"],["🆗","ok"],["🆕","baru"],["🔴","merah"],["🟢","hijau"],["🔵","biru"],["➕","tambah"],["➖","kurang"],["♻️","daur ulang"],["💤","tidur zzz"],["🚫","larangan"],["⛔","dilarang masuk"],["🔞","dewasa"],["🔁","ulang"],["▶️","putar"],["⏸️","jeda"],["🔊","suara keras"],["🔇","senyap"],["💬","balon bicara"],["🔝","atas"],["🆒","keren"],["⭕","lingkaran"]
+  ]],
+  ["Bendera", "🏁", [
+    ["🏁","finish balap"],["🚩","bendera merah"],["🎌","bendera silang"],["🏳️","bendera putih"],["🏴","bendera hitam"],["🇮🇩","indonesia"],["🇺🇸","amerika"],["🇯🇵","jepang"],["🇰🇷","korea"],["🇲🇾","malaysia"],["🇸🇬","singapura"],["🇬🇧","inggris"],["🇫🇷","prancis"],["🇩🇪","jerman"],["🇧🇷","brasil"],["🇸🇦","arab saudi"]
+  ]]
 ];
 
-// Foto anggota di avatar kalau belum ada, tampilkan inisial
 function avatarHtml(p) {
   const pr = profilPublik[p.user_id];
   if (pr && pr.avatar_url) return '<div class="ob-av ob-av-foto"><img alt="" src="' + esc(pr.avatar_url) + '"></div>';
@@ -384,6 +405,8 @@ function notifObrolan(nama, teks) {
   })).catch(() => {});
 }
 function isAdmin() { return !!profil && ["PENGURUS", "SEKRETARIS"].includes(profil.role); }
+
+// Lencana dari kehadiran bulan ini
 function tampilLencana(hadir, telat) {
   const box = $("pfLencana");
   const b = [];
@@ -626,41 +649,102 @@ function bukaPickerEmoji(p) {
   const sheet = document.createElement("div");
   sheet.className = "ig-sheet";
   sheet.addEventListener("click", e => e.stopPropagation());
+  const kepala = document.createElement("div");
+  kepala.className = "ig-kepala";
   const handle = document.createElement("div");
   handle.className = "ig-handle";
   const cari = document.createElement("input");
   cari.className = "ig-search";
-  cari.placeholder = "Cari kategori";
+  cari.placeholder = "Cari emoji (cth: senyum)";
+  kepala.append(handle, cari);
+  const tabs = document.createElement("div");
+  tabs.className = "ig-tabs";
   const grid = document.createElement("div");
   grid.className = "ig-grid";
-  function isi(filter) {
-    grid.innerHTML = "";
-    const f = String(filter || "").trim().toLowerCase();
-    EMOJI_KAT.forEach(([nama, list]) => {
-      if (f && !nama.toLowerCase().includes(f)) return;
-      const judul = document.createElement("div");
-      judul.className = "ig-kat";
-      judul.textContent = nama;
-      grid.appendChild(judul);
-      list.forEach(em => {
-        const b = document.createElement("button");
-        b.type = "button";
-        b.textContent = em;
-        b.onclick = () => { tutupPicker(); tutupCtx(); toggleReaksi(p.id, em); };
-        grid.appendChild(b);
-      });
+
+  function pilih(em) { tutupPicker(); tutupCtx(); toggleReaksi(p.id, em); }
+  function tambahSection(judul, list, id) {
+    const j = document.createElement("div");
+    j.className = "ig-kat";
+    j.textContent = judul;
+    if (id) j.id = id;
+    grid.appendChild(j);
+    list.forEach(([em]) => {
+      const b = document.createElement("button");
+      b.type = "button";
+      b.textContent = em;
+      b.onclick = () => pilih(em);
+      grid.appendChild(b);
     });
   }
-  cari.addEventListener("input", () => isi(cari.value));
-  isi("");
-  sheet.append(handle, cari, grid);
+  function render(filter) {
+    grid.innerHTML = "";
+    const f = String(filter || "").trim().toLowerCase();
+    if (f) {
+      const hasil = [];
+      EMOJI_DATA.forEach(([, , list]) => list.forEach(([em, kata]) => {
+        if (kata.includes(f)) hasil.push([em]);
+      }));
+      if (!hasil.length) {
+        const kosong = document.createElement("div");
+        kosong.className = "ig-kat";
+        kosong.textContent = "Tidak ada emoji untuk \"" + f + "\"";
+        grid.appendChild(kosong);
+      } else {
+        tambahSection("Hasil pencarian", hasil);
+      }
+      return;
+    }
+    tambahSection("Tanggapan Anda", EMOJI_CEPAT.map(e => [e]), "kat-0");
+    EMOJI_DATA.forEach(([nama, , list], i) => tambahSection(nama, list, "kat-" + (i + 1)));
+  }
+
+  EMOJI_DATA.forEach(([nama, ikon], i) => {
+    const t = document.createElement("button");
+    t.type = "button";
+    t.className = "ig-tab";
+    t.textContent = ikon;
+    t.title = nama;
+    t.onclick = () => {
+      cari.value = "";
+      render("");
+      const target = document.getElementById("kat-" + (i + 1));
+      if (target) grid.scrollTop = target.offsetTop - grid.offsetTop;
+    };
+    tabs.appendChild(t);
+  });
+
+  cari.addEventListener("input", () => render(cari.value));
+  render("");
+  let yMulai = null;
+  kepala.addEventListener("touchstart", e => { yMulai = e.touches[0].clientY; }, { passive: true });
+  kepala.addEventListener("touchend", e => {
+    if (yMulai !== null && e.changedTouches[0].clientY - yMulai > 70) tutupPicker();
+    yMulai = null;
+  });
+
+  sheet.append(kepala, grid, tabs);
   wrap.appendChild(sheet);
   wrap.addEventListener("click", tutupPicker);
   document.body.appendChild(wrap);
+  pakaiHistoryPicker = true;
+  history.pushState({ igPicker: 1 }, "");
+  window.addEventListener("popstate", onPopPicker);
+}
+
+let pakaiHistoryPicker = false;
+function onPopPicker() {
+  pakaiHistoryPicker = false;
+  tutupPicker();
 }
 function tutupPicker() {
   const el = document.getElementById("igPicker");
   if (el) el.remove();
+  window.removeEventListener("popstate", onPopPicker);
+  if (pakaiHistoryPicker) {
+    pakaiHistoryPicker = false;
+    history.back();
+  }
 }
 
 function bukaMenuPesan(p, bubbleEl) {
@@ -694,7 +778,7 @@ function bukaMenuPesan(p, bubbleEl) {
     });
   }
 
-function tampilUtama() {
+  function tampilUtama() {
     menu.innerHTML = "";
     menu.appendChild(barReaksi(p));
     const kartu = document.createElement("div");
@@ -938,7 +1022,7 @@ $("kirimForm").addEventListener("submit", async e => {
     const cmd = teks.slice(1).split(/\s+/)[0].toLowerCase();
     const ada = semuaSlash().find(x => x.nama === cmd);
     $("slashBox").hidden = true;
-    if (!ada) { toast("Perintah tidak dikenal. Ketik / untuk daftar"); return; }
+    if (!ada) { toast("Perintah tidak dikenal. Ketik / untuk daftar."); return; }
     if (cmd !== "record") {
       $("isi").value = "";
       updateTombolKirim();
@@ -997,7 +1081,7 @@ function tampilGagal(teks) {
   box.hidden = false;
   box.textContent = teks + " Coba muat ulang";
 }
-setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung"); }, 8000);
+setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung."); }, 8000);
 
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "index.html"; return; }
