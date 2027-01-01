@@ -79,6 +79,8 @@
   <select id="hotUser" required><option value="">Pilih penerima prestasi...</option></select>
   <input id="hotPrestasi" placeholder="Contoh: Juara 1 Lomba Robotik" required>
   <input id="hotLink" placeholder="Tempel link bukti: Instagram / TikTok / YouTube / Facebook / X" required>
+  <label style="font-size:12px;color:#6B7280">Upload screenshot bukti</label>
+  <input id="hotFoto" type="file" accept="image/*" required>
   <button type="submit" id="hotKirim">Kirim Kartu + Ke Obrolan</button>
 </form>
 <form id="form">
@@ -87,7 +89,7 @@
 </form>
 
 <script type="module">
-  import { auth, API_BASE, db } from "./firebase.js";
+  import { auth, API_BASE, db, unggahBuktiIzin } from "./firebase.js";
   import { onAuthStateChanged } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-auth.js";
   import { doc, getDoc, getDocs, collection, query, where, addDoc, Timestamp, orderBy, limit, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.10.0/firebase-firestore.js";
 
@@ -345,7 +347,7 @@
     const idx = Math.floor(Math.random() * TEMPLATE_UCAPAN.length);
     return TEMPLATE_UCAPAN[idx](nama, prestasi);
   }
-async function kirimKeObrolan(ucapan, linkMedsos) {
+async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
     await auth.authStateReady();
     const u = auth.currentUser;
     if (!u) return;
@@ -360,6 +362,7 @@ async function kirimKeObrolan(ucapan, linkMedsos) {
       user_id: pengirimUserId,
       nama: pengirimNama,
       text: teks,
+      kartu: kartu ? { nama: kartu.nama, prestasi: kartu.prestasi, link: kartu.link, foto: kartu.foto || "" } : null,
       created_at: serverTimestamp()
     });
   }
@@ -389,6 +392,14 @@ async function kirimKeObrolan(ucapan, linkMedsos) {
       });
     } catch (e) { console.warn("muat users gagal", e); }
   }
+  function bersihinLink(link) {
+    return String(link || "").trim().split("?")[0];
+  }
+  $("hotLink").addEventListener("input", (e) => {
+     const bersih = bersihinLink(e.target.value);
+    if (bersih !== e.target.value.trim()) e.target.value = bersih;
+  });
+
   async function buatHotTopic(e) {
     e.preventDefault();
     if (!isPengurus) return;
@@ -397,18 +408,24 @@ async function kirimKeObrolan(ucapan, linkMedsos) {
     const penerimaId = sel.value;
     const namaLengkap = opt ? opt.dataset.nama || "" : "";
     const prestasi = $("hotPrestasi").value.trim();
-    const linkMedsos = $("hotLink").value.trim();
+    const linkMedsos = bersihinLink($("hotLink").value);
+    const fileFoto = $("hotFoto").files[0];
     if (!penerimaId || !namaLengkap) return alert("Pilih dulu penerima prestasinya");
     if (!prestasi) return alert("Isi dulu prestasinya");
     if (!validLinkMedsos(linkMedsos)) return alert("Link harus dari Instagram / TikTok / YouTube / Facebook / X, dan diawali https://");
+    if (!fileFoto) return alert("Upload dulu screenshot bukti / poster (1 foto).");
+    if (!fileFoto.type.startsWith("image/")) return alert("File harus berupa gambar (JPG, PNG, atau WebP).");
     const platform = deteksiPlatform(linkMedsos);
     if (!platform) return alert("Platform tidak dikenali");
     const ucapan = acakUcapan(namaLengkap, prestasi);
     const btn = $("hotKirim");
     btn.disabled = true;
-    btn.textContent = "Mengirim...";
+    btn.textContent = "Mengunggah foto...";
     try {
       await auth.authStateReady();
+      const hasilFoto = await unggahBuktiIzin(fileFoto);
+      const fotoThumbnail = hasilFoto.url;
+      btn.textContent = "Mengirim...";
       const uidAuth = auth.currentUser ? auth.currentUser.uid : "";
       const sekarang = Timestamp.now();
       const tayangSampai = Timestamp.fromMillis(sekarang.toMillis() + 7 * 24 * 60 * 60 * 1000);
@@ -419,15 +436,17 @@ async function kirimKeObrolan(ucapan, linkMedsos) {
         link_medsos: linkMedsos,
         platform: platform,
         ucapan: ucapan,
+        fotoThumbnail: fotoThumbnail,
         status: "aktif",
         created_at: sekarang,
         tayang_sampai: tayangSampai,
         by: uidAuth
       });
-      await kirimKeObrolan(ucapan, linkMedsos);
+      await kirimKeObrolan(ucapan, linkMedsos, { nama: namaLengkap, prestasi: prestasi, link: linkMedsos, foto: fotoThumbnail });
       $("hotPrestasi").value = "";
       $("hotLink").value = "";
-      alert("Berhasil! Kartu ucapan sudah terkirim ke obrolan.");
+      $("hotFoto").value = "";
+      alert("Berhasil! Kartu ucapan sudah terkirim ke obrolan");
       cekKartuUcapan();
     } catch (err) {
       alert("Gagal kirim: " + err.message);
@@ -545,7 +564,7 @@ async function kirimKeObrolan(ucapan, linkMedsos) {
   function tampilkanSapaan() {
     const d = document.createElement("div");
     d.className = "b bot";
-    d.textContent = (namaUser ? "Halo, " + namaUser + "💐" : "Halo ") + "Selamat " + waktuSapaan() + " 👋 Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
+    d.textContent = (namaUser ? "Halo, " + namaUser + "👋" : "Halo ") + "Selamat " + waktuSapaan() + " 🤔 Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
     $("isi").appendChild(d);
   }
   function tampilkanRiwayat() {
@@ -564,7 +583,7 @@ async function kirimKeObrolan(ucapan, linkMedsos) {
 
    async function jalankanMenu(item, teksUser) {
     if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
-    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur ini hanya untuk pengurus."); return; }
+    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur ini hanya untuk pengurus"); return; }
     const memuat = tampilMemuat();
     try {
       await auth.authStateReady();
@@ -655,7 +674,7 @@ async function kirimKeObrolan(ucapan, linkMedsos) {
         body: JSON.stringify({ action: "tanya", pertanyaan: teks })
       });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat.");
+      if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat");
       memuat.remove();
       botBalas(j.jawaban);
     } catch (err) {
