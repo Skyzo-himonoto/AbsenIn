@@ -628,12 +628,13 @@ function bukaMenuPesan(p, bubbleEl) {
   $("ctx").classList.add("on");
   requestAnimationFrame(() => {
   const pr = prev.getBoundingClientRect();
-  let atas;
-  if (pr.bottom + menu.offsetHeight + 16 > innerHeight) {
-    atas = pr.top - menu.offsetHeight - 10;
-  } else {
-    atas = pr.bottom + 10;
-  }
+  let atas = pr.top - menu.offsetHeight - 10;
+  atas = Math.max(8, atas);
+  menu.style.top = Math.max(12, atas) + "px";
+  menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
+  menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
+  });
+}
   atas = Math.max(8, atas);
   menu.style.top = Math.max(12, atas) + "px";
   menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
