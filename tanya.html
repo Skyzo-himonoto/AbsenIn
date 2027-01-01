@@ -51,6 +51,7 @@
   #formHot select,#formHot input{width:100%;border:1px solid #e5e7eb;border-radius:12px;padding:11px 14px;font-size:14px;font-family:inherit;background:#fff}
   #formHot button{padding:11px;border-radius:12px}
   #formHot small{font-size:12px;color:#6B7280}
+  #formHot.tutup{display:none!important}
 </style>
 </head>
 <body>
@@ -74,12 +75,13 @@
 <button type="button" id="scrollBawah">↓</button>
 <div id="prestasi"></div>
 <div id="hitungMundur"></div>
-<form id="formHot">
+<button type="button" id="togglePrestasi" style="display:none;margin:8px 12px 0;padding:10px;border:0;border-radius:12px;background:#FFF3E0;color:#FF7A00;font-weight:700;font-size:13px;cursor:pointer">Input Prestasi ▼</button>
+<form id="formHot" class="tutup">
   <small><b>Input Prestasi (Pengurus / Sekretaris)</b> - Tayang 7 hari, hilang otomatis</small>
   <select id="hotUser" required><option value="">Pilih penerima prestasi...</option></select>
   <input id="hotPrestasi" placeholder="Contoh: Juara 1 Lomba Robotik" required>
   <input id="hotLink" placeholder="Tempel link bukti: Instagram / TikTok / YouTube / Facebook / X" required>
-  <label style="font-size:12px;color:#6B7280">Upload screenshot bukti</label>
+  <label style="font-size:12px;color:#6B7280">Upload screenshot bukti / poster IG (1 foto, wajib)</label>
   <input id="hotFoto" type="file" accept="image/*" required>
   <button type="submit" id="hotKirim">Kirim Kartu + Ke Obrolan</button>
 </form>
@@ -396,9 +398,29 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
     return String(link || "").trim().split("?")[0];
   }
   $("hotLink").addEventListener("input", (e) => {
-     const bersih = bersihinLink(e.target.value);
+    const bersih = bersihinLink(e.target.value);
     if (bersih !== e.target.value.trim()) e.target.value = bersih;
   });
+
+  async function uploadFotoHot(file) {
+    const token = await auth.currentUser.getIdToken();
+    let r;
+    try {
+      r = await fetch(API_BASE + "/api/admin/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
+        body: JSON.stringify({ action: "upload-url", nama: file.name, tipe: file.type, ukuran: file.size })
+      });
+    } catch (e) { throw new Error("langkah 1 (minta link upload) gagal terhubung: " + e.message); }
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error("langkah 1 (minta link upload): " + (j.error || "status " + r.status));
+    let up;
+    try {
+      up = await fetch(j.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+    } catch (e) { throw new Error("langkah 2 (unggah ke penyimpanan) gagal terhubung: " + e.message); }
+    if (!up.ok) throw new Error("langkah 2 (unggah ke penyimpanan): status " + up.status);
+    return j.publicUrl;
+  }
 
   async function buatHotTopic(e) {
     e.preventDefault();
@@ -423,8 +445,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
     btn.textContent = "Mengunggah foto...";
     try {
       await auth.authStateReady();
-      const hasilFoto = await unggahBuktiIzin(fileFoto);
-      const fotoThumbnail = hasilFoto.url;
+      const fotoThumbnail = await uploadFotoHot(fileFoto);
       btn.textContent = "Mengirim...";
       const uidAuth = auth.currentUser ? auth.currentUser.uid : "";
       const sekarang = Timestamp.now();
@@ -446,7 +467,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
       $("hotPrestasi").value = "";
       $("hotLink").value = "";
       $("hotFoto").value = "";
-      alert("Berhasil! Kartu ucapan sudah terkirim ke obrolan");
+      alert("Berhasil! Kartu ucapan sudah terkirim ke obrolan.");
       cekKartuUcapan();
     } catch (err) {
       alert("Gagal kirim: " + err.message);
@@ -456,6 +477,11 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
     }
   }
   $("formHot").addEventListener("submit", buatHotTopic);
+  $("togglePrestasi").addEventListener("click", () => {
+    const tutup = $("formHot").classList.toggle("tutup");
+    $("togglePrestasi").textContent = tutup ? "Input Prestasi ▼" : "Sembunyikan Input Prestasi ▲";
+  });
+  if (isPengurus) $("togglePrestasi").style.display = "block";
 
   function tampilKartuUcapan(id, h) {
     const kartu = document.createElement("div");
@@ -564,7 +590,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
   function tampilkanSapaan() {
     const d = document.createElement("div");
     d.className = "b bot";
-    d.textContent = (namaUser ? "Halo, " + namaUser + "👋" : "Halo ") + "Selamat " + waktuSapaan() + " 🤔 Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
+    d.textContent = (namaUser ? "Halo, " + namaUser + "👋" : "Halo ") + "Selamat " + waktuSapaan() + "Mau cek apa hari ini? Klik aja salah satu di bawah, biar cepet.";
     $("isi").appendChild(d);
   }
   function tampilkanRiwayat() {
@@ -583,7 +609,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
 
    async function jalankanMenu(item, teksUser) {
     if (teksUser) { tambah(teksUser, "user"); keBawah(); catat({ teks: teksUser, dari: "user" }); }
-    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur ini hanya untuk pengurus"); return; }
+    if (item.pengurusSaja && !isPengurus) { botBalas("Fitur ini hanya untuk pengurus."); return; }
     const memuat = tampilMemuat();
     try {
       await auth.authStateReady();
@@ -674,7 +700,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
         body: JSON.stringify({ action: "tanya", pertanyaan: teks })
       });
       const j = await res.json().catch(() => ({}));
-      if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat");
+      if (!res.ok || !j.ok) throw new Error(j.error || "Gagal memuat chat.");
       memuat.remove();
       botBalas(j.jawaban);
     } catch (err) {
