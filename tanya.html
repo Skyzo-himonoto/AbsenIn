@@ -349,7 +349,8 @@
     const idx = Math.floor(Math.random() * TEMPLATE_UCAPAN.length);
     return TEMPLATE_UCAPAN[idx](nama, prestasi);
   }
-async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
+
+ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
     await auth.authStateReady();
     const u = auth.currentUser;
     if (!u) return;
@@ -410,9 +411,9 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
   function blobJpg(canvas, q) {
     return new Promise((resolve) => canvas.toBlob(resolve, "image/jpeg", q));
   }
-  // Foto di atas 700 KB dikecilkan dulu (sama seperti di obrolan), supaya unggahan tidak gagal di HP.
+ 
   async function kompresFotoHot(file) {
-    if (file.type === "image/gif" || file.size <= BATAS_TANPA_KOMPRES) return file;
+    if (file.type === "image/jpeg" && file.size <= BATAS_TANPA_KOMPRES) return file;
     let bitmap;
     try { bitmap = await createImageBitmap(file, { imageOrientation: "from-image" }); }
     catch (e) { return file; }
@@ -438,22 +439,23 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
 
   async function uploadFotoHot(file) {
     file = await kompresFotoHot(file);
+    const base64 = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(String(reader.result).split(",")[1] || "");
+      reader.onerror = () => reject(new Error("gagal membaca file foto"));
+      reader.readAsDataURL(file);
+    });
     const token = await auth.currentUser.getIdToken();
     let r;
     try {
       r = await fetch(API_BASE + "/api/admin/reset-password", {
         method: "POST",
         headers: { "Content-Type": "application/json", Authorization: "Bearer " + token },
-        body: JSON.stringify({ action: "upload-url", nama: file.name, tipe: file.type, ukuran: file.size })
+        body: JSON.stringify({ action: "upload-foto", nama: file.name, tipe: file.type, data: base64 })
       });
-    } catch (e) { throw new Error("langkah 1 (minta link upload) gagal terhubung: " + e.message); }
+    } catch (e) { throw new Error("unggah foto gagal terhubung ke server: " + e.message); }
     const j = await r.json().catch(() => ({}));
-    if (!r.ok) throw new Error("langkah 1 (minta link upload): " + (j.error || "status " + r.status));
-    let up;
-    try {
-      up = await fetch(j.uploadUrl, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
-    } catch (e) { throw new Error("langkah 2 (unggah ke penyimpanan) gagal terhubung: " + e.message); }
-    if (!up.ok) throw new Error("langkah 2 (unggah ke penyimpanan): status " + up.status);
+    if (!r.ok) throw new Error(j.error || "status " + r.status);
     return j.publicUrl;
   }
 
@@ -613,7 +615,7 @@ async function kirimKeObrolan(ucapan, linkMedsos, kartu) {
     tambah(teks, "bot");
     if (aksi) tambahLink(aksi.label, aksi.href);
     catat({ teks, dari: "bot", aksi: aksi || null });
-  }
+     }
 
   function waktuSapaan() {
     const h = new Date().getHours();
