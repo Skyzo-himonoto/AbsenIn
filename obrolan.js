@@ -106,7 +106,7 @@ async function ajukanIzin(arg) {
       status: "Menunggu",
       created_at: serverTimestamp()
     });
-    toast("Izin diajukan. Menunggu verifikasi pengurus");
+    toast("Izin diajukan. Menunggu verifikasi pengurus.");
   } catch (e) { toast("Gagal mengajukan izin (" + (e.code || "error") + ")"); }
 }
 
@@ -256,6 +256,7 @@ const EMOJI_KAT = [
   ["Lainnya", ["🔥","✨","⭐","🌟","💯","✅","❌","⚠️","🎉","🎊","🏆","🥇","🎯","📌","📢","💡","📚","✏️","📷","🎵","🎶","💬","👀"]]
 ];
 
+// Foto anggota di avatar kalau belum ada, tampilkan inisial
 function avatarHtml(p) {
   const pr = profilPublik[p.user_id];
   if (pr && pr.avatar_url) return '<div class="ob-av ob-av-foto"><img alt="" src="' + esc(pr.avatar_url) + '"></div>';
@@ -383,8 +384,6 @@ function notifObrolan(nama, teks) {
   })).catch(() => {});
 }
 function isAdmin() { return !!profil && ["PENGURUS", "SEKRETARIS"].includes(profil.role); }
-
-// Lencana dari kehadiran bulan ini
 function tampilLencana(hadir, telat) {
   const box = $("pfLencana");
   const b = [];
@@ -395,6 +394,7 @@ function tampilLencana(hadir, telat) {
   box.hidden = !b.length;
 }
 
+// Pesan disematkan: hanya satu. Pengurus/sekretaris yang bisa menyematkan atau melepas
 function renderPin() {
   const p = pesan.filter(x => x.pinned && !diblokir.has(x.user_id)).pop();
   const bar = $("pinBar");
@@ -667,7 +667,6 @@ function bukaMenuPesan(p, bubbleEl) {
   const menu = $("ctxMenu");
   const prev = $("ctxPrev");
   const mine = p.user_id === (profil && profil.user_id);
-
   prev.style.display = "none";
   prev.innerHTML = "";
   bubbleEl.classList.add("ctx-asli");
@@ -678,16 +677,24 @@ function bukaMenuPesan(p, bubbleEl) {
 
   function posisikan() {
     requestAnimationFrame(() => {
+      bubbleEl.style.transform = "";
+      const w = menu.offsetWidth;
+      const h = menu.offsetHeight;
+      const r0 = bubbleEl.getBoundingClientRect();
+      const perluDy = Math.max(0, (h + 10 + 8) - r0.top);
+      if (perluDy) bubbleEl.style.transform = "translateY(" + perluDy + "px)";
       const pr = bubbleEl.getBoundingClientRect();
-      let atas = pr.top - menu.offsetHeight - 10;
+      let atas = pr.top - h - 10;
       atas = Math.max(8, atas);
-      menu.style.top = Math.max(12, atas) + "px";
-      menu.style.left = mine ? "auto" : Math.max(12, pr.left) + "px";
-      menu.style.right = mine ? Math.max(12, innerWidth - pr.right) + "px" : "auto";
+      menu.style.top = atas + "px";
+      let kiri = mine ? pr.right - w : pr.left;
+      kiri = Math.min(Math.max(12, kiri), innerWidth - w - 12);
+      menu.style.left = kiri + "px";
+      menu.style.right = "auto";
     });
   }
 
-  function tampilUtama() {
+function tampilUtama() {
     menu.innerHTML = "";
     menu.appendChild(barReaksi(p));
     const kartu = document.createElement("div");
@@ -727,6 +734,7 @@ function tutupCtx() {
     el.classList.remove("ctx-asli");
     el.style.position = "";
     el.style.zIndex = "";
+    el.style.transform = "";
   });
 }
 
@@ -930,7 +938,7 @@ $("kirimForm").addEventListener("submit", async e => {
     const cmd = teks.slice(1).split(/\s+/)[0].toLowerCase();
     const ada = semuaSlash().find(x => x.nama === cmd);
     $("slashBox").hidden = true;
-    if (!ada) { toast("Perintah tidak dikenal. Ketik / untuk daftar."); return; }
+    if (!ada) { toast("Perintah tidak dikenal. Ketik / untuk daftar"); return; }
     if (cmd !== "record") {
       $("isi").value = "";
       updateTombolKirim();
@@ -987,9 +995,9 @@ function tampilGagal(teks) {
   $("jumlahOnline").textContent = "Gagal memuat";
   const box = $("errBox");
   box.hidden = false;
-  box.textContent = teks + " Coba muat ulang, atau pastikan obrolan.html dan obrolan.js sudah versi terbaru.";
+  box.textContent = teks + " Coba muat ulang";
 }
-setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung."); }, 8000);
+setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung"); }, 8000);
 
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "index.html"; return; }
