@@ -1113,10 +1113,10 @@ function tampilGagal(teks) {
   $("jumlahOnline").textContent = "Gagal memuat";
   const box = $("errBox");
   box.hidden = false;
-  box.textContent = teks + " Coba muat ulang;
+  box.textContent = teks + " Coba muat ulang";
 }
-setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung"); }, 8000);
 
+setTimeout(() => { if (!profil) tampilGagal("Obrolan belum tersambung."); }, 8000);
 onAuthStateChanged(auth, async user => {
   if (!user) { location.href = "index.html"; return; }
   uid = user.uid;
