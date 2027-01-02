@@ -922,13 +922,16 @@ function pasangTekan(el, p) {
 function barReaksi(p) {
   const bar = document.createElement("div");
   bar.className = "ig-react";
+  const geser = document.createElement("div");
+  geser.className = "ig-react-geser";
   EMOJI_CEPAT.forEach(e => {
     const b = document.createElement("button");
     b.type = "button";
     b.textContent = e;
     b.onclick = () => { tutupCtx(); toggleReaksi(p.id, e); };
-    bar.appendChild(b);
+    geser.appendChild(b);
   });
+  bar.appendChild(geser);
   const plus = document.createElement("button");
   plus.type = "button";
   plus.className = "ig-plus";
