@@ -107,7 +107,7 @@ async function ajukanIzin(arg) {
       status: "Menunggu",
       created_at: serverTimestamp()
     });
-    toast("Izin diajukan. Menunggu verifikasi pengurus.");
+    toast("Izin diajukan. Menunggu verifikasi pengurus");
   } catch (e) { toast("Gagal mengajukan izin (" + (e.code || "error") + ")"); }
 }
 
@@ -147,7 +147,7 @@ async function tampilJadwal(besok) {
     const tgl = tanggalWib(0);
     const daftar = snap.docs.map(d => d.data().date || d.id);
     if (!daftar.length) { toast("Belum ada hari kegiatan yang tercatat"); return; }
-    const hariIni = daftar.includes(tgl) ? "Hari ini ada kegiatan. " : "Hari ini belum tercatat sebagai kegiatan. ";
+    const hariIni = daftar.includes(tgl) ? "Hari ini ada kegiatan. " : "Hari ini belum tercatat sebagai kegiatan";
     toast(hariIni + "Terakhir: " + daftar.join(", "));
   } catch (e) { toast("Gagal memuat jadwal (" + (e.code || "error") + ")"); }
 }
@@ -249,7 +249,7 @@ async function toggleReaksi(id, emo) {
   try { await updateDoc(doc(db, "obrolan", id), { reaksi: r }); }
   catch (e) { toast("Reaksi gagal (" + (e.code || "error") + ")"); }
 }
-const EMOJI_CEPAT = ["❤️", "😂", "😮", "😢", "😡", "👍"];
+const EMOJI_CEPAT = ["❤️", "😂", "😮", "😢", "😡", "👍","🗿"];
 // Daftar emoji per kategori: [emoji, kata kunci untuk pencarian]
 const EMOJI_DATA = [
   ["Smiley & orang", "😀", [
@@ -279,7 +279,7 @@ const EMOJI_DATA = [
     ["🙏","doa mohon"], ["✍️","menulis"], ["💪","kuat otot"], ["✋","stop tangan"], ["👊","tinju"],
     ["✊","kepal"], ["🫡","hormat"], ["🫶","love tangan"], ["🫠","meleleh"], ["🥹","terharu nangis"],
     ["🫣","ngintip"], ["🫢","kaget tutup mulut"], ["🫥","datar hantu"], ["🫨","gemeter"], ["🙂‍↕️","angguk"],
-    ["🙂‍↔️","geleng"], ["🫩","mata panda"], ["🫤","muka datar miring"], ["🫰","jari hati korea"], ["🦾","tangan robot"],
+    ["🙂‍↔️","geleng"], ["🫩","mata panda"], ["🫤","muka datar miring"], ["🫰","jari hati korea"],["🗿","batu"],["🦾","tangan robot"],
     ["🦿","kaki robot"], ["🦻","telinga alat"], ["🧏","tuli"], ["🧑‍🦰","rambut merah"], ["🧑‍🦱","rambut keriting"],
     ["🧑‍🦳","rambut putih"], ["🧑‍🦲","botak"], ["👶","bayi"], ["🧒","anak"], ["👦","anak cowok"],
     ["👧","anak cewek"], ["🧑","orang"], ["👱","pirang"], ["👨","cowok"], ["👩","cewek"],
@@ -1034,7 +1034,6 @@ function bukaPickerEmoji(p) {
   });
 
   if (tabs.firstChild) tabs.firstChild.classList.add("aktif");
-  // ===== Tab Stiker (di samping tab Emoji) =====
   let modeStiker = false;
   function renderStiker(filter) {
     grid.innerHTML = "";
@@ -1527,7 +1526,6 @@ onAuthStateChanged(auth, async user => {
   });
 });
 
-// Kirim stiker: disimpan sebagai pesan dengan text = emoji besar dan stiker: true.
 async function kirimStiker(emo) {
   if (!profil || !emo) return;
   try {
