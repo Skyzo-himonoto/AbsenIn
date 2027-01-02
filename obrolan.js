@@ -1166,25 +1166,24 @@ function bukaMenuPesan(p, bubbleEl) {
   if (menu.parentNode !== document.body) document.body.appendChild(menu);
   menu.style.setProperty("display", "flex", "important");
   
-  function posisikan() {
+function posisikan() {
     requestAnimationFrame(() => {
       bubbleEl.style.transform = "";
       const w = menu.offsetWidth;
       const h = menu.offsetHeight;
-      const r0 = bubbleEl.getBoundingClientRect();
-      const perluDy = Math.max(0, (h + 10 + 8) - r0.top);
-      if (perluDy) bubbleEl.style.transform = "translateY(" + perluDy + "px)";
-      const pr = bubbleEl.getBoundingClientRect();
-      let atas = pr.top - h - 10;
-      atas = Math.max(8, atas);
+      const r = bubbleEl.getBoundingClientRect();
+      let atas;
+      if (r.top - h - 10 >= 8) atas = r.top - h - 10;                       
+      else if (r.bottom + 10 + h <= innerHeight - 8) atas = r.bottom + 10;
+      else atas = Math.max(8, innerHeight - h - 8);                          
       menu.style.top = atas + "px";
-      let kiri = mine ? pr.right - w : pr.left;
+      let kiri = mine ? r.right - w : r.left;
       kiri = Math.min(Math.max(12, kiri), innerWidth - w - 12);
       menu.style.left = kiri + "px";
       menu.style.right = "auto";
     });
   }
-
+  
   function tampilUtama() {
     menu.innerHTML = "";
     menu.appendChild(barReaksi(p));
