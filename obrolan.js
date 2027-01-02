@@ -610,7 +610,7 @@ async function muatRiwayat(userId) {
     box.innerHTML = "<b>Bulan ini</b>: " + hadir + " hadir · " + telat + " telat";
     tampilLencana(hadir, telat);
   } catch (e) {
-    box.textContent = "Riwayat belum bisa dimuat";
+    box.textContent = "Riwayat belum bisa dimuat.";
   }
 }
 
@@ -1034,6 +1034,7 @@ function bukaPickerEmoji(p) {
   });
 
   if (tabs.firstChild) tabs.firstChild.classList.add("aktif");
+  // ===== Tab Stiker (di samping tab Emoji) =====
   let modeStiker = false;
   function renderStiker(filter) {
     grid.innerHTML = "";
@@ -1526,6 +1527,7 @@ onAuthStateChanged(auth, async user => {
   });
 });
 
+// Kirim stiker: disimpan sebagai pesan dengan text = emoji besar dan stiker: true.
 async function kirimStiker(emo) {
   if (!profil || !emo) return;
   try {
