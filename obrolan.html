@@ -173,6 +173,12 @@
   .ig-tab-stiker svg{width:26px;height:26px;display:block}
   .stiker-pesan{font-size:96px;line-height:1.1;padding:4px 0}
   .ob-bub-stiker{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+  /* === Pil reaksi: lebar tetap, emoji digeser di dalam, + tetap di dalam pil === */
+  .ig-react{width:100%!important;justify-content:flex-start!important;gap:6px!important;padding:8px 10px!important;box-sizing:border-box;display:flex;align-items:center}
+  .ig-react-geser{flex:1 1 auto;min-width:0;display:flex;align-items:center;gap:4px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .ig-react-geser::-webkit-scrollbar{display:none}
+  .ig-react-geser button{flex:0 0 auto}
+  .ig-react .ig-plus{flex:0 0 30px!important;width:30px!important;height:30px!important}
 </style>
 </head>
 <body data-page="obrolan">
