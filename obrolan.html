@@ -161,6 +161,13 @@
   .ig-grid.ig-cari{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;flex:0 0 auto;height:auto;padding:12px 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
   .ig-grid.ig-cari button{flex:0 0 auto;font-size:30px;padding:4px 6px;scroll-snap-align:start}
   .ig-grid.ig-cari .ig-kat{flex:0 0 auto;font-size:12px;color:#888;padding:0 6px 0 2px;white-space:nowrap}
+  .ig-tab{color:#8a8a8a;background:transparent;opacity:1}
+  .ig-tab svg{width:26px;height:26px;display:block}
+  .ig-tab.aktif{color:#111;background:#f0f0f0;border-radius:999px}
+  html[data-theme="dark"] .ig-tab{color:#9a9a9a}
+  html[data-theme="dark"] .ig-tab.aktif{color:#fff;background:#2a2a2a}
+  @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ig-tab.aktif{color:#fff;background:#2a2a2a} }
+  .ig-grid{align-content:start;grid-auto-rows:auto}
 </style>
 </head>
 <body data-page="obrolan">
@@ -201,12 +208,19 @@
     <div class="ob-grip"></div>
     <h2>Aturan obrolan</h2>
     <ul>
-      <li>Tidak ada judi atau promosi</li>
-      <li>Tidak menghina orang lain, dan tidak menyinggung SARA</li>
-      <li>Tidak ada konten dewasa.</li>
-      <li>Tidak mengirim spam</li>
-      <li>Tidak membagikan data pribadi (ID, password, nomor HP).</li>
-      <li>Dilarang membagikan files berbahaya</li>
+  <li>Dilarang judi, promosi, dan jualan di obrolan</li>
+  <li>Dilarang menghina, membully, dan menyinggung SARA</li>
+  <li>Dilarang mengirim konten dewasa / pornografi</li>
+  <li>Dilarang spam, flood stiker, dan CAPSLOCK</li>
+  <li>Dilarang membagikan data pribadi (ID, password, nomor HP, alamat)</li>
+  <li>Dilarang membagikan file / link berbahaya, virus, dan phising</li>
+  <li>Dilarang rasis, menghina gender, dan body shaming</li>
+  <li>Dilarang menyebar hoax dan membahas politik</li>
+  <li>Dilarang mengaku jadi orang lain / pake akun orang lain</li>
+  <li>Dilarang screenshot dan sebar isi obrolan tanpa izin</li>
+  <li>Dilarang minta / kasih contekan ujian</li>
+  <li>Dilarang chat pribadi / pacaran di grup umum</li>
+  <li>Hormati sesama, laporkan masalah ke pengurus, jangan ribut di grup</li>
     </ul>
     <p style="font-size:13px;color:var(--mut);margin:10px 4px">Pesan yang melanggar aturan akan dihapus. Akun yang berulang kali melanggar bisa dinonaktifkan oleh pengurus.</p>
     <button class="ob-cancel" id="tutupAturan" type="button">Oke</button>
