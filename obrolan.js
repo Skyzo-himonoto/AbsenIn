@@ -1159,7 +1159,7 @@ function bukaMenuPesan(p, bubbleEl) {
   prev.innerHTML = "";
   bubbleEl.classList.add("ctx-asli");
   bubbleEl.style.position = "relative";
-  bubbleEl.style.zIndex = "1001";
+  bubbleEl.style.zIndex = "999";
   $("ctx").style.zIndex = "1000";
   $("ctx").classList.add("on");
   
