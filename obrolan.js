@@ -1219,6 +1219,7 @@ function bukaMenuPesan(p, bubbleEl) {
 
 function tutupCtx() {
   $("ctx").classList.remove("on");
+  $("ctxMenu").style.setProperty("display", "none", "important");
   tutupPicker();
   document.querySelectorAll(".ctx-asli").forEach(el => {
     el.classList.remove("ctx-asli");
