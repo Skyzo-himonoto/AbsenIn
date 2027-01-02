@@ -131,7 +131,6 @@
   .ob-ctx-menu .ob-item{padding:12px 16px;font-size:16px}
   .ob-toast{position:fixed;left:50%;bottom:calc(110px + env(safe-area-inset-bottom,0px));transform:translateX(-50%) translateY(10px);background:rgba(0,0,0,.78);color:#fff;font-size:13px;padding:9px 16px;border-radius:18px;opacity:0;transition:opacity .2s,transform .2s;pointer-events:none;z-index:40}
   .ob-toast.on{opacity:1;transform:translateX(-50%)}
-  /* === Menu tekan lama gaya Instagram === */
   .ob-ctx{background:rgba(0,0,0,.35)!important;backdrop-filter:blur(2px);-webkit-backdrop-filter:blur(2px)}
   .ob-ctx-prev{display:none!important}
   .ob-ctx-menu{position:fixed;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important;display:flex!important;flex-direction:column;gap:8px;width:min(270px,calc(100vw - 24px))}
@@ -149,18 +148,19 @@
   .ig-grid{overflow-y:auto;display:grid;grid-template-columns:repeat(7,1fr);gap:4px;padding-bottom:16px}
   .ig-grid button{border:0;background:none;font-size:26px;padding:6px 0;cursor:pointer}
   .ig-kat{font-size:13px;font-weight:600;color:#555;padding:8px 2px 2px;grid-column:1/-1}
-  /* === Perbaikan lebar & posisi menu (gaya Instagram) === */
   .ob-ctx-menu{width:min(300px,calc(100vw - 24px))!important}
   .ig-react{width:100%!important;justify-content:space-between;gap:4px;padding:8px 10px;box-sizing:border-box}
   .ig-react button{font-size:24px}
   .ig-plus{width:30px!important;height:30px!important;flex:0 0 30px}
-  /* === Picker emoji: kepala, tab kategori, dan grid === */
   .ig-kepala{flex:0 0 auto;touch-action:pan-y}
   .ig-tabs{flex:0 0 auto;display:flex;justify-content:space-around;align-items:center;border-top:1px solid #eee;padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
   .ig-tab{border:0;background:none;font-size:22px;padding:6px 8px;border-radius:12px;cursor:pointer;opacity:.6}
   .ig-tab:active{background:#F2F2F2;opacity:1}
   .ig-grid{flex:1 1 auto;min-height:0}
   .ig-grid .ig-kat{scroll-margin-top:0}
+  .ig-grid.ig-cari{display:flex;flex-wrap:nowrap;align-items:center;gap:6px;overflow-x:auto;overflow-y:hidden;flex:0 0 auto;height:auto;padding:12px 4px;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch}
+  .ig-grid.ig-cari button{flex:0 0 auto;font-size:30px;padding:4px 6px;scroll-snap-align:start}
+  .ig-grid.ig-cari .ig-kat{flex:0 0 auto;font-size:12px;color:#888;padding:0 6px 0 2px;white-space:nowrap}
 </style>
 </head>
 <body data-page="obrolan">
@@ -185,12 +185,10 @@
     <button class="ob-send" id="btnKirim" type="submit" aria-label="Kirim">↑</button>
   </form>
 </div>
-
 <div class="ob-ctx" id="ctx" role="dialog" aria-label="Aksi pesan">
   <div class="ob-ctx-prev" id="ctxPrev"></div>
   <div class="ob-ctx-menu" id="ctxMenu"></div>
 </div>
-
 <div class="ob-sheet" id="sheetMenu" role="dialog" aria-label="Menu obrolan">
   <div class="ob-card">
     <div class="ob-grip"></div>
@@ -198,7 +196,6 @@
     <button class="ob-cancel" id="tutupMenu" type="button">Batal</button>
   </div>
 </div>
-
 <div class="ob-sheet" id="sheetAturan" role="dialog" aria-label="Aturan obrolan">
   <div class="ob-card">
     <div class="ob-grip"></div>
@@ -209,13 +206,12 @@
       <li>Tidak ada konten dewasa.</li>
       <li>Tidak mengirim spam</li>
       <li>Tidak membagikan data pribadi (ID, password, nomor HP).</li>
-      <li>Dilarang membagikan files berisikan phising/ancaman</li>
+      <li>Dilarang membagikan files berbahaya</li>
     </ul>
     <p style="font-size:13px;color:var(--mut);margin:10px 4px">Pesan yang melanggar aturan akan dihapus. Akun yang berulang kali melanggar bisa dinonaktifkan oleh pengurus.</p>
     <button class="ob-cancel" id="tutupAturan" type="button">Oke</button>
   </div>
 </div>
-
 <div class="ob-sheet" id="sheetBlokir" role="dialog" aria-label="Akun yang diblokir">
   <div class="ob-card">
     <div class="ob-grip"></div>
@@ -224,7 +220,6 @@
     <button class="ob-cancel" id="tutupBlokir" type="button">Tutup</button>
   </div>
 </div>
-
 <div class="ob-sheet" id="sheetProfil" role="dialog" aria-label="Profil">
   <div class="ob-card ob-prof-card">
     <div id="pfCover" class="ob-prof-cover"></div>
@@ -236,7 +231,7 @@
       <input type="file" id="pfEditFoto" accept="image/*" hidden>
       <input type="file" id="pfEditCover" accept="image/*" hidden>
       <label class="ob-ed-label" for="pfEditNama">Nama tampilan</label>
-            <input class="ob-ed-in" id="pfEditNama" maxlength="40">
+      <input class="ob-ed-in" id="pfEditNama" maxlength="40">
       <label class="ob-ed-label" for="pfEditBio">Bio singkat</label>
       <input class="ob-ed-in" id="pfEditBio" maxlength="80">
       <label class="ob-ed-cek"><input type="checkbox" id="pfEditPrivat"> <span>Profil privat: anggota lain hanya melihat nama dan foto</span></label>
