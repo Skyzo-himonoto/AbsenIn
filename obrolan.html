@@ -168,6 +168,11 @@
   html[data-theme="dark"] .ig-tab.aktif{color:#fff;background:#2a2a2a}
   @media (prefers-color-scheme: dark){ :root:not([data-theme="light"]) .ig-tab.aktif{color:#fff;background:#2a2a2a} }
   .ig-grid{align-content:start;grid-auto-rows:auto}
+  /* === Stiker === */
+  .ig-grid .stiker-item{width:80px;height:80px;font-size:64px;display:flex;align-items:center;justify-content:center;padding:0;border:0;background:none;cursor:pointer}
+  .ig-tab-stiker svg{width:26px;height:26px;display:block}
+  .stiker-pesan{font-size:96px;line-height:1.1;padding:4px 0}
+  .ob-bub-stiker{background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
 </style>
 </head>
 <body data-page="obrolan">
@@ -201,7 +206,7 @@
     <div class="ob-grip"></div>
     <div class="ob-list-menu" id="daftarMenu"></div>
     <button class="ob-cancel" id="tutupMenu" type="button">Batal</button>
-  </div>
+</div>
 </div>
 <div class="ob-sheet" id="sheetAturan" role="dialog" aria-label="Aturan obrolan">
   <div class="ob-card">
